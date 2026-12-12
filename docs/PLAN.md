@@ -13,6 +13,43 @@ Linux window chrome now extends the app surfaces to the top edge with compact
 minimize, maximize/restore and close controls, native dragging and eight resize
 edges. Browser previews and the macOS/Windows frame choices remain platform-specific.
 
+## The outline hybrid, measured at three seeds — 06 December 2026
+
+The gate `write_by_outline` set for itself has been run: the 30-minute synthetic
+German fixture, the shipped sectioned path beside the outline hybrid on the same
+transcript, `qwen3.5:4b`, seeds 7, 8 and 9. **The outline path kept no figure at
+any seed — 0/11, three times — and stays out of the production path.** Its drafts
+are hollow: headings that name subjects, sentences that say a subject was
+discussed and nothing else, every participant recorded as unknown. The topic pass
+condenses the passages into notes, and the 4B writes from notes that no longer
+hold the meeting's quantities or names. The fallback to the sectioned path did
+not fire, because hollow notes pass the length floor: the floor checks that an
+answer exists, not that it carries content. A figures-in-notes check is what the
+path would need before it can be trusted at any size, and whether a larger model
+can write from its notes at all is now the open question. The full tables are in
+[MODEL_EVALUATION.md](MODEL_EVALUATION.md).
+
+The sectioned rows of the same measurement answer a question nobody had asked so
+directly: **the figures are stable and the shape is not.** Identical input, three
+drafts keeping 8, 8 and 9 of eleven figures — and carrying 19, 47 and 16
+headings, 16, 139 and 123 bullets. Extending the structural expectations, the
+mechanism that already checks the action table through the existing correcting
+retry, to heading and bullet bounds is the obvious next move on the quality
+milestone.
+
+`gemma4:12b`, the model the ladder recommends on a 16 GB machine, is the fragile
+one on the same fixture: the best prose of the six drafts in one run, a failed
+job in the next (bracketed placeholders until the retries ran out — the one
+failure the correcting loop cannot repair), and 6,824 seconds of wall clock on
+820 seconds of model time in the third. The recommendation logic prefers
+measured models; this measurement says the 12B earns its recommendation on prose
+and loses it on dependability, and the ladder should say so.
+
+The run also answers the pipeline-cost question on the M1 Pro, which had only
+been assumed from parts: import to protocol on a thirty-minute meeting is 495
+seconds — whisper-medium at 0.11× real time, speaker separation too fast to
+appear in the stage table, the protocol itself in 146 seconds.
+
 ## Custom generation endpoint — 07 November 2026
 
 Settings can now point protocol generation at a different Ollama-compatible server
@@ -2073,6 +2110,9 @@ worst case is current behaviour. It is compiled for evaluation only, beside
 `write_by_topic`; `scripts/eval-runner.py outline` runs it per model and seed
 beside both baselines, and nothing moves into the production path until the
 harnesses have measured it at three seeds.
+
+Measured at three seeds on 06 December 2026 — see the entry above: on the 4B it
+kept no figure at any seed and stays out of the production path.
 
 ## Reasoning overhead, made visible and actionable — 07 November 2026
 

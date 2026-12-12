@@ -442,6 +442,80 @@ untouched. What to change is a product decision: either the notes floor should b
 lower for a one-section meeting, or the longest rejected note should be kept as a
 clearly labelled notes draft rather than turning into a failed job.
 
+### The outline hybrid at three seeds, 06 December 2026
+
+The gate `write_by_outline` set for itself — three seeds before anything moves
+into the production path — has been run on the 30-minute synthetic German fixture
+(Werkstatt am Park, four TTS voices, about 15,000 transcript characters), against
+the shipped sectioned path on the same transcript, through the loopback Ollama
+provider. Two models, three seeds each, plus one full end-to-end run first.
+
+The end-to-end run answers the pipeline-cost question on the M1 Pro: whisper-medium
+transcribes the thirty minutes at 0.11× real time, automatic speaker separation is
+too fast to appear in the stage table, and `qwen3.5:4b` writes a 13,594-character
+protocol in 146 seconds. Import to protocol, 495 seconds in all.
+
+| Seed | Path      | Seconds | Characters | Headings | Figures kept |
+| ---: | --------- | ------: | ---------: | -------: | ------------ |
+|    7 | sectioned |     247 |      9,925 |       19 | 8/11         |
+|    8 | sectioned |     291 |     16,156 |       47 | 8/11         |
+|    9 | sectioned |     322 |     15,407 |       16 | 9/11         |
+|    7 | outline   |     769 |      3,616 |       34 | **0/11**     |
+|    8 | outline   |     774 |      5,669 |       39 | **0/11**     |
+|    9 | outline   |     992 |      6,307 |       43 | **0/11**     |
+
+**The outline path kept no figure at any seed, and the drafts are hollow.** The
+headings name subjects; the sentences under them say that a subject was
+discussed and nothing else ("Es wurde über die Ausstattung der Plätze
+gesprochen"); the participants section records every person as unknown. The topic
+pass packs passages into window-sized chunks and condenses them as production
+does, and the 4B then writes the synthesis from notes that no longer hold the
+meeting's quantities, names or decisions. The document keeps the shape of a
+protocol and loses the meeting.
+
+**The fallback did not fire, and the reason matters more than the failure.** Bad
+draws in the topic pass are meant to fall back to the sectioned path, but nothing
+here was a bad draw by the rules that exist: hollow notes pass the length floor,
+because the floor checks that an answer exists, not that it carries content. A
+content check — the figures the notes still hold, against the figures the
+transcript states — is what the outline path would need before its answers can
+be trusted at any size.
+
+The sectioned rows answer a different question, and the answer is not
+comfortable: **the figures are stable and the shape is not.** Identical input,
+three drafts keeping 8, 8 and 9 of eleven figures — and carrying 19, 47 and 16
+headings, 16, 139 and 123 bullets. The quantity content a professional checks
+first is reliable at this size; whether the document arrives as prose or as a
+wall of bullets is a draw of the dice. The structural expectations — the same
+mechanism that checks the action table, through the existing correcting retry —
+are the obvious place to bound headings and bullets, because the machinery
+already exists and needs no translation.
+
+**`gemma4:12b`, the model the ladder recommends on a 16 GB machine, is the
+fragile one on the same fixture.** Its seed-7 draft is the best prose of the six:
+7,220 characters, calm sections, every figure that survives stated cleanly. Its
+seed-8 run failed outright — the notes pass answered with bracketed placeholders
+until the retries ran out, which is the one failure the correcting loop cannot
+repair — and its seed-9 run spent 6,824 seconds of wall clock on 820 seconds of
+model time, the rest retries and model reloads. Figures kept: 8/11 and 7/11.
+
+| Model      | Runs | Figures kept, lowest to highest | Range | Failed runs |
+| ---------- | ---: | ------------------------------- | ----: | ----------: |
+| qwen3.5:4b |    3 | 8, 8, 9                         |     1 |           0 |
+| gemma4:12b |    3 | 7, 8                            |     1 |           1 |
+
+The recommendation logic prefers measured models, and this measurement cuts both
+ways: the 12B earns its place on prose and loses it on dependability. A person on
+a 16 GB machine is better served by the 4B's boring consistency until the 12B's
+bad draws are either handled or disclosed beside the recommendation.
+
+One more observation from the same runs, which belongs to the speaker question
+rather than the generation one: automatic speaker mode found two voices where the
+fixture has four, and the protocol kept the merged participant as an unnamed
+`Speaker 1` even though the transcript text names her in every other line. The
+labels did not reach the document — the attribution question standing since
+October is still standing.
+
 ## Speaker separation
 
 The reference meeting has **no known speaker count**. The owner attended, believes they were not
