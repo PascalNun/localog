@@ -29,6 +29,13 @@ python3 scripts/eval-runner.py report eval/<label>                    # summary.
 python3 scripts/eval-runner.py outline eval/<label> --models qwen3.5:4b   # the milestone-1 experiment
 ```
 
+Every command accepts `--dry-run`. `transcribe` also accepts `--fresh`, which
+removes the kept `.workspace` first — a failed run leaves it holding the
+recording's bytes, and the import boundary then (correctly) refuses the re-run.
+The model paths in `eval/config.env` must point at copies outside the kept
+workspace: the harness stages them into `.workspace/models`, and a source staged
+onto itself is truncated by its own copy.
+
 Every command accepts `--dry-run`. Configuration comes from flags, the
 environment, or `eval/config.env` (also ignored): sidecar and model paths,
 language, context/output sizes, seeds, vocabulary, and the endpoint.

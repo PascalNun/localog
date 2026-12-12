@@ -33,7 +33,8 @@ config.env holds KEY=VALUE lines, e.g.:
 Commands:
 
     check        verify cargo, the endpoint, installed models, sidecar paths
-    transcribe   full e2e pipeline on the meeting's audio (keeps .workspace)
+    transcribe   full e2e pipeline on the meeting's audio (keeps .workspace;
+                 --fresh removes it first, for re-running after a failure)
     sweep        model x seed adherence table from the kept transcript
     generate     one protocol from the kept workspace with one model
     topics       the topic pass alone, from the kept workspace
@@ -47,6 +48,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -215,6 +217,14 @@ def cmd_check(cfg, args):
 def cmd_transcribe(cfg, args):
     meeting = Path(args.meeting).resolve()
     audio = find_audio(meeting)
+    workspace = meeting / ".workspace"
+    if getattr(args, "fresh", False) and not args.dry_run and workspace.exists():
+        # A failed run leaves the workspace holding this recording's bytes, and
+        # the import boundary then refuses the re-run — correctly, for the app.
+        # The models inside are re-staged from their configured sources, so
+        # nothing is removed that this run does not rebuild.
+        shutil.rmtree(workspace)
+        print(f"removed kept workspace: {workspace}")
     run = new_run_dir(meeting, args.dry_run)
     env = {
         "LOCALOG_E2E_AUDIO": str(audio),
@@ -375,6 +385,8 @@ def main():
     p = sub.add_parser("transcribe", help="full e2e pipeline on the meeting's audio")
     p.add_argument("meeting", help="eval/<label>/ directory")
     p.add_argument("--model", help="generation model for the pipeline run")
+    p.add_argument("--fresh", action="store_true",
+                   help="remove the kept .workspace before running (models are re-staged from config)")
     p.set_defaults(func=cmd_transcribe)
 
     p = sub.add_parser("sweep", help="model x seed adherence sweep from the kept transcript")

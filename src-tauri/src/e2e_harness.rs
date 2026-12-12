@@ -69,7 +69,23 @@ fn required(key: &str) -> PathBuf {
 fn stage_model(root: &Path, source: &Path, file_name: &str) {
     let directory = root.join("models");
     std::fs::create_dir_all(&directory).unwrap();
-    std::fs::copy(source, directory.join(file_name))
+    let destination = directory.join(file_name);
+    // A source inside the workspace it is staged into is the destination of its
+    // own copy, and fs::copy truncates the destination before reading the
+    // source: the model ends up empty and the failure surfaces much later, as
+    // a runtime error nowhere near the environment variable that caused it.
+    let source_text = source.display().to_string();
+    if let (Ok(canonical_source), Ok(canonical_destination)) = (
+        std::fs::canonicalize(source),
+        std::fs::canonicalize(&destination),
+    ) {
+        assert!(
+            canonical_source != canonical_destination,
+            "staging {file_name}: {source_text} is the destination; point the \
+             LOCALOG_E2E_*_MODEL at a copy outside the kept workspace"
+        );
+    }
+    std::fs::copy(source, &destination)
         .unwrap_or_else(|error| panic!("staging {file_name}: {error}"));
 }
 
@@ -170,6 +186,17 @@ fn runs_the_whole_pipeline_on_a_real_meeting() {
         &required("LOCALOG_E2E_EMB_MODEL"),
         "speaker-embedding.onnx",
     );
+    // A whisper model of the wrong size is staged under medium's name and only
+    // rejected much later — as `runtime_missing`, in the application's own
+    // words, which ask somebody running a headless harness to visit Settings.
+    // The same size check the pipeline makes, made here where the cause is one
+    // environment variable.
+    assert!(
+        crate::models::model_path_for_preset(root, "accurate").is_some(),
+        "LOCALOG_E2E_WHISPER_MODEL is not the medium model — the harness writes \
+         the accurate preset, and the staged file does not match medium's \
+         recorded size"
+    );
 
     let mut repository = WorkspaceRepository::open(root).unwrap();
     repository
@@ -244,6 +271,18 @@ fn runs_the_whole_pipeline_on_a_real_meeting() {
     println!(
         "  import: {outcome:?} in {:.1}s",
         started.elapsed().as_secs_f64()
+    );
+    // A kept workspace is the point of LOCALOG_E2E_ROOT, and a failed run leaves
+    // one behind that still holds this recording's bytes. Refusing the duplicate
+    // is the import boundary working; the harness used to fall through that
+    // refusal and panic two stages later, where the reason was invisible. Said
+    // here instead, where the recovery is one command.
+    assert!(
+        outcome == imports::ImportOutcome::Completed,
+        "import did not complete ({outcome:?}) — the kept workspace at {} already \
+         holds this recording; run `eval-runner.py transcribe <meeting> --fresh`, \
+         or remove that directory",
+        root.display()
     );
 
     println!("stage 2 — transcription, vocabulary and speakers");
