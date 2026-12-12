@@ -1,6 +1,6 @@
 [package]
 name = "localog"
-version = "0.0.1"
+version = "0.0.2"
 description = "Local-first AI for creating meeting protocols"
 authors = ["LocaLog contributors"]
 license = "GPL-3.0-or-later"
