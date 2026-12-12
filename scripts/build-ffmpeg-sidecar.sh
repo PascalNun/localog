@@ -48,11 +48,15 @@ fi
 # which this application asks for.
 #
 # Pinned by release tag and verified by checksum, because this is somebody else's
-# binary going inside something people are asked to trust.
+# binary going inside something people are asked to trust. One honest limit of
+# that pin: BtbN keeps autobuilds for roughly a rolling month, and the 30 August
+# build this once pinned was deleted upstream in December — a Windows build from
+# an older checkout fails on a 404 rather than on anything in this repository.
+# Re-pin deliberately, with a checksum you have verified, when that happens.
 if [[ "$target_triple" == *windows* ]]; then
-  release="${FFMPEG_WINDOWS_RELEASE:-autobuild-2026-08-30-13-12}"
-  archive="${FFMPEG_WINDOWS_ARCHIVE:-ffmpeg-n8.1.2-50-g1a748fe2cd-win64-lgpl-8.1}"
-  expected="${FFMPEG_WINDOWS_SHA256:-ca713b37c6fcbc94df1bf0409a1c89c04435e8a49fce0df85e75cf08ce3f904b}"
+  release="${FFMPEG_WINDOWS_RELEASE:-autobuild-2026-12-11-12-45}"
+  archive="${FFMPEG_WINDOWS_ARCHIVE:-ffmpeg-n8.1.4-18-g22b33bc196-win64-lgpl-8.1}"
+  expected="${FFMPEG_WINDOWS_SHA256:-5f7b5e9be1082a7bc39934397be915cdacbf6a218e19dbed370aed33c056277f}"
   url="https://github.com/BtbN/FFmpeg-Builds/releases/download/$release/$archive.zip"
 
   work="$(mktemp -d)"
