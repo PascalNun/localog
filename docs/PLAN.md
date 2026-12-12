@@ -2034,7 +2034,10 @@ wrong and expensive to get wrong:
 
 - **Use `scripts/eval-runner.py` rather than assembling the environment by hand** — `check`,
   `transcribe`, `sweep`, `generate`, `topics`, `report`, each with `--dry-run`;
-  configuration comes from flags, the environment, or `eval/config.env`, and
+  `transcribe --fresh` removes the kept `.workspace` first, which is how a run is
+  recovered after a failure — a half-finished workspace otherwise refuses the
+  re-import, correctly, and the run has to be cleaned by hand. Configuration comes
+  from flags, the environment, or `eval/config.env`, and
   `LOCALOG_PROVIDER_ENDPOINT` points the sweeps at another machine. See
   `eval/README.md`.
 
