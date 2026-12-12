@@ -78,6 +78,11 @@ build_dir="$source_dir/build-localog-$target_triple"
 # is what caught it. Nothing here needs TLS: the only thing that ever talks to
 # this server is the application on the same machine, over the loopback.
 # LocaLog supplies its own interface; do not build or fetch the server web UI.
+# Two flags, because llama.cpp splits the decision in two: LLAMA_BUILD_UI stops
+# the npm build of the interface, and LLAMA_USE_PREBUILT_UI stops a fetch of a
+# prebuilt one from a hosting service at build time. The first Linux CI run
+# failed on the second half — a server with a UI nobody asked for, fetched from
+# a URL nobody pinned, is not something to ship inside a local-only application.
 # Release binaries must not inherit AVX-512 or other instructions from the build
 # host. The prebuilt sidecar passed --version on an AVX2 Surface but raised
 # SIGILL in the CPU backend as soon as it loaded a model.
@@ -90,6 +95,7 @@ cmake -S "$source_dir" -B "$build_dir" \
   -DLLAMA_BUILD_TOOLS=ON \
   -DLLAMA_BUILD_SERVER=ON \
   -DLLAMA_BUILD_UI=OFF \
+  -DLLAMA_USE_PREBUILT_UI=OFF \
   -DLLAMA_CURL=OFF \
   -DLLAMA_OPENSSL=OFF \
   "$metal_flag"
