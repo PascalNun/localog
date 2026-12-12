@@ -13,6 +13,38 @@ Linux window chrome now extends the app surfaces to the top edge with compact
 minimize, maximize/restore and close controls, native dragging and eight resize
 edges. Browser previews and the macOS/Windows frame choices remain platform-specific.
 
+## The direction after the second alpha — 12 December 2026
+
+Protocol quality stops being the first thing to work on. What it was for is
+done: the harnesses measure repeatably, the ladder carries measured models with
+an honest recommendation, and the checks repair the bad draws they can see. The
+ceiling that remains is the model's, and a model is a choice — **LocaLog ships a
+measured default and lets a person choose another**; see
+[DECISIONS.md](DECISIONS.md). A model enters the ladder when one is proposed and
+measured, not because the quality front is open.
+
+The work moves to what the model sits inside, in this order:
+
+1. **Speaker separation, correct and easy.** A language-matched embedding model
+   in place of the Chinese-trained one (thirty-nine seconds an attempt, measured);
+   an automatic count that is either trusted or corrected in one click —
+   automatic mode found two voices where the Werkstatt fixture has four; and
+   names that reach the protocol, because today a speaker label does not.
+2. **Sidecars that work everywhere without help.** Six of the seven build from
+   pinned sources; the Windows FFmpeg pin points at a rolling third-party
+   release that prunes itself monthly and broke the first Windows build after
+   four months. Hold the reviewed binary somewhere stable.
+3. **Out of the box, on a machine that is not the development one.** An
+   installer and the whole path with no terminal, no Ollama and no pre-installed
+   models — whatever breaks there is the work list. Windows has never been run
+   by a person; Linux has been checked on one distribution with synthetic
+   sources.
+
+Milestones 3, 4 and 5 below are this work. Milestone 1 narrows to keeping the
+shipped default honest — its checks stay, its experiments wait until a new
+default is proposed — and milestone 2 (the M1/8 GB baseline) stays parked until
+the hardware exists.
+
 ## The outline hybrid, measured at three seeds — 06 December 2026
 
 The gate `write_by_outline` set for itself has been run: the 30-minute synthetic
@@ -1242,6 +1274,11 @@ build of the engine, not a port of this one, and it should not sit on a list bes
 Windows and Linux as though it were the same size of job.
 
 ## Next milestones
+
+The order below was written when protocol quality was the open question. On
+12 December 2026 the direction changed — see the entry above: milestones 3 to 5
+are the active work, milestone 1 narrows to keeping the shipped default honest,
+and milestone 2 stays parked.
 
 ### 1. Make protocol generation trustworthy
 

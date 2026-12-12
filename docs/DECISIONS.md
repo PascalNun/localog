@@ -156,3 +156,37 @@ answer `/v1/messages`. Any local LM box therefore works without configuration
 beyond its address. The test harnesses additionally read
 `LOCALOG_PROVIDER_ENDPOINT` (and optionally `LOCALOG_PROVIDER_FORMAT`) from the
 environment, which never reaches a stored setting.
+
+## 12 December 2026 — The model is a default plus a choice, not the product
+
+Protocol quality has been the active work front since August, and it has
+answered what it was asked: the harnesses measure adherence, coverage and spend
+repeatably; the ladder carries measured models with an honest recommendation;
+and the structural checks — the fidelity rules, the action-table repair, the
+reasoning diagnosis — repair the bad draws they can see without a person's
+help. The ceiling that remains is the model's, and a model is a choice.
+**LocaLog ships a measured default and lets a person choose another.** A model
+enters the ladder when one is proposed and the harnesses have run on it, not
+because the quality front is open.
+
+What takes the quality front's place is everything the model sits inside:
+
+- **Speaker separation that works correctly and is easy to use.** The machinery
+  is fast and cheap; what is missing is an embedding model that matches the
+  first audience's languages (the shipped one is trained on Chinese), an
+  automatic speaker count that is either trusted or corrected in one click, and
+  names that reach the protocol rather than labels that stop at the transcript.
+- **Sidecars that work everywhere without help.** Six of the seven build from
+  pinned sources; the seventh, Windows FFmpeg, is a checksum against a rolling
+  third-party release that prunes itself monthly — the pin broke the first
+  Windows build after four months. The fix is to hold the reviewed binary
+  somewhere stable, not to chase the rolling release.
+- **Out of the box, on a machine that is not the development one.** An
+  installer and the whole path with no terminal, no Ollama and no pre-installed
+  models. Nothing has been validated that way yet: the Windows build has never
+  been run by a person, and Linux has been checked on one distribution with
+  synthetic sources.
+
+Protocol quality is still the acceptance question for whichever model ships as
+the default — the checks and the harnesses stay — but it is no longer the thing
+to work on next.
