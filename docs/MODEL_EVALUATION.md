@@ -601,6 +601,50 @@ ffmpeg routes fail it.
 
 The isolated synthetic diarisation study found 88.2% frame accuracy on a 23.5-second three-speaker fixture, with 259 MB peak memory and 46 MB of model files. The fixture was clean, short, and non-overlapping; the embedding model was trained on Chinese. Long, noisy, overlapping, multilingual, and M1/8 GB tests remain necessary.
 
+### A language-matched embedding model, 17 December 2026
+
+The shipped embedding model was trained on a Chinese corpus, which was named as
+a poor match for the first audience in October and is now measured. The
+replacement is the same eres2net family trained on VoxCeleb
+(`3dspeaker_speech_eres2net_sv_en_voxceleb_16k.onnx`, 26.5 MB against 39.6):
+same 192 dimensions, same sidecar, same licence. Both fixtures, whisper base,
+identical input, four intended voices:
+
+| Fixture, boundaries, mode         | Chinese-trained |    VoxCeleb |
+| --------------------------------- | --------------: | ----------: |
+| Werkstatt, known turns, four      |         74.87 % |     75.86 % |
+| Werkstatt, known turns, automatic |     51.71 % (2) | 75.90 % (3) |
+| Werkstatt, whisper, four          |         71.26 % |     71.29 % |
+| Werkstatt, whisper, automatic     |     49.15 % (2) | 71.32 % (3) |
+| Ming, known turns, four           |         53.95 % |     74.97 % |
+| Ming, known turns, automatic      |     53.95 % (3) | 52.97 % (2) |
+| Ming, whisper, four               |         73.60 % |     73.54 % |
+| Ming, whisper, automatic          |     52.14 % (2) | 52.16 % (2) |
+
+The parenthesised numbers are the voices automatic mode found of four.
+
+**The training language was the whole story on the automatic path.** Werkstatt
+automatic mode went from two voices at 49 % to three at 71 % with nothing changed
+but the model. Where a count of four was supplied, the grouping was already
+adequate on Werkstatt and stays put — the whisper-segmented ceiling (~71-74 % on
+both fixtures, both models) is the segments crossing speaker changes, not the
+embeddings.
+
+**One voice per fixture remains essentially ungrouped, and it is not the model's
+fault.** On known turn boundaries with four supplied, the new model lifts Ming's
+worst voice from 4.3 % to 95.1 % — but Ming still has one voice at 0 %, and
+Werkstatt has one at 0 % under both models, a different voice. That is the
+synthetic-voice-consistency question the Ming study already flagged for
+listening: no embedding model can separate two voices that sound alike because
+a synthesiser rendered them alike, and the numbers cannot settle it.
+
+**The automatic-count floor is now visibly stale.** It was fitted to the Chinese
+model's merge similarities. With this model the Ming fixture's four voices sit
+above a floor of 0.35 on known turn boundaries (0.20 still merges two of them),
+while Werkstatt's need 0.40. No single constant is right for both yet; the floor
+stays at 0.20 — the better Werkstatt result comes from the model alone — and
+re-fitting it is the named next question on the separation path.
+
 ## Memory
 
 Long context is expensive. One measured Qwen configuration used about 4.7 GB resident memory at a 40,960-token context on the 16 GB machine. Larger models and long contexts can push that machine into swap, so the M1/8 GB measurement is a release gate rather than an optimisation detail.

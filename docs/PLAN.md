@@ -13,6 +13,31 @@ Linux window chrome now extends the app surfaces to the top edge with compact
 minimize, maximize/restore and close controls, native dragging and eight resize
 edges. Browser previews and the macOS/Windows frame choices remain platform-specific.
 
+## A language-matched speaker embedding model — 17 December 2026
+
+The first item of the new direction is done. The shipped embedding model was
+trained on a Chinese corpus; it is now the same eres2net family trained on
+VoxCeleb, 26.5 MB against 39.6, same sidecar and licence, checksum pinned. The
+training language was the whole story on the automatic path: Werkstatt's
+automatic count went from two voices at 49 % to three at 71 % with nothing
+changed but the model, and Ming's worst voice rose from 4.3 % to 95.1 % on known
+boundaries. Already-installed copies of the old model fail the size check and are
+offered the download again, consent shown, as designed. The full table is in
+[MODEL_EVALUATION.md](MODEL_EVALUATION.md).
+
+Two findings came with the measurement, and both are now named work. **The
+automatic-count floor was fitted to the old model's similarities** and is
+visibly stale: with this model the Ming fixture's four voices sit above 0.35 on
+known boundaries while Werkstatt's need 0.40, and no single constant is right
+for both. And **one voice per fixture stays at 0 % under both models** on clean
+boundaries — a different voice each time — which is the synthetic-voice
+consistency question the Ming study already flagged for listening, not an
+embedding result.
+
+Still open on this path, in order: the floor's re-fit against both fixtures,
+the listening check on the fixtures' voices, and names reaching the protocol,
+which remains the attribution question the October experiment left standing.
+
 ## The direction after the second alpha — 12 December 2026
 
 Protocol quality stops being the first thing to work on. What it was for is

@@ -81,12 +81,23 @@ const MODELS: &[ModelSpec] = &[
         licence_url: "https://github.com/k2-fsa/sherpa-onnx/blob/master/LICENSE",
         acceptance_required: false,
     },
+    // The voice embeddings, in the same eres2net family as before but trained on
+    // VoxCeleb rather than a Chinese corpus. The first audience speaks German,
+    // and the training language mattered more than the architecture: measured on
+    // the two synthetic fixtures (December 2026, whisper base, identical input),
+    // the Chinese model left one of four voices essentially ungrouped on the
+    // natural-voiced fixture even with known boundaries; this one raises that
+    // voice from 4.3% to 95.1% window agreement, and the automatic count on the
+    // clearer fixture from two voices to three of four. Smaller, too: 26.5 MB
+    // against 39.6. The remaining unresolved voice on each fixture is the
+    // synthetic-voice-consistency question the Ming study flagged for listening,
+    // not an embedding result. The full table is in MODEL_EVALUATION.md.
     ModelSpec {
         id: "speaker-embedding",
         file_name: "speaker-embedding.onnx",
-        url: "https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/main/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx",
-        sha256: "1a331345f04805badbb495c775a6ddffcdd1a732567d5ec8b3d5749e3c7a5e4b",
-        byte_count: 39_593_761,
+        url: "https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/main/3dspeaker_speech_eres2net_sv_en_voxceleb_16k.onnx",
+        sha256: "c4947caf150b8502fdd75bbe4089b971ab1ec42e90ee3ba547faca2cde44d9ee",
+        byte_count: 26_485_264,
         kind: ModelKind::Speakers,
         licence: "mit",
         licence_url: "https://github.com/k2-fsa/sherpa-onnx/blob/master/LICENSE",
@@ -889,17 +900,22 @@ mod tests {
         let temporary = tempdir().unwrap();
         let root = temporary.path();
         fs::create_dir_all(models_dir(root)).unwrap();
+        // The sizes come from the registry, not from literals here: a model
+        // change moves them once, in the spec, rather than once per test that
+        // happens to know them.
+        let seg_bytes = spec("speaker-segmentation").unwrap().byte_count;
+        let emb_bytes = spec("speaker-embedding").unwrap().byte_count;
         assert!(diarisation_model_paths(root).is_none());
-        assert_eq!(diarisation_download_bytes(root), 5_992_913 + 39_593_761);
+        assert_eq!(diarisation_download_bytes(root), seg_bytes + emb_bytes);
 
         // One of two present is still not usable, and the remaining cost reflects it.
         let seg = models_dir(root).join("speaker-segmentation.onnx");
-        fs::File::create(&seg).unwrap().set_len(5_992_913).unwrap();
+        fs::File::create(&seg).unwrap().set_len(seg_bytes).unwrap();
         assert!(diarisation_model_paths(root).is_none());
-        assert_eq!(diarisation_download_bytes(root), 39_593_761);
+        assert_eq!(diarisation_download_bytes(root), emb_bytes);
 
         let emb = models_dir(root).join("speaker-embedding.onnx");
-        fs::File::create(&emb).unwrap().set_len(39_593_761).unwrap();
+        fs::File::create(&emb).unwrap().set_len(emb_bytes).unwrap();
         assert_eq!(diarisation_model_paths(root), Some((seg, emb)));
         assert_eq!(diarisation_download_bytes(root), 0);
     }
@@ -912,7 +928,10 @@ mod tests {
         // The segmentation model is not needed by the embedding sidecar.
         assert!(embedding_model_path(root).is_none());
         let emb = models_dir(root).join("speaker-embedding.onnx");
-        fs::File::create(&emb).unwrap().set_len(39_593_761).unwrap();
+        fs::File::create(&emb)
+            .unwrap()
+            .set_len(spec("speaker-embedding").unwrap().byte_count)
+            .unwrap();
         assert_eq!(embedding_model_path(root), Some(emb));
     }
 
