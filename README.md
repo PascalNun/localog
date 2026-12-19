@@ -40,7 +40,7 @@ The project is open source under [GPL-3.0-or-later](LICENSE). It builds and pack
 Project → Meeting → Import → Transcribe → Review → Generate → Edit → Export
 ```
 
-Importing a recording is the path that works. Recording a meeting inside the application uses AVAudioEngine on macOS, WASAPI loopback on Windows and the desktop sound server's monitor source on Linux (PulseAudio or PipeWire-Pulse). The Linux recorder has been checked with separate synthetic virtual sources, including track separation, retained audio, levels and stopping. Physical-device capture and a real meeting still need validation on Linux.
+Importing a recording is the path that works. Recording a meeting inside the application uses AVAudioEngine on macOS, WASAPI loopback on Windows and the desktop sound server's monitor source on Linux (PulseAudio or PipeWire-Pulse). The Linux recorder has been checked with separate synthetic virtual sources, including track separation, retained audio, levels and stopping, and has also recorded from the microphone and from system audio, with the result transcribed. A real recorded meeting still needs validation on Linux.
 
 ## Current state
 

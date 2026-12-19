@@ -62,8 +62,9 @@ The work moves to what the model sits inside, in this order:
 3. **Out of the box, on a machine that is not the development one.** An
    installer and the whole path with no terminal, no Ollama and no pre-installed
    models — whatever breaks there is the work list. Windows has never been run
-   by a person; Linux has been checked on one distribution with synthetic
-   sources.
+   by a person. Linux has been checked on one distribution (Omarchy), including
+   in-app recording from the microphone and from system audio with the result
+   transcribed; a real recorded meeting has not been run through there.
 
 Milestones 3, 4 and 5 below are this work. Milestone 1 narrows to keeping the
 shipped default honest — its checks stay, its experiments wait until a new

@@ -184,8 +184,9 @@ What takes the quality front's place is everything the model sits inside:
 - **Out of the box, on a machine that is not the development one.** An
   installer and the whole path with no terminal, no Ollama and no pre-installed
   models. Nothing has been validated that way yet: the Windows build has never
-  been run by a person, and Linux has been checked on one distribution with
-  synthetic sources.
+  been run by a person. Linux has been checked on one distribution (Omarchy),
+  including in-app recording from the microphone and from system audio with the
+  result transcribed; a real recorded meeting has not been run through there.
 
 Protocol quality is still the acceptance question for whichever model ships as
 the default — the checks and the harnesses stay — but it is no longer the thing
