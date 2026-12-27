@@ -191,3 +191,20 @@ What takes the quality front's place is everything the model sits inside:
 Protocol quality is still the acceptance question for whichever model ships as
 the default — the checks and the harnesses stay — but it is no longer the thing
 to work on next.
+
+## 27 December 2026 — Keychain-backed API keys for custom endpoints
+
+API keys for custom generation endpoints are stored in the operating
+system's credential store — macOS Keychain, Windows Credential Manager,
+Linux Secret Service — in an item LocaLog creates and reads itself. The
+key is injected as a Bearer header at request time, including during
+flavor detection, and is never written to settings, artifacts, logs or
+job provenance; provenance records the endpoint, never the key.
+Endpoints without authentication keep working unchanged, and the existing
+acknowledgement still gates sending meeting content to a remote address.
+
+The design and its open details are in [KEYCHAIN_AUTH.md](KEYCHAIN_AUTH.md);
+the evidence is the [keychain-auth spike](../spikes/keychain-auth/README.md),
+whose live run against a real hosted endpoint succeeded end to end.
+Implementation is planned; the macOS path is the one validated so far, and
+the Windows and Linux paths remain unverified until tested on those systems.

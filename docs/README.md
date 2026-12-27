@@ -52,3 +52,4 @@ Decisions and measurements are useful because they explain why the project took 
 Real meeting recordings, transcripts, protocols, names, client information, and local paths do not belong in the public repository. The `eval/` directory is intentionally local-only. Use the synthetic fixtures for tests and examples.
 
 - [Managed model downloads and hardware guidance](MODEL_DOWNLOADS.md): pinned model sources, memory guards, runtime selection and validation limits.
+- [Keychain-backed API keys for custom endpoints](KEYCHAIN_AUTH.md): the accepted design for storing provider API keys in the operating system's credential store, with its open details.
