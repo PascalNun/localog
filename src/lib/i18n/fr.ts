@@ -482,6 +482,10 @@ export const fr: Strings = {
     customEndpointNote:
       "Dirigez LocaLog vers n'importe quel serveur joignable utilisant une API prise en charge — Ollama, compatible OpenAI ou compatible Anthropic —, par exemple un autre ordinateur de votre réseau avec plus de mémoire. Les enregistrements et transcriptions sont envoyés à cette adresse ; utilisez https:// pour un serveur hors de votre réseau. Rien n'est envoyé ailleurs tant que vous n'en définissez pas.",
     endpointLabel: 'Adresse du serveur',
+    endpointModelLabel: 'Modèle sur ce serveur',
+    endpointModelPlaceholder: 'choisissez un modèle',
+    protocolModelOnServer: (name: string) =>
+      `Modèle de protocole : ${name} (sur le serveur configuré)`,
     endpointApiKeyLabel: 'Clé API (facultatif)',
     endpointApiKeyPlaceholder: 'collez la clé ici',
     endpointApiKeyHint:

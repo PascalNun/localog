@@ -511,6 +511,9 @@ export const en = {
     customEndpointNote:
       'Point LocaLog at any server it can reach that speaks a supported API — Ollama, OpenAI-compatible or Anthropic-compatible — for example another computer on your own network with more memory. Recordings and transcripts are sent to that address; use https:// for a server outside your network. Nothing is sent anywhere unless you set one.',
     endpointLabel: 'Server address',
+    endpointModelLabel: 'Model on this server',
+    endpointModelPlaceholder: 'choose a model',
+    protocolModelOnServer: (name: string) => `Protocol model: ${name} (on the configured server)`,
     endpointApiKeyLabel: 'API key (optional)',
     endpointApiKeyPlaceholder: 'paste the key here',
     endpointApiKeyHint:

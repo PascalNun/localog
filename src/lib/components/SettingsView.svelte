@@ -205,6 +205,11 @@
     await onClearEndpointKey();
   }
 
+  function chooseEndpointModel(event: Event) {
+    const value = (event.currentTarget as HTMLSelectElement).value;
+    if (value) void chooseProviderModel(value);
+  }
+
   /// What has been put away, and the way back.
   ///
   /// Read when somebody opens the disclosure rather than with the rest of
@@ -486,6 +491,11 @@
           </p>
         </div>
         {#if modelError}<p class="setting-error" role="alert">{modelError}</p>{/if}
+        {#if providerStatus.customEndpoint && providerStatus.selectedModel}
+          <p class="setting-hint" role="status">
+            {$t.settings.protocolModelOnServer(providerStatus.selectedModel)}
+          </p>
+        {/if}
         <ManagedModels
           terms={modelTerms}
           status={generationStatus}
@@ -580,10 +590,10 @@
               autocomplete="off"
             />
           </div>
-          <p class="setting-hint">{$t.settings.endpointApiKeyHint}</p>
           {#if providerStatus.apiKeyStored}
             <p class="setting-hint" role="status">{$t.settings.endpointApiKeySaved}</p>
           {/if}
+          <p class="setting-hint">{$t.settings.endpointApiKeyHint}</p>
           <label>
             <input type="checkbox" bind:checked={endpointAcknowledged} />
             {$t.settings.endpointAcknowledge}
@@ -606,6 +616,21 @@
               >
             {/if}
           </div>
+          {#if providerStatus.customEndpoint && providerStatus.models.length > 0}
+            <div class="setting-field">
+              <label for="custom-endpoint-model">{$t.settings.endpointModelLabel}</label>
+              <select
+                id="custom-endpoint-model"
+                bind:value={selectedProviderModel}
+                onchange={chooseEndpointModel}
+              >
+                <option value="">{$t.settings.endpointModelPlaceholder}</option>
+                {#each providerStatus.models as model (model.name)}
+                  <option value={model.name}>{model.name}</option>
+                {/each}
+              </select>
+            </div>
+          {/if}
         </details>
       {:else if section === 'Transcription'}
         <div class="setting-row">

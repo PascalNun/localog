@@ -430,6 +430,9 @@ export const zh: Strings = {
     customEndpointNote:
       '将 LocaLog 指向任何可访问的、使用受支持 API 的服务器（Ollama、OpenAI 兼容或 Anthropic 兼容）——例如您网络中内存更大的另一台电脑。录音和转录稿会发送到该地址；对于网络之外的服务器请使用 https://。除非您设置，否则不会发送到任何地方。',
     endpointLabel: '服务器地址',
+    endpointModelLabel: '此服务器上的模型',
+    endpointModelPlaceholder: '选择模型',
+    protocolModelOnServer: (name: string) => `协议模型：${name}（位于已配置服务器上）`,
     endpointApiKeyLabel: 'API 密钥（可选）',
     endpointApiKeyPlaceholder: '在此粘贴密钥',
     endpointApiKeyHint:

@@ -448,6 +448,9 @@ export const ko: Strings = {
     customEndpointNote:
       'LocaLog를 지원되는 API(Ollama, OpenAI 호환, Anthropic 호환)를 사용하는 도달 가능한 모든 서버(예: 내 네트워크의 메모리가 더 많은 다른 컴퓨터)로 지정하세요. 녹음과 녹취록이 해당 주소로 전송되며, 내 네트워크 외부 서버에는 https://를 사용하세요. 주소를 설정하지 않는 한 어디에도 전송되지 않습니다.',
     endpointLabel: '서버 주소',
+    endpointModelLabel: '이 서버의 모델',
+    endpointModelPlaceholder: '모델 선택',
+    protocolModelOnServer: (name: string) => `프로토콜 모델: ${name}(구성된 서버의 모델)`,
     endpointApiKeyLabel: 'API 키(선택 사항)',
     endpointApiKeyPlaceholder: '여기에 키 붙여넣기',
     endpointApiKeyHint:

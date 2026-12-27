@@ -458,6 +458,9 @@ export const ja: Strings = {
     customEndpointNote:
       'LocaLog を、サポートされる API（Ollama、OpenAI 互換、Anthropic 互換）を使用する到達可能な任意のサーバー（例: お使いのネットワーク上のメモリの多い別のコンピューター）に向けてください。録音と文字起こしはそのアドレスに送信されます。お使いのネットワーク外のサーバーには https:// を使ってください。アドレスを設定しない限り、どこにも送信されません。',
     endpointLabel: 'サーバーアドレス',
+    endpointModelLabel: 'このサーバーのモデル',
+    endpointModelPlaceholder: 'モデルを選択',
+    protocolModelOnServer: (name: string) => `プロトコルモデル: ${name}（設定したサーバー上）`,
     endpointApiKeyLabel: 'API キー（省略可）',
     endpointApiKeyPlaceholder: 'ここにキーを貼り付け',
     endpointApiKeyHint:

@@ -5382,3 +5382,14 @@ button.review-summary[aria-pressed='true'] {
     text-align: left;
   }
 }
+
+/* Checkboxes and radios are not text fields: the global input rule would blow
+   them up into padded squares with the label wrapped below. Placed last so it
+   wins over the field rules at equal specificity. */
+input[type='checkbox'],
+input[type='radio'] {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--action);
+}
