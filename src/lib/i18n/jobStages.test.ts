@@ -86,10 +86,10 @@ describe('rendering a stage', () => {
 describe('a job that failed', () => {
   it('names the failure and says what is safe, in the reader’s language', () => {
     chooseLanguage('en');
-    expect(jobErrorTitle('provider_unavailable')).toBe('Local protocol generation did not finish');
+    expect(jobErrorTitle('provider_unavailable')).toBe('Protocol generation did not finish');
     chooseLanguage('de');
     expect(jobErrorTitle('provider_unavailable')).toBe(
-      'Die lokale Protokollerzeugung wurde nicht abgeschlossen',
+      'Die Protokollerzeugung wurde nicht abgeschlossen',
     );
     chooseLanguage('en');
   });
@@ -112,7 +112,7 @@ describe('a job that failed', () => {
     const general = jobErrorDetail('provider_model_missing', '');
     const particular = jobErrorDetail('provider_model_missing', 'ollamaModelGone');
     expect(particular).not.toBe(general);
-    expect(general).toContain('Ollama');
+    expect(general).toContain('configured server');
   });
 
   it('falls back to a sentence rather than to nothing', () => {

@@ -206,8 +206,8 @@ const failures = {
   ollamaRuntimeChanged:
     'El entorno de Ollama ha cambiado después de encolar esta tarea. Vuelva a intentarlo para resolverlo de nuevo.',
   responseTooLarge:
-    'La respuesta del modelo local ha superado el límite de seguridad y no se ha guardado.',
-  responseIncomplete: 'El modelo local se ha detenido antes de devolver un acta completa.',
+    'La respuesta del modelo ha superado el límite de seguridad y no se ha guardado.',
+  responseIncomplete: 'El modelo se ha detenido antes de devolver un acta completa.',
   protocolWouldNotFit: (sizes: string) => {
     const [expected, ceiling] = sizes.split('/').map((n) => Number(n).toLocaleString('es-ES'));
     return `Esta reunión es lo bastante larga como para que un acta suya —unos ${expected} caracteres— no quepa en una sola respuesta, en la que caben unos ${ceiling}. No se ha intentado nada, porque esto es aritmética y no una mala tirada: repetirlo fallaría igual. Elija un estilo de acta más breve, o divida la grabación.`;
@@ -216,12 +216,12 @@ const failures = {
     'Esta tarea la preparó una versión anterior de LocaLog y no se puede leer. No se ha guardado nada y su transcripción está intacta. Vuelva a iniciar la generación.',
   ollamaUnchecked: 'Todavía no se ha comprobado Ollama.',
   responseUnusable:
-    'El modelo local ha devuelto una respuesta que LocaLog no puede usar como acta. No se ha guardado nada y su transcripción está intacta. Reintentarlo suele funcionar, porque un modelo responde distinto cada vez.',
+    'El modelo ha devuelto una respuesta que LocaLog no puede usar como acta. No se ha guardado nada y su transcripción está intacta. Reintentarlo suele funcionar, porque un modelo responde distinto cada vez.',
   licenceNotAccepted: 'Hay que aceptar estas condiciones antes de poder descargar este modelo.',
   generationRuntimeReady: 'Listo para redactar actas en este dispositivo.',
   generationModelNotDownloaded: 'Todavía no se ha descargado ningún modelo para redactar actas.',
   generationModelChanged:
-    'El modelo local seleccionado cambió después de poner esta tarea en cola. Vuelve a intentarlo para verificarlo de nuevo.',
+    'El modelo seleccionado cambió después de poner esta tarea en cola. Vuelve a intentarlo para verificarlo de nuevo.',
   generationRuntimeMissing:
     'No hay ningún motor de redacción instalado. LocaLog incluye uno; esta versión no lo encuentra.',
   generationRuntimeNoPort:
@@ -740,9 +740,9 @@ export const es: Strings = {
         'El proceso supervisado de transcripción se detuvo antes de confirmar una versión. Compruebe la grabación y el entorno, y vuelva a intentarlo.',
     },
     provider_model_missing: {
-      title: 'El modelo local seleccionado no está disponible',
+      title: 'El modelo seleccionado no está disponible',
       detail:
-        'El modelo de Ollama seleccionado ya no está instalado. Elija uno instalado en Ajustes → Generación del acta y vuelva a intentarlo.',
+        'El modelo seleccionado no está disponible en el servidor configurado. Elija un modelo disponible en Ajustes → Generación del acta y vuelva a intentarlo.',
     },
     provider_model_changed: {
       title: 'El modelo local ha cambiado',
@@ -757,32 +757,32 @@ export const es: Strings = {
     provider_stalled: {
       title: 'La generación del acta dejó de responder',
       detail:
-        'El modelo local no respondió a tiempo. No se guardó ningún borrador parcial; la transcripción y los borradores anteriores siguen disponibles. Reinténtelo o pruebe un modelo más pequeño si vuelve a ocurrir.',
+        'El modelo no respondió a tiempo. No se guardó ningún borrador parcial; la transcripción y los borradores anteriores siguen disponibles. Reinténtelo o pruebe un modelo más pequeño si vuelve a ocurrir.',
     },
     provider_timeout: {
-      title: 'El modelo local ha tardado demasiado',
+      title: 'El modelo ha tardado demasiado',
       detail:
         'Una respuesta de acta está limitada a noventa minutos, y esta ejecución no terminó en ese tiempo. No se guardó ningún borrador parcial; la transcripción y los borradores anteriores siguen disponibles. Use un modelo más pequeño o una reunión con una transcripción más corta.',
     },
     provider_unavailable: {
-      title: 'La generación local del acta no ha terminado',
+      title: 'La generación del acta no ha terminado',
       detail:
-        'El modelo local no ha podido completar la solicitud. No se ha guardado ningún borrador incompleto; la transcripción y las versiones anteriores siguen disponibles. Vuelva a intentarlo o elija un modelo más pequeño.',
+        'El modelo no ha podido completar la solicitud. No se ha guardado ningún borrador incompleto; la transcripción y las versiones anteriores siguen disponibles. Vuelva a intentarlo o elija un modelo más pequeño.',
     },
     provider_invalid_output: {
-      title: 'No se ha podido validar la salida del modelo local',
+      title: 'No se ha podido validar la salida del modelo',
       detail:
         'LocaLog no ha guardado ese acta incompleta o mal formada. Su transcripción está a salvo y puede reintentarlo.',
     },
     provider_incomplete_output: {
-      title: 'No se ha podido validar la salida del modelo local',
+      title: 'No se ha podido validar la salida del modelo',
       detail:
         'LocaLog no ha guardado ese acta incompleta o mal formada. Su transcripción está a salvo y puede reintentarlo.',
     },
     provider_response_too_large: {
-      title: 'La respuesta del modelo local era demasiado grande',
+      title: 'La respuesta del modelo era demasiado grande',
       detail:
-        'La respuesta superó el límite de seguridad de LocaLog y no se guardó. Inténtelo con una transcripción más corta o con otro modelo local.',
+        'La respuesta superó el límite de seguridad de LocaLog y no se guardó. Inténtelo con una transcripción más corta o con otro modelo.',
     },
     invalid_transcript_output: {
       title: 'No se ha podido validar la salida de la transcripción',
@@ -1405,9 +1405,9 @@ export const es: Strings = {
       'Un nombre con mayúscula se busca también dentro de las palabras compuestas, que es donde un reemplazo simple lo pierde. Léalos y luego consérvelos o déjelos.',
     andMore: (count: number) => `y ${count} más, todas de las dos mismas formas.`,
     passageGoesAlone:
-      'El pasaje va solo a su modelo local. Los números, los nombres y las fechas deben volver sin cambios: compruébelos y deshaga si no es así.',
+      'El pasaje va solo al modelo configurado. Los números, los nombres y las fechas deben volver sin cambios: compruébelos y deshaga si no es así.',
     nothingChangedYet:
-      'Todavía no se ha cambiado nada. Léalo y luego consérvelo o déjelo: un modelo local reformula bien y no hay que creerle sin más.',
+      'Todavía no se ha cambiado nada. Léalo y luego consérvelo o déjelo: un modelo reformula bien y no hay que creerle sin más.',
     secondPassNote:
       'Se le ha preguntado a su propio modelo, y se equivoca en los dos sentidos: se le escapan cambios y señala redacciones que están bien. Merece una mirada, no un veredicto.',
     pageEdgesNote:

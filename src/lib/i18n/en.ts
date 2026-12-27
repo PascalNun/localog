@@ -219,8 +219,8 @@ const failures = {
     'The selected Ollama model changed after this job was queued. Retry to resolve it again.',
   ollamaRuntimeChanged:
     'The Ollama runtime changed after this job was queued. Retry to resolve it again.',
-  responseTooLarge: 'The local model response exceeded the safe limit and was not committed.',
-  responseIncomplete: 'The local model stopped before returning a complete protocol.',
+  responseTooLarge: 'The model response exceeded the safe limit and was not committed.',
+  responseIncomplete: 'The model stopped before returning a complete protocol.',
   /** `expected/ceiling`, both in characters, straight from the arithmetic. */
   protocolWouldNotFit: (sizes: string) => {
     const [expected, ceiling] = sizes.split('/').map((n) => Number(n).toLocaleString('en-GB'));
@@ -230,7 +230,7 @@ const failures = {
     'This job was prepared by an earlier version of LocaLog and cannot be read. Nothing was committed and your transcript is unchanged. Start the generation again.',
   ollamaUnchecked: 'Ollama has not been checked yet.',
   responseUnusable:
-    'The local model returned an answer LocaLog could not use as a protocol. Nothing was committed and your transcript is unchanged. Retrying often succeeds, because a model answers differently each time.',
+    'The model returned an answer LocaLog could not use as a protocol. Nothing was committed and your transcript is unchanged. Retrying often succeeds, because a model answers differently each time.',
   // Starting the runtime that writes the protocol. It ships with the
   // application like whisper does, so none of these is a missing install:
   // each one is this build failing to start something it carries.
@@ -238,7 +238,7 @@ const failures = {
   generationRuntimeReady: 'Ready to write protocols on this device.',
   generationModelNotDownloaded: 'No model for writing protocols has been downloaded yet.',
   generationModelChanged:
-    'The selected local model changed after this job was queued. Retry to verify it again.',
+    'The selected model changed after this job was queued. Retry to verify it again.',
   generationRuntimeMissing:
     'No protocol-writing runtime is installed. LocaLog ships one; this build cannot find it.',
   generationRuntimeNoPort:
@@ -829,9 +829,9 @@ export const en = {
         'The supervised transcription process was stopped before a transcript revision was committed. Check the recording and runtime, then retry.',
     },
     provider_model_missing: {
-      title: 'The selected local model is unavailable',
+      title: 'The selected model is unavailable',
       detail:
-        'The selected Ollama model is no longer installed. Choose an installed model in Settings → Protocol generation, then retry.',
+        'The selected model is not available on the configured server. Choose an available model in Settings → Protocol generation, then retry.',
     },
     provider_model_changed: {
       title: 'The local model changed',
@@ -846,32 +846,32 @@ export const en = {
     provider_stalled: {
       title: 'Protocol generation stopped responding',
       detail:
-        'The local model did not respond in time. No partial draft was saved; your transcript and previous drafts remain available. Retry, or try a smaller model if this happens again.',
+        'The model did not respond in time. No partial draft was saved; your transcript and previous drafts remain available. Retry, or try a smaller model if this happens again.',
     },
     provider_timeout: {
-      title: 'The local model took too long',
+      title: 'The model took too long',
       detail:
         'One protocol answer is limited to ninety minutes, and this run did not finish in that time. No partial draft was saved; your transcript and previous drafts remain available. Try a smaller model, or a meeting with a shorter transcript.',
     },
     provider_unavailable: {
-      title: 'Local protocol generation did not finish',
+      title: 'Protocol generation did not finish',
       detail:
-        'The local model runtime could not complete the request. No partial draft was saved; your transcript and previous drafts remain available. Retry, or try a smaller model if this happens again.',
+        'The model could not complete the request. No partial draft was saved; your transcript and previous drafts remain available. Retry, or try a smaller model if this happens again.',
     },
     provider_invalid_output: {
-      title: 'The local model output could not be validated',
+      title: 'The model output could not be validated',
       detail:
         'LocaLog did not commit the incomplete or malformed protocol. Your transcript remains safe and you can retry.',
     },
     provider_incomplete_output: {
-      title: 'The local model output could not be validated',
+      title: 'The model output could not be validated',
       detail:
         'LocaLog did not commit the incomplete or malformed protocol. Your transcript remains safe and you can retry.',
     },
     provider_response_too_large: {
-      title: 'The local model response was too large',
+      title: 'The model response was too large',
       detail:
-        'The response exceeded LocaLog’s safe limit and was not committed. Try again with a shorter transcript or a different local model.',
+        'The response exceeded LocaLog’s safe limit and was not committed. Try again with a shorter transcript or a different model.',
     },
     invalid_transcript_output: {
       title: 'The transcription output could not be validated',
@@ -1545,9 +1545,9 @@ export const en = {
       'A capitalised name is looked for inside compounds as well, which is where a plain replace misses it. Read them, then keep them or leave them.',
     andMore: (count: number) => `and ${count} more, all of the same two forms.`,
     passageGoesAlone:
-      'The passage goes to your local model on its own. Numbers, names and dates are to come back unchanged — check them, and undo if they did not.',
+      'The passage goes to the configured model on its own. Numbers, names and dates are to come back unchanged — check them, and undo if they did not.',
     nothingChangedYet:
-      'Nothing has been changed yet. Read it, then keep it or leave it — a local model rewrites well and is not to be taken on trust.',
+      'Nothing has been changed yet. Read it, then keep it or leave it — a model rewrites well and is not to be taken on trust.',
     secondPassNote:
       'Asked of your own model, and it is wrong in both directions: it misses changes and it queries wording that is fine. Worth a look, not a verdict.',
     pageEdgesNote:

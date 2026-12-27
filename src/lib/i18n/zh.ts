@@ -196,8 +196,8 @@ const failures = {
   ollamaModelGone: '所选 Ollama 模型已不再安装。请另选一个并重试。',
   ollamaModelChanged: '此任务入队后，所选 Ollama 模型发生了变化。请重试以重新确认。',
   ollamaRuntimeChanged: '此任务入队后，Ollama 运行环境发生了变化。请重试以重新确认。',
-  responseTooLarge: '本地模型的回复超出安全上限，未予采用。',
-  responseIncomplete: '本地模型在给出完整纪要之前停止了。',
+  responseTooLarge: '模型的回复超出安全上限，未予采用。',
+  responseIncomplete: '模型在给出完整纪要之前停止了。',
   protocolWouldNotFit: (sizes: string) => {
     const [expected, ceiling] = sizes.split('/').map((n) => Number(n).toLocaleString('zh-CN'));
     return `这场会议较长，其纪要约 ${expected} 字，装不进一次回复（约 ${ceiling} 字）。这是算术问题而非某次回复不佳，重试也会同样失败，因此没有作任何尝试。请选择更简洁的纪要样式，或将录音分开。`;
@@ -206,11 +206,11 @@ const failures = {
     '此任务由较早版本的 LocaLog 准备，无法读取。未采用任何内容，您的转写稿原封未动。请重新开始生成。',
   ollamaUnchecked: '尚未检查 Ollama。',
   responseUnusable:
-    '本地模型给出的回复，LocaLog 无法用作纪要。未采用任何内容，您的转写稿原封未动。模型每次作答都不同，重试往往可行。',
+    '模型给出的回复，LocaLog 无法用作纪要。未采用任何内容，您的转写稿原封未动。模型每次作答都不同，重试往往可行。',
   licenceNotAccepted: '下载此模型前，需要先接受这些条款。',
   generationRuntimeReady: '已可在本机上撰写会议纪要。',
   generationModelNotDownloaded: '尚未下载用于撰写会议纪要的模型。',
-  generationModelChanged: '此任务排队后，所选本地模型发生了变化。请重试以重新验证。',
+  generationModelChanged: '此任务排队后，所选模型发生了变化。请重试以重新验证。',
   generationRuntimeMissing: '未安装用于撰写纪要的运行环境。LocaLog 自带一个，但此版本找不到它。',
   generationRuntimeNoPort: '未能为本地运行环境取得空闲端口。请关闭一些应用后重试。',
   generationRuntimeNotStarted: '未能启动本地运行环境。',
@@ -682,8 +682,9 @@ export const zh: Strings = {
       detail: '受监管的转写进程在版本提交之前被停止。请检查录音与运行环境后重试。',
     },
     provider_model_missing: {
-      title: '所选本地模型不可用',
-      detail: '所选 Ollama 模型已不再安装。请在“设置 → 纪要生成”中选择一个已安装的模型，然后重试。',
+      title: '所选模型不可用',
+      detail:
+        '所选模型在已配置的服务器上不可用。请在“设置 → 纪要生成”中选择一个可用的模型，然后重试。',
     },
     provider_model_changed: {
       title: '本地模型发生了变化',
@@ -696,29 +697,29 @@ export const zh: Strings = {
     provider_stalled: {
       title: '会议纪要生成停止响应',
       detail:
-        '本地模型未能及时响应。未保存未完成的草稿；转录文本和以前的草稿仍然可用。请重试；如果再次出现此问题，可尝试更小的模型。',
+        '模型未能及时响应。未保存未完成的草稿；转录文本和以前的草稿仍然可用。请重试；如果再次出现此问题，可尝试更小的模型。',
     },
     provider_timeout: {
-      title: '本地模型耗时过长',
+      title: '模型耗时过长',
       detail:
         '一次纪要回答限时九十分钟，本次运行未能在此时间内完成。未保存未完成的草稿；转录文本和以前的草稿仍然可用。请使用更小的模型，或转写文本更短的会议。',
     },
     provider_unavailable: {
-      title: '本地纪要生成未能完成',
+      title: '纪要生成未能完成',
       detail:
-        '本地模型未能完成请求。未保存任何不完整的草稿；转写稿和之前的版仍然保留。请重试，或选择更小的模型。',
+        '模型未能完成请求。未保存任何不完整的草稿；转写稿和之前的版仍然保留。请重试，或选择更小的模型。',
     },
     provider_invalid_output: {
-      title: '本地模型的输出未能通过核验',
+      title: '模型的输出未能通过核验',
       detail: 'LocaLog 没有采用那份不完整或格式有误的纪要。您的转写稿安然无恙，可以重试。',
     },
     provider_incomplete_output: {
-      title: '本地模型的输出未能通过核验',
+      title: '模型的输出未能通过核验',
       detail: 'LocaLog 没有采用那份不完整或格式有误的纪要。您的转写稿安然无恙，可以重试。',
     },
     provider_response_too_large: {
-      title: '本地模型的回复过大',
-      detail: '回复超出了 LocaLog 的安全上限，未予采用。请用更短的转写稿或另一个本地模型再试。',
+      title: '模型的回复过大',
+      detail: '回复超出了 LocaLog 的安全上限，未予采用。请用更短的转写稿或另一个模型再试。',
     },
     invalid_transcript_output: {
       title: '转写输出未能通过核验',
@@ -1298,9 +1299,9 @@ export const zh: Strings = {
       '首字母大写的名称也会在复合词内部查找，简单替换正是在那里漏掉它的。请读一读，然后决定采用还是搁下。',
     andMore: (count: number) => `另有 ${count} 处，都是同样的两种形式。`,
     passageGoesAlone:
-      '这一段会单独交给您的本地模型。数字、名称和日期应当原样返回——请核对，若不然请撤销。',
+      '这一段会单独交给已配置的模型。数字、名称和日期应当原样返回——请核对，若不然请撤销。',
     nothingChangedYet:
-      '尚未改动任何内容。请先读一读，然后决定采用还是搁下——本地模型改写得不错，但不该被全然信任。',
+      '尚未改动任何内容。请先读一读，然后决定采用还是搁下——模型改写得不错，但不该被全然信任。',
     secondPassNote:
       '这是问您自己的模型得到的，而它两头都会出错：既会漏掉改动，也会挑剔本无问题的措辞。值得一看，不足为凭。',
     pageEdgesNote:

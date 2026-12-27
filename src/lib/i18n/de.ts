@@ -226,9 +226,8 @@ const failures = {
   ollamaRuntimeChanged:
     'Die Ollama-Laufzeit hat sich geändert, nachdem dieser Vorgang eingereiht wurde. Versuchen Sie es erneut.',
   responseTooLarge:
-    'Die Antwort des lokalen Modells hat die sichere Grenze überschritten und wurde nicht übernommen.',
-  responseIncomplete:
-    'Das lokale Modell hat abgebrochen, bevor ein vollständiges Protokoll vorlag.',
+    'Die Antwort des Modells hat die sichere Grenze überschritten und wurde nicht übernommen.',
+  responseIncomplete: 'Das Modell hat abgebrochen, bevor ein vollständiges Protokoll vorlag.',
   protocolWouldNotFit: (sizes: string) => {
     const [expected, ceiling] = sizes.split('/').map((n) => Number(n).toLocaleString('de-DE'));
     return `Diese Besprechung ist so lang, dass ein Protokoll davon — etwa ${expected} Zeichen — nicht in eine Antwort passt; darin ist Platz für ungefähr ${ceiling}. Es wurde nichts versucht, denn das ist eine Rechnung und kein misslungener Durchlauf: ein erneuter Versuch scheiterte genauso. Wählen Sie einen knapperen Protokollstil, oder teilen Sie die Aufnahme.`;
@@ -237,13 +236,13 @@ const failures = {
     'Dieser Vorgang wurde von einer früheren Version von LocaLog vorbereitet und kann nicht gelesen werden. Es wurde nichts übernommen, Ihr Transkript ist unverändert. Starten Sie die Erzeugung erneut.',
   ollamaUnchecked: 'Ollama wurde noch nicht geprüft.',
   responseUnusable:
-    'Das lokale Modell hat eine Antwort geliefert, die LocaLog nicht als Protokoll verwenden kann. Es wurde nichts übernommen, Ihr Transkript ist unverändert. Ein erneuter Versuch führt oft zum Ziel, da ein Modell jedes Mal anders antwortet.',
+    'Das Modell hat eine Antwort geliefert, die LocaLog nicht als Protokoll verwenden kann. Es wurde nichts übernommen, Ihr Transkript ist unverändert. Ein erneuter Versuch führt oft zum Ziel, da ein Modell jedes Mal anders antwortet.',
   licenceNotAccepted:
     'Diese Bedingungen müssen angenommen werden, bevor dieses Modell geladen werden kann.',
   generationRuntimeReady: 'Bereit, auf diesem Gerät Protokolle zu schreiben.',
   generationModelNotDownloaded: 'Es wurde noch kein Modell zum Schreiben von Protokollen geladen.',
   generationModelChanged:
-    'Das ausgewählte lokale Modell wurde nach dem Einreihen dieses Auftrags verändert. Bitte erneut versuchen.',
+    'Das ausgewählte Modell wurde nach dem Einreihen dieses Auftrags verändert. Bitte erneut versuchen.',
   generationRuntimeMissing:
     'Es ist keine Laufzeit zum Schreiben von Protokollen installiert. LocaLog bringt eine mit; dieser Build findet sie nicht.',
   generationRuntimeNoPort:
@@ -771,9 +770,9 @@ export const de: Strings = {
         'Der überwachte Transkriptionsvorgang wurde beendet, bevor eine Fassung festgeschrieben war. Prüfen Sie Aufnahme und Laufzeit, und versuchen Sie es erneut.',
     },
     provider_model_missing: {
-      title: 'Das gewählte lokale Modell ist nicht verfügbar',
+      title: 'Das gewählte Modell ist nicht verfügbar',
       detail:
-        'Das gewählte Ollama-Modell ist nicht mehr installiert. Wählen Sie in den Einstellungen unter Protokollerzeugung ein installiertes Modell und versuchen Sie es erneut.',
+        'Das gewählte Modell ist auf dem konfigurierten Server nicht verfügbar. Wählen Sie in den Einstellungen unter Protokollerzeugung ein verfügbares Modell und versuchen Sie es erneut.',
     },
     provider_model_changed: {
       title: 'Das lokale Modell hat sich geändert',
@@ -788,32 +787,32 @@ export const de: Strings = {
     provider_stalled: {
       title: 'Die Protokollerzeugung antwortet nicht mehr',
       detail:
-        'Das lokale Modell hat nicht rechtzeitig geantwortet. Es wurde kein unvollständiger Entwurf gespeichert; Ihr Transkript und frühere Entwürfe bleiben verfügbar. Versuchen Sie es erneut oder verwenden Sie ein kleineres Modell, wenn dies wieder passiert.',
+        'Das Modell hat nicht rechtzeitig geantwortet. Es wurde kein unvollständiger Entwurf gespeichert; Ihr Transkript und frühere Entwürfe bleiben verfügbar. Versuchen Sie es erneut oder verwenden Sie ein kleineres Modell, wenn dies wieder passiert.',
     },
     provider_timeout: {
-      title: 'Das lokale Modell hat zu lange gebraucht',
+      title: 'Das Modell hat zu lange gebraucht',
       detail:
         'Eine Protokollantwort ist auf neunzig Minuten begrenzt, und dieser Lauf hat diese Zeit nicht geschafft. Es wurde kein unvollständiger Entwurf gespeichert; Ihr Transkript und frühere Entwürfe bleiben verfügbar. Verwenden Sie ein kleineres Modell oder eine Besprechung mit kürzerem Transkript.',
     },
     provider_unavailable: {
-      title: 'Die lokale Protokollerzeugung wurde nicht abgeschlossen',
+      title: 'Die Protokollerzeugung wurde nicht abgeschlossen',
       detail:
-        'Die lokale Modelllaufzeit konnte die Anfrage nicht abschließen. Es wurde kein unvollständiger Entwurf gespeichert; Transkript und frühere Fassungen bleiben erhalten. Versuchen Sie es erneut oder wählen Sie ein kleineres Modell.',
+        'Das Modell konnte die Anfrage nicht abschließen. Es wurde kein unvollständiger Entwurf gespeichert; Transkript und frühere Fassungen bleiben erhalten. Versuchen Sie es erneut oder wählen Sie ein kleineres Modell.',
     },
     provider_invalid_output: {
-      title: 'Die Ausgabe des lokalen Modells konnte nicht geprüft werden',
+      title: 'Die Ausgabe des Modells konnte nicht geprüft werden',
       detail:
         'LocaLog hat das unvollständige oder fehlerhafte Protokoll nicht übernommen. Ihr Transkript bleibt sicher, und Sie können es erneut versuchen.',
     },
     provider_incomplete_output: {
-      title: 'Die Ausgabe des lokalen Modells konnte nicht geprüft werden',
+      title: 'Die Ausgabe des Modells konnte nicht geprüft werden',
       detail:
         'LocaLog hat das unvollständige oder fehlerhafte Protokoll nicht übernommen. Ihr Transkript bleibt sicher, und Sie können es erneut versuchen.',
     },
     provider_response_too_large: {
-      title: 'Die Antwort des lokalen Modells war zu groß',
+      title: 'Die Antwort des Modells war zu groß',
       detail:
-        'Die Antwort hat die sichere Grenze von LocaLog überschritten und wurde nicht übernommen. Versuchen Sie es mit einem kürzeren Transkript oder einem anderen lokalen Modell.',
+        'Die Antwort hat die sichere Grenze von LocaLog überschritten und wurde nicht übernommen. Versuchen Sie es mit einem kürzeren Transkript oder einem anderen Modell.',
     },
     invalid_transcript_output: {
       title: 'Die Transkriptionsausgabe konnte nicht geprüft werden',
@@ -1451,9 +1450,9 @@ export const de: Strings = {
       'Ein großgeschriebener Name wird auch innerhalb von Zusammensetzungen gesucht — dort übersieht ihn ein einfaches Ersetzen. Lesen Sie sie, dann übernehmen oder belassen Sie sie.',
     andMore: (count: number) => `und ${count} weitere, alle in denselben beiden Formen.`,
     passageGoesAlone:
-      'Die Passage geht allein an Ihr lokales Modell. Zahlen, Namen und Daten sollen unverändert zurückkommen — prüfen Sie das, und machen Sie es rückgängig, wenn nicht.',
+      'Die Passage geht allein an das konfigurierte Modell. Zahlen, Namen und Daten sollen unverändert zurückkommen — prüfen Sie das, und machen Sie es rückgängig, wenn nicht.',
     nothingChangedYet:
-      'Es wurde noch nichts geändert. Lesen Sie es, dann übernehmen oder belassen Sie es — ein lokales Modell formuliert gut um und ist trotzdem nicht blind zu übernehmen.',
+      'Es wurde noch nichts geändert. Lesen Sie es, dann übernehmen oder belassen Sie es — ein Modell formuliert gut um und ist trotzdem nicht blind zu übernehmen.',
     secondPassNote:
       'Von Ihrem eigenen Modell gefragt — und es irrt in beide Richtungen: Es übersieht Änderungen und beanstandet Formulierungen, die in Ordnung sind. Ein Blick wert, kein Urteil.',
     pageEdgesNote:

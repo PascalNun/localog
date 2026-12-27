@@ -215,8 +215,8 @@ const failures = {
   ollamaRuntimeChanged:
     'L’ambiente Ollama è cambiato dopo che questa operazione era in coda. Riprovi per risolverlo di nuovo.',
   responseTooLarge:
-    'La risposta del modello locale ha superato il limite di sicurezza e non è stata salvata.',
-  responseIncomplete: 'Il modello locale si è fermato prima di restituire un verbale completo.',
+    'La risposta del modello ha superato il limite di sicurezza e non è stata salvata.',
+  responseIncomplete: 'Il modello si è fermato prima di restituire un verbale completo.',
   protocolWouldNotFit: (sizes: string) => {
     const [expected, ceiling] = sizes.split('/').map((n) => Number(n).toLocaleString('it-IT'));
     return `Questa riunione è abbastanza lunga da far sì che un suo verbale — circa ${expected} caratteri — non stia in un’unica risposta, che ne contiene circa ${ceiling}. Non è stato tentato nulla: è una questione di aritmetica e non di una risposta venuta male, e riprovare fallirebbe allo stesso modo. Scelga uno stile più sintetico, o divida la registrazione.`;
@@ -225,12 +225,12 @@ const failures = {
     'Questa operazione è stata preparata da una versione precedente di LocaLog e non può essere letta. Non è stato salvato nulla e la sua trascrizione è invariata. Avvii di nuovo la generazione.',
   ollamaUnchecked: 'Ollama non è ancora stato verificato.',
   responseUnusable:
-    'Il modello locale ha restituito una risposta che LocaLog non può usare come verbale. Non è stato salvato nulla e la sua trascrizione è invariata. Riprovare spesso funziona, perché un modello risponde ogni volta in modo diverso.',
+    'Il modello ha restituito una risposta che LocaLog non può usare come verbale. Non è stato salvato nulla e la sua trascrizione è invariata. Riprovare spesso funziona, perché un modello risponde ogni volta in modo diverso.',
   licenceNotAccepted: 'Queste condizioni vanno accettate prima di poter scaricare questo modello.',
   generationRuntimeReady: 'Pronto a scrivere verbali su questo dispositivo.',
   generationModelNotDownloaded: 'Non è ancora stato scaricato alcun modello per scrivere verbali.',
   generationModelChanged:
-    'Il modello locale selezionato è cambiato dopo che questa attività è stata messa in coda. Riprova per verificarlo di nuovo.',
+    'Il modello selezionato è cambiato dopo che questa attività è stata messa in coda. Riprova per verificarlo di nuovo.',
   generationRuntimeMissing:
     'Non è installato alcun motore di scrittura. LocaLog ne include uno; questa versione non lo trova.',
   generationRuntimeNoPort:
@@ -749,9 +749,9 @@ export const it: Strings = {
         'Il processo di trascrizione sorvegliato è stato fermato prima che una versione fosse confermata. Verifichi la registrazione e l’ambiente, poi riprovi.',
     },
     provider_model_missing: {
-      title: 'Il modello locale selezionato non è disponibile',
+      title: 'Il modello selezionato non è disponibile',
       detail:
-        'Il modello Ollama selezionato non è più installato. Ne scelga uno installato in Impostazioni → Generazione del verbale, poi riprovi.',
+        'Il modello selezionato non è disponibile sul server configurato. Ne scelga uno disponibile in Impostazioni → Generazione del verbale, poi riprovi.',
     },
     provider_model_changed: {
       title: 'Il modello locale è cambiato',
@@ -766,32 +766,32 @@ export const it: Strings = {
     provider_stalled: {
       title: 'La generazione del verbale non risponde più',
       detail:
-        'Il modello locale non ha risposto in tempo. Nessuna bozza parziale è stata salvata; la trascrizione e le bozze precedenti restano disponibili. Riprovi oppure usi un modello più piccolo se il problema si ripete.',
+        'Il modello non ha risposto in tempo. Nessuna bozza parziale è stata salvata; la trascrizione e le bozze precedenti restano disponibili. Riprovi oppure usi un modello più piccolo se il problema si ripete.',
     },
     provider_timeout: {
-      title: 'Il modello locale ha impiegato troppo tempo',
+      title: 'Il modello ha impiegato troppo tempo',
       detail:
         'Una risposta di verbale è limitata a novanta minuti, e questa esecuzione non li ha completati. Nessuna bozza parziale è stata salvata; la trascrizione e le bozze precedenti restano disponibili. Usi un modello più piccolo o una riunione con una trascrizione più breve.',
     },
     provider_unavailable: {
-      title: 'La generazione locale del verbale non è terminata',
+      title: 'La generazione del verbale non è terminata',
       detail:
-        'Il modello locale non è riuscito a completare la richiesta. Nessuna bozza incompleta è stata salvata; la trascrizione e le versioni precedenti restano disponibili. Riprovi o scelga un modello più piccolo.',
+        'Il modello non è riuscito a completare la richiesta. Nessuna bozza incompleta è stata salvata; la trascrizione e le versioni precedenti restano disponibili. Riprovi o scelga un modello più piccolo.',
     },
     provider_invalid_output: {
-      title: 'Non è stato possibile validare l’esito del modello locale',
+      title: 'Non è stato possibile validare l’esito del modello',
       detail:
         'LocaLog non ha salvato quel verbale incompleto o malformato. La sua trascrizione è al sicuro e può riprovare.',
     },
     provider_incomplete_output: {
-      title: 'Non è stato possibile validare l’esito del modello locale',
+      title: 'Non è stato possibile validare l’esito del modello',
       detail:
         'LocaLog non ha salvato quel verbale incompleto o malformato. La sua trascrizione è al sicuro e può riprovare.',
     },
     provider_response_too_large: {
-      title: 'La risposta del modello locale era troppo grande',
+      title: 'La risposta del modello era troppo grande',
       detail:
-        'La risposta ha superato il limite di sicurezza di LocaLog e non è stata salvata. Riprovi con una trascrizione più corta o con un altro modello locale.',
+        'La risposta ha superato il limite di sicurezza di LocaLog e non è stata salvata. Riprovi con una trascrizione più corta o con un altro modello.',
     },
     invalid_transcript_output: {
       title: 'Non è stato possibile validare l’esito della trascrizione',
@@ -1424,9 +1424,9 @@ export const it: Strings = {
       'Un nome con l’iniziale maiuscola viene cercato anche dentro le parole composte, dove una semplice sostituzione lo perde. Li legga, poi li tenga o li lasci.',
     andMore: (count: number) => `e altre ${count}, tutte delle stesse due forme.`,
     passageGoesAlone:
-      'Il passaggio va da solo al suo modello locale. Numeri, nomi e date devono tornare invariati: li verifichi, e annulli se non è così.',
+      'Il passaggio va da solo al modello configurato. Numeri, nomi e date devono tornare invariati: li verifichi, e annulli se non è così.',
     nothingChangedYet:
-      'Non è ancora stato cambiato nulla. Legga, poi tenga o lasci: un modello locale riformula bene e non va creduto sulla parola.',
+      'Non è ancora stato cambiato nulla. Legga, poi tenga o lasci: un modello riformula bene e non va creduto sulla parola.',
     secondPassNote:
       'Chiesto al suo stesso modello, e sbaglia in entrambe le direzioni: si perde delle modifiche e segnala formulazioni che vanno bene. Merita uno sguardo, non un verdetto.',
     pageEdgesNote:

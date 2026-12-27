@@ -217,9 +217,8 @@ const failures = {
     'Le modèle Ollama sélectionné a changé après la mise en file de cette tâche. Réessayez pour le résoudre à nouveau.',
   ollamaRuntimeChanged:
     'L’environnement Ollama a changé après la mise en file de cette tâche. Réessayez pour le résoudre à nouveau.',
-  responseTooLarge:
-    'La réponse du modèle local a dépassé la limite de sécurité et n’a pas été retenue.',
-  responseIncomplete: 'Le modèle local s’est arrêté avant d’avoir rendu un compte rendu complet.',
+  responseTooLarge: 'La réponse du modèle a dépassé la limite de sécurité et n’a pas été retenue.',
+  responseIncomplete: 'Le modèle s’est arrêté avant d’avoir rendu un compte rendu complet.',
   protocolWouldNotFit: (sizes: string) => {
     const [expected, ceiling] = sizes.split('/').map((n) => Number(n).toLocaleString('fr-FR'));
     return `Cette réunion est assez longue pour qu’un compte rendu — environ ${expected} caractères — ne tienne pas dans une seule réponse, qui en contient à peu près ${ceiling}. Rien n’a été tenté : c’est une question d’arithmétique et non d’un mauvais tirage, et réessayer échouerait de la même façon. Choisissez un style plus bref, ou coupez l’enregistrement.`;
@@ -228,13 +227,13 @@ const failures = {
     'Cette tâche a été préparée par une version antérieure de LocaLog et ne peut pas être lue. Rien n’a été retenu et votre transcription est inchangée. Relancez la génération.',
   ollamaUnchecked: 'Ollama n’a pas encore été vérifié.',
   responseUnusable:
-    'Le modèle local a rendu une réponse que LocaLog ne peut pas utiliser comme compte rendu. Rien n’a été retenu et votre transcription est inchangée. Réessayer aboutit souvent, car un modèle répond différemment à chaque fois.',
+    'Le modèle a rendu une réponse que LocaLog ne peut pas utiliser comme compte rendu. Rien n’a été retenu et votre transcription est inchangée. Réessayer aboutit souvent, car un modèle répond différemment à chaque fois.',
   licenceNotAccepted:
     'Ces conditions doivent être acceptées avant de pouvoir télécharger ce modèle.',
   generationRuntimeReady: 'Prêt à rédiger des comptes rendus sur cet appareil.',
   generationModelNotDownloaded: 'Aucun modèle de rédaction n’a encore été téléchargé.',
   generationModelChanged:
-    'Le modèle local sélectionné a changé après la mise en file de cette tâche. Réessayez pour le vérifier à nouveau.',
+    'Le modèle sélectionné a changé après la mise en file de cette tâche. Réessayez pour le vérifier à nouveau.',
   generationRuntimeMissing:
     'Aucun moteur de rédaction n’est installé. LocaLog en fournit un ; cette version ne le trouve pas.',
   generationRuntimeNoPort:
@@ -758,9 +757,9 @@ export const fr: Strings = {
         'Le processus de transcription supervisé a été arrêté avant qu’une version ne soit validée. Vérifiez l’enregistrement et l’environnement, puis réessayez.',
     },
     provider_model_missing: {
-      title: 'Le modèle local sélectionné n’est pas disponible',
+      title: 'Le modèle sélectionné n’est pas disponible',
       detail:
-        'Le modèle Ollama sélectionné n’est plus installé. Choisissez un modèle installé dans Réglages → Génération du compte rendu, puis réessayez.',
+        'Le modèle sélectionné n’est pas disponible sur le serveur configuré. Choisissez un modèle disponible dans Réglages → Génération du compte rendu, puis réessayez.',
     },
     provider_model_changed: {
       title: 'Le modèle local a changé',
@@ -775,32 +774,32 @@ export const fr: Strings = {
     provider_stalled: {
       title: 'La génération du compte rendu ne répond plus',
       detail:
-        'Le modèle local n’a pas répondu à temps. Aucun brouillon partiel n’a été enregistré ; la transcription et les brouillons précédents restent disponibles. Réessayez ou utilisez un modèle plus petit si cela se reproduit.',
+        'Le modèle n’a pas répondu à temps. Aucun brouillon partiel n’a été enregistré ; la transcription et les brouillons précédents restent disponibles. Réessayez ou utilisez un modèle plus petit si cela se reproduit.',
     },
     provider_timeout: {
-      title: 'Le modèle local a mis trop de temps',
+      title: 'Le modèle a mis trop de temps',
       detail:
         'Une réponse de compte rendu est limitée à quatre-vingt-dix minutes, et cette exécution ne les a pas terminées. Aucun brouillon partiel n’a été enregistré ; la transcription et les brouillons précédents restent disponibles. Utilisez un modèle plus petit ou une réunion dont la transcription est plus courte.',
     },
     provider_unavailable: {
-      title: 'La génération locale du compte rendu ne s’est pas terminée',
+      title: 'La génération du compte rendu ne s’est pas terminée',
       detail:
-        'Le modèle local n’a pas pu terminer la requête. Aucun brouillon incomplet n’a été enregistré ; la transcription et les versions précédentes restent disponibles. Réessayez ou choisissez un modèle plus petit.',
+        'Le modèle n’a pas pu terminer la requête. Aucun brouillon incomplet n’a été enregistré ; la transcription et les versions précédentes restent disponibles. Réessayez ou choisissez un modèle plus petit.',
     },
     provider_invalid_output: {
-      title: 'La sortie du modèle local n’a pas pu être validée',
+      title: 'La sortie du modèle n’a pas pu être validée',
       detail:
         'LocaLog n’a pas retenu ce compte rendu incomplet ou mal formé. Votre transcription est intacte et vous pouvez réessayer.',
     },
     provider_incomplete_output: {
-      title: 'La sortie du modèle local n’a pas pu être validée',
+      title: 'La sortie du modèle n’a pas pu être validée',
       detail:
         'LocaLog n’a pas retenu ce compte rendu incomplet ou mal formé. Votre transcription est intacte et vous pouvez réessayer.',
     },
     provider_response_too_large: {
-      title: 'La réponse du modèle local était trop volumineuse',
+      title: 'La réponse du modèle était trop volumineuse',
       detail:
-        'La réponse a dépassé la limite de sécurité de LocaLog et n’a pas été retenue. Réessayez avec une transcription plus courte ou un autre modèle local.',
+        'La réponse a dépassé la limite de sécurité de LocaLog et n’a pas été retenue. Réessayez avec une transcription plus courte ou un autre modèle.',
     },
     invalid_transcript_output: {
       title: 'La sortie de la transcription n’a pas pu être validée',
@@ -1432,9 +1431,9 @@ export const fr: Strings = {
       'Un nom avec majuscule est aussi cherché à l’intérieur des mots composés, là où un simple remplacement le manque. Lisez-les, puis gardez-les ou laissez-les.',
     andMore: (count: number) => `et ${count} de plus, toutes des deux mêmes formes.`,
     passageGoesAlone:
-      'Le passage part seul vers votre modèle local. Les nombres, les noms et les dates doivent revenir inchangés — vérifiez-les, et annulez si ce n’est pas le cas.',
+      'Le passage part seul vers le modèle configuré. Les nombres, les noms et les dates doivent revenir inchangés — vérifiez-les, et annulez si ce n’est pas le cas.',
     nothingChangedYet:
-      'Rien n’a encore été modifié. Lisez, puis gardez ou laissez — un modèle local reformule bien et ne doit pas être cru sur parole.',
+      'Rien n’a encore été modifié. Lisez, puis gardez ou laissez — un modèle reformule bien et ne doit pas être cru sur parole.',
     secondPassNote:
       'Demandé à votre propre modèle, et il se trompe dans les deux sens : il rate des changements et signale des formulations correctes. À regarder, pas à croire.',
     pageEdgesNote:
