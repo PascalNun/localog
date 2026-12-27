@@ -451,7 +451,7 @@ export const ja: Strings = {
     useOllamaInstead: '代わりに自分の Ollama を使う',
     customEndpoint: '別のサーバーを使う',
     customEndpointNote:
-      'LocaLog を、到達できる任意の Ollama 互換サーバー（例: お使いのネットワーク上のメモリの多い別のコンピューター）に向けてください。録音と文字起こしはそのアドレスに送信されます。お使いのネットワーク外のサーバーには https:// を使ってください。アドレスを設定しない限り、どこにも送信されません。',
+      'LocaLog を、サポートされる API（Ollama、OpenAI 互換、Anthropic 互換）を使用する到達可能な任意のサーバー（例: お使いのネットワーク上のメモリの多い別のコンピューター）に向けてください。録音と文字起こしはそのアドレスに送信されます。お使いのネットワーク外のサーバーには https:// を使ってください。アドレスを設定しない限り、どこにも送信されません。',
     endpointLabel: 'サーバーアドレス',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: '会議の内容がこのアドレスに送信されることを理解しました。',

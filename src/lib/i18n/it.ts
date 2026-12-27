@@ -465,7 +465,7 @@ export const it: Strings = {
     useOllamaInstead: 'Usare invece il proprio Ollama',
     customEndpoint: 'Usa un altro server',
     customEndpointNote:
-      "Punta LocaLog a qualsiasi server compatibile con Ollama raggiungibile — ad esempio un altro computer della tua rete con più memoria. Registrazioni e trascrizioni vengono inviate a quell'indirizzo; usa https:// per un server al di fuori della tua rete. Nulla viene inviato da nessuna parte finché non lo imposti.",
+      "Punta LocaLog a qualsiasi server raggiungibile che usi un'API supportata — Ollama, compatibile OpenAI o compatibile Anthropic —, ad esempio un altro computer della tua rete con più memoria. Registrazioni e trascrizioni vengono inviate a quell'indirizzo; usa https:// per un server al di fuori della tua rete. Nulla viene inviato da nessuna parte finché non lo imposti.",
     endpointLabel: 'Indirizzo del server',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge:

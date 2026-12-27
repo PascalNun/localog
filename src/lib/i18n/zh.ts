@@ -425,7 +425,7 @@ export const zh: Strings = {
     useOllamaInstead: '改用您自己的 Ollama',
     customEndpoint: '使用其他服务器',
     customEndpointNote:
-      '将 LocaLog 指向任何可访问的 Ollama 兼容服务器——例如您网络中内存更大的另一台电脑。录音和转录稿会发送到该地址；对于网络之外的服务器请使用 https://。除非您设置，否则不会发送到任何地方。',
+      '将 LocaLog 指向任何可访问的、使用受支持 API 的服务器（Ollama、OpenAI 兼容或 Anthropic 兼容）——例如您网络中内存更大的另一台电脑。录音和转录稿会发送到该地址；对于网络之外的服务器请使用 https://。除非您设置，否则不会发送到任何地方。',
     endpointLabel: '服务器地址',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: '我理解会议内容将被发送到此地址。',

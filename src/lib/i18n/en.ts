@@ -505,7 +505,7 @@ export const en = {
     useOllamaInstead: 'Use your own Ollama instead',
     customEndpoint: 'Use a different server',
     customEndpointNote:
-      'Point LocaLog at any Ollama-compatible server it can reach — for example another computer on your own network with more memory. Recordings and transcripts are sent to that address; use https:// for a server outside your network. Nothing is sent anywhere unless you set one.',
+      'Point LocaLog at any server it can reach that speaks a supported API — Ollama, OpenAI-compatible or Anthropic-compatible — for example another computer on your own network with more memory. Recordings and transcripts are sent to that address; use https:// for a server outside your network. Nothing is sent anywhere unless you set one.',
     endpointLabel: 'Server address',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: 'I understand that meeting content will be sent to this address.',

@@ -475,7 +475,7 @@ export const fr: Strings = {
     useOllamaInstead: 'Utiliser plutôt votre propre Ollama',
     customEndpoint: 'Utiliser un autre serveur',
     customEndpointNote:
-      "Dirigez LocaLog vers n'importe quel serveur compatible Ollama joignable — par exemple un autre ordinateur de votre réseau avec plus de mémoire. Les enregistrements et transcriptions sont envoyés à cette adresse ; utilisez https:// pour un serveur hors de votre réseau. Rien n'est envoyé ailleurs tant que vous n'en définissez pas.",
+      "Dirigez LocaLog vers n'importe quel serveur joignable utilisant une API prise en charge — Ollama, compatible OpenAI ou compatible Anthropic —, par exemple un autre ordinateur de votre réseau avec plus de mémoire. Les enregistrements et transcriptions sont envoyés à cette adresse ; utilisez https:// pour un serveur hors de votre réseau. Rien n'est envoyé ailleurs tant que vous n'en définissez pas.",
     endpointLabel: 'Adresse du serveur',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: 'Je comprends que le contenu des réunions sera envoyé à cette adresse.',

@@ -442,7 +442,7 @@ export const ko: Strings = {
     useOllamaInstead: '대신 직접 설치한 Ollama 사용',
     customEndpoint: '다른 서버 사용',
     customEndpointNote:
-      'LocaLog를 도달 가능한 모든 Ollama 호환 서버(예: 내 네트워크의 메모리가 더 많은 다른 컴퓨터)로 지정하세요. 녹음과 녹취록이 해당 주소로 전송되며, 내 네트워크 외부 서버에는 https://를 사용하세요. 주소를 설정하지 않는 한ど에도 전송되지 않습니다.',
+      'LocaLog를 지원되는 API(Ollama, OpenAI 호환, Anthropic 호환)를 사용하는 도달 가능한 모든 서버(예: 내 네트워크의 메모리가 더 많은 다른 컴퓨터)로 지정하세요. 녹음과 녹취록이 해당 주소로 전송되며, 내 네트워크 외부 서버에는 https://를 사용하세요. 주소를 설정하지 않는 한 어디에도 전송되지 않습니다.',
     endpointLabel: '서버 주소',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: '회의 내용이 이 주소로 전송됨을 이해했습니다.',

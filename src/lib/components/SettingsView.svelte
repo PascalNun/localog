@@ -530,44 +530,47 @@
               >{$t.settings.useInstalledModel}</button
             >
           </details>
-          {#if providerStatus.customEndpoint}
-            <p class="setting-hint" role="status">
-              {$t.settings.endpointActive(providerStatus.endpoint)}
-            </p>
-          {/if}
-          <details class="advanced-disclosure">
-            <summary>{$t.settings.customEndpoint}</summary>
-            <p>{$t.settings.customEndpointNote}</p>
-            <div class="setting-field">
-              <label for="custom-endpoint">{$t.settings.endpointLabel}</label>
-              <input
-                id="custom-endpoint"
-                type="text"
-                bind:value={endpointInput}
-                placeholder={$t.settings.endpointPlaceholder}
-                spellcheck="false"
-              />
-            </div>
-            <label>
-              <input type="checkbox" bind:checked={endpointAcknowledged} />
-              {$t.settings.endpointAcknowledge}
-            </label>
-            <div class="setting-actions">
-              <button
-                class="secondary-action"
-                onclick={saveEndpoint}
-                disabled={!endpointInput.trim() || !endpointAcknowledged}
-                >{$t.settings.useThisServer}</button
-              >
-              {#if providerStatus.customEndpoint}
-                <button class="secondary-action" onclick={clearEndpoint}
-                  >{$t.settings.backToThisDevice}</button
-                >
-              {/if}
-            </div>
-          </details>
           <div class="notice-inline">
             {$t.settings.catalogueNote}
+          </div>
+        </details>
+        {#if providerStatus.customEndpoint}
+          <p class="setting-hint" role="status">
+            {$t.settings.endpointActive(providerStatus.endpoint)}
+          </p>
+        {/if}
+        <!-- The custom endpoint is its own disclosure rather than part of the
+             Ollama one: it is not Ollama-specific — every supported API flavor
+             is accepted — and the destination is chosen here. -->
+        <details class="advanced-disclosure">
+          <summary>{$t.settings.customEndpoint}</summary>
+          <p>{$t.settings.customEndpointNote}</p>
+          <div class="setting-field">
+            <label for="custom-endpoint">{$t.settings.endpointLabel}</label>
+            <input
+              id="custom-endpoint"
+              type="text"
+              bind:value={endpointInput}
+              placeholder={$t.settings.endpointPlaceholder}
+              spellcheck="false"
+            />
+          </div>
+          <label>
+            <input type="checkbox" bind:checked={endpointAcknowledged} />
+            {$t.settings.endpointAcknowledge}
+          </label>
+          <div class="setting-actions">
+            <button
+              class="secondary-action"
+              onclick={saveEndpoint}
+              disabled={!endpointInput.trim() || !endpointAcknowledged}
+              >{$t.settings.useThisServer}</button
+            >
+            {#if providerStatus.customEndpoint}
+              <button class="secondary-action" onclick={clearEndpoint}
+                >{$t.settings.backToThisDevice}</button
+              >
+            {/if}
           </div>
         </details>
       {:else if section === 'Transcription'}
