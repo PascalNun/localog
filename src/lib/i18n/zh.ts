@@ -109,6 +109,9 @@ const failures = {
   providerNeededForModel: '选择模型前，请先启动您已安装的 Ollama。',
   endpointNotAcknowledged: '请确认您理解会议内容将被发送到此服务器。',
   endpointNotHttp: '地址必须以 http:// 或 https:// 开头。',
+  endpointUnauthorized: '服务器拒绝了 API 密钥（401）。请检查密钥后重新保存。',
+  keychainFailed: '操作系统钥匙串无法存储或读取密钥。请检查钥匙串是否已解锁，然后重试。',
+  endpointRequiredForKey: '保存 API 密钥前请输入服务器地址。',
   endpointNoHost: '地址需要主机名，例如 http://192.168.1.20:11434。',
   endpointHasCredentials: '请从地址中移除用户名和密码；它们不会被保存。',
   endpointInvalid: '该地址无效。',
@@ -427,6 +430,12 @@ export const zh: Strings = {
     customEndpointNote:
       '将 LocaLog 指向任何可访问的、使用受支持 API 的服务器（Ollama、OpenAI 兼容或 Anthropic 兼容）——例如您网络中内存更大的另一台电脑。录音和转录稿会发送到该地址；对于网络之外的服务器请使用 https://。除非您设置，否则不会发送到任何地方。',
     endpointLabel: '服务器地址',
+    endpointApiKeyLabel: 'API 密钥（可选）',
+    endpointApiKeyPlaceholder: '在此粘贴密钥',
+    endpointApiKeyHint:
+      '存储在操作系统钥匙串中，绝不存储在 LocaLog 文件中。留空此字段可保留已保存的密钥。',
+    endpointApiKeySaved: '此服务器已保存 API 密钥。',
+    removeApiKey: '移除已保存的密钥',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: '我理解会议内容将被发送到此地址。',
     useThisServer: '使用此服务器',

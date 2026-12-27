@@ -121,6 +121,12 @@ const failures = {
   endpointNotAcknowledged:
     'Bitte bestätigen Sie, dass Ihnen klar ist, dass Besprechungsinhalte an diesen Server gesendet werden.',
   endpointNotHttp: 'Die Adresse muss mit http:// oder https:// beginnen.',
+  endpointUnauthorized:
+    'Der Server hat den API-Schlüssel abgelehnt (401). Prüfen Sie den Schlüssel und speichern Sie ihn erneut.',
+  keychainFailed:
+    'Der Schlüsselbund des Betriebssystems konnte den Schlüssel nicht speichern oder lesen. Prüfen Sie, ob er entsperrt ist, und versuchen Sie es erneut.',
+  endpointRequiredForKey:
+    'Geben Sie eine Serveradresse ein, bevor Sie einen API-Schlüssel speichern.',
   endpointNoHost: 'Die Adresse braucht einen Host, zum Beispiel http://192.168.1.20:11434.',
   endpointHasCredentials:
     'Entfernen Sie Benutzername und Passwort aus der Adresse; sie werden nicht gespeichert.',
@@ -486,6 +492,12 @@ export const de: Strings = {
     customEndpointNote:
       'Verweisen Sie LocaLog auf einen erreichbaren Server, der eine unterstützte API spricht — Ollama, OpenAI-kompatibel oder Anthropic-kompatibel —, zum Beispiel einen anderen Computer in Ihrem Netzwerk mit mehr Arbeitsspeicher. Aufnahmen und Transkripte werden an diese Adresse gesendet; für einen Server außerhalb Ihres Netzwerks verwenden Sie https://. Es wird nichts irgendwohin gesendet, solange Sie keine Adresse festlegen.',
     endpointLabel: 'Serveradresse',
+    endpointApiKeyLabel: 'API-Schlüssel (optional)',
+    endpointApiKeyPlaceholder: 'Schlüssel hier einfügen',
+    endpointApiKeyHint:
+      'Wird im Schlüsselbund des Betriebssystems gespeichert, nie in LocaLogs Dateien. Feld leer lassen, um einen gespeicherten Schlüssel zu behalten.',
+    endpointApiKeySaved: 'Für diesen Server ist ein API-Schlüssel gespeichert.',
+    removeApiKey: 'Gespeicherten Schlüssel entfernen',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: 'Mir ist klar, dass Besprechungsinhalte an diese Adresse gesendet werden.',
     useThisServer: 'Diesen Server verwenden',

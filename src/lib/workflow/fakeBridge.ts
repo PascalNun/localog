@@ -1496,12 +1496,21 @@ export class FakeWorkflowBridge implements WorkflowBridge {
   async configureProtocolEndpoint(
     endpoint: string | null,
     acknowledged: boolean,
+    apiKey?: string | null,
   ): Promise<import('./types').ProtocolProviderStatus> {
     if (this.workspaceStore) {
-      return this.workspaceStore.configureProtocolEndpoint(endpoint, acknowledged);
+      return this.workspaceStore.configureProtocolEndpoint(endpoint, acknowledged, apiKey);
     }
     void endpoint;
     void acknowledged;
+    void apiKey;
+    return this.getProtocolProviderStatus();
+  }
+
+  async clearProtocolEndpointKey(): Promise<import('./types').ProtocolProviderStatus> {
+    if (this.workspaceStore) {
+      return this.workspaceStore.clearProtocolEndpointKey();
+    }
     return this.getProtocolProviderStatus();
   }
 

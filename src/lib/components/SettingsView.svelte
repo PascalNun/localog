@@ -97,7 +97,9 @@
   export let onConfigureEndpoint: (
     endpoint: string | null,
     acknowledged: boolean,
+    apiKey?: string | null,
   ) => Promise<void> = async () => undefined;
+  export let onClearEndpointKey: () => Promise<void> = async () => undefined;
   export let providerError: string | null = null;
   export let speakerStatus: SpeakerSeparationStatus = SPEAKER_SEPARATION_UNREADY;
   export let speakerError: string | null = null;
@@ -148,6 +150,7 @@
   let selectedProviderModel = '';
   let endpointInput = '';
   let endpointAcknowledged = false;
+  let endpointApiKey = '';
   /// What the backend measured, and only then what the browser guessed.
   ///
   /// The browser is asked last because in this shell it cannot answer:
@@ -182,13 +185,24 @@
   }
 
   async function saveEndpoint() {
-    await onConfigureEndpoint(endpointInput.trim() || null, endpointAcknowledged);
+    // An empty key field keeps a saved key; only a pasted key replaces it.
+    await onConfigureEndpoint(
+      endpointInput.trim() || null,
+      endpointAcknowledged,
+      endpointApiKey.trim() || null,
+    );
     endpointAcknowledged = false;
+    endpointApiKey = '';
   }
 
   async function clearEndpoint() {
     endpointInput = '';
-    await onConfigureEndpoint(null, false);
+    endpointApiKey = '';
+    await onConfigureEndpoint(null, false, null);
+  }
+
+  async function removeEndpointKey() {
+    await onClearEndpointKey();
   }
 
   /// What has been put away, and the way back.
@@ -555,6 +569,21 @@
               spellcheck="false"
             />
           </div>
+          <div class="setting-field">
+            <label for="custom-endpoint-key">{$t.settings.endpointApiKeyLabel}</label>
+            <input
+              id="custom-endpoint-key"
+              type="password"
+              bind:value={endpointApiKey}
+              placeholder={$t.settings.endpointApiKeyPlaceholder}
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </div>
+          <p class="setting-hint">{$t.settings.endpointApiKeyHint}</p>
+          {#if providerStatus.apiKeyStored}
+            <p class="setting-hint" role="status">{$t.settings.endpointApiKeySaved}</p>
+          {/if}
           <label>
             <input type="checkbox" bind:checked={endpointAcknowledged} />
             {$t.settings.endpointAcknowledge}
@@ -566,6 +595,11 @@
               disabled={!endpointInput.trim() || !endpointAcknowledged}
               >{$t.settings.useThisServer}</button
             >
+            {#if providerStatus.apiKeyStored}
+              <button class="secondary-action" onclick={removeEndpointKey}
+                >{$t.settings.removeApiKey}</button
+              >
+            {/if}
             {#if providerStatus.customEndpoint}
               <button class="secondary-action" onclick={clearEndpoint}
                 >{$t.settings.backToThisDevice}</button

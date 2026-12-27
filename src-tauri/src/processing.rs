@@ -872,8 +872,11 @@ pub(crate) fn generation_endpoint(
 
 /// The provider for a normalised endpoint in a detected format. Empty endpoint
 /// means this device's loopback Ollama.
-pub(crate) fn provider_for(endpoint: &str, format: &str) -> provider::OllamaProvider {
-    if endpoint.is_empty() {
+pub(crate) fn provider_for(
+    endpoint: &str,
+    format: &str,
+) -> StorageResult<provider::OllamaProvider> {
+    let provider = if endpoint.is_empty() {
         provider::OllamaProvider::loopback()
     } else {
         match format {
@@ -881,7 +884,16 @@ pub(crate) fn provider_for(endpoint: &str, format: &str) -> provider::OllamaProv
             "anthropic" => provider::OllamaProvider::anthropic_at(endpoint.to_string()),
             _ => provider::OllamaProvider::at_url(endpoint.to_string()),
         }
+    };
+    if endpoint.is_empty() {
+        return Ok(provider);
     }
+    // A custom endpoint authenticates with the key from the OS credential
+    // store. A store failure fails the operation rather than silently sending
+    // meeting content unauthenticated.
+    let key = crate::credentials::load(endpoint)
+        .map_err(|_| StorageError::InvalidData("keychainFailed"))?;
+    Ok(provider.with_bearer_token(key))
 }
 
 pub(crate) fn queue_generation(
@@ -1017,7 +1029,7 @@ fn generation_metadata(
     // the same server the status above did. Loopback unless a custom endpoint
     // is set, in the format detected when the endpoint was saved.
     let gen_endpoint = generation_endpoint(repository)?;
-    let ollama_provider = provider_for(&gen_endpoint.endpoint, &gen_endpoint.format);
+    let ollama_provider = provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)?;
     let (runtime, model, model_digest, runtime_version, model_bytes, endpoint, endpoint_format) =
         match bundled {
             Some(model) => {
@@ -1357,7 +1369,7 @@ fn execute_generation(
             GenerationRuntime::Ollama => {
                 // The endpoint and format the job was queued with, snapshotted
                 // above: a custom server stays the server even if Settings changed.
-                let provider = provider_for(&config.endpoint, &config.endpoint_format);
+                let provider = provider_for(&config.endpoint, &config.endpoint_format)?;
                 provider
                     .generate(&request, cancellation, &mut provider_progress)
                     .map_err(|error| {

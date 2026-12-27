@@ -727,6 +727,8 @@ export interface ProtocolProviderStatus {
   endpoint: string;
   /** True when endpoint is a user-configured remote server, not this device. */
   customEndpoint?: boolean;
+  /** True when an API key for the endpoint is held in the OS credential store. */
+  apiKeyStored?: boolean;
   /** Detected API flavor of the endpoint: "ollama", "openai" or "anthropic". */
   endpointFormat?: string;
   serverReachable: boolean;
@@ -910,5 +912,8 @@ export interface WorkflowBridge {
   configureProtocolEndpoint(
     endpoint: string | null,
     acknowledged: boolean,
+    apiKey?: string | null,
   ): Promise<ProtocolProviderStatus>;
+  /** Remove the saved API key for the current custom endpoint. */
+  clearProtocolEndpointKey(): Promise<ProtocolProviderStatus>;
 }

@@ -107,6 +107,10 @@ const failures = {
   providerNeededForModel: '모델을 선택하기 전에 사용 중인 Ollama를 실행하십시오.',
   endpointNotAcknowledged: '회의 내용이 이 서버로 전송된다는 점을 확인해 주세요.',
   endpointNotHttp: '주소는 http:// 또는 https://로 시작해야 합니다.',
+  endpointUnauthorized: '서버가 API 키를 거부했습니다(401). 키를 확인하고 다시 저장하세요.',
+  keychainFailed:
+    '운영 체제 키체인에 키를 저장하거나 읽지 못했습니다. 키체인이 잠금 해제되어 있는지 확인하고 다시 시도하세요.',
+  endpointRequiredForKey: 'API 키를 저장하기 전에 서버 주소를 입력하세요.',
   endpointNoHost: '주소에는 호스트가 필요합니다(예: http://192.168.1.20:11434).',
   endpointHasCredentials: '주소에서 사용자 이름과 비밀번호를 제거하세요. 저장되지 않습니다.',
   endpointInvalid: '해당 주소가 올바르지 않습니다.',
@@ -444,6 +448,12 @@ export const ko: Strings = {
     customEndpointNote:
       'LocaLog를 지원되는 API(Ollama, OpenAI 호환, Anthropic 호환)를 사용하는 도달 가능한 모든 서버(예: 내 네트워크의 메모리가 더 많은 다른 컴퓨터)로 지정하세요. 녹음과 녹취록이 해당 주소로 전송되며, 내 네트워크 외부 서버에는 https://를 사용하세요. 주소를 설정하지 않는 한 어디에도 전송되지 않습니다.',
     endpointLabel: '서버 주소',
+    endpointApiKeyLabel: 'API 키(선택 사항)',
+    endpointApiKeyPlaceholder: '여기에 키 붙여넣기',
+    endpointApiKeyHint:
+      '운영 체제 키체인에 저장되며 LocaLog 파일에는 저장되지 않습니다. 저장된 키를 유지하려면 필드를 비워 두세요.',
+    endpointApiKeySaved: '이 서버에 API 키가 저장되어 있습니다.',
+    removeApiKey: '저장된 키 제거',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: '회의 내용이 이 주소로 전송됨을 이해했습니다.',
     useThisServer: '이 서버 사용',

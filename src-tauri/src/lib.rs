@@ -772,7 +772,7 @@ async fn protocol_provider_status(
             .read_setting("generation.ollamaModel")?
             .filter(|value| !value.is_empty());
         let gen_endpoint = processing::generation_endpoint(repository)?;
-        let mut status = processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)
+        let mut status = processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)?
             .status(selected_model);
         let backend = repository.read_setting("generation.backend")?;
         status.active = backend.as_deref() == Some("ollama")
@@ -803,7 +803,7 @@ async fn configure_protocol_provider(
 
             let gen_endpoint = processing::generation_endpoint(repository)?;
             let status =
-                processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format).status(None);
+                processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)?.status(None);
             if !status.server_reachable {
                 return Err(storage::StorageError::InvalidData("providerNeededForModel"));
             }
@@ -826,7 +826,7 @@ async fn configure_protocol_provider(
             .filter(|value| !value.is_empty());
         let gen_endpoint = processing::generation_endpoint(repository)?;
         Ok(
-            processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)
+            processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)?
                 .status(selected_model),
         )
     })
@@ -846,6 +846,7 @@ async fn configure_protocol_endpoint(
     storage: State<'_, StorageState>,
     endpoint: Option<String>,
     acknowledged: bool,
+    api_key: Option<String>,
 ) -> Result<provider::OllamaStatus, String> {
     with_repository(storage.root.clone(), move |repository| {
         let normalized = match endpoint.as_deref() {
@@ -859,14 +860,41 @@ async fn configure_protocol_endpoint(
                 "endpointNotAcknowledged",
             ));
         }
+        // Read the previous endpoint before it is overwritten: clearing the
+        // address also removes its key from the OS credential store.
+        let previous = repository
+            .read_setting("generation.endpoint")?
+            .unwrap_or_default();
+        let previous = provider::normalize_endpoint(&previous).unwrap_or_default();
         repository.write_setting("generation.endpoint", &normalized)?;
+        // The key lives only in the OS credential store, never in settings.
+        // A non-empty api_key saves (or replaces) it; None keeps a saved key.
+        if let Some(key) = api_key.as_deref().filter(|key| !key.trim().is_empty()) {
+            if normalized.is_empty() {
+                return Err(storage::StorageError::InvalidData("endpointRequiredForKey"));
+            }
+            credentials::save(&normalized, key)
+                .map_err(|_| storage::StorageError::InvalidData("keychainFailed"))?;
+        }
+        if normalized.is_empty() && !previous.is_empty() {
+            credentials::delete(&previous)
+                .map_err(|_| storage::StorageError::InvalidData("keychainFailed"))?;
+        }
+        let token = if normalized.is_empty() {
+            None
+        } else {
+            credentials::load(&normalized)
+                .map_err(|_| storage::StorageError::InvalidData("keychainFailed"))?
+        };
         // The API flavor is detected by probing, not chosen by the person: any
         // local LM box — Ollama, LM Studio, llama-server, vLLM, an
         // Anthropic-compatible gateway — answers one of the well-known routes.
+        // The probe sends the Bearer header when a key is held, or hosted
+        // endpoints would answer 401 and read as an unsupported API.
         let format = if normalized.is_empty() {
             "ollama".to_string()
         } else {
-            provider::OllamaProvider::detect_format(&normalized)
+            provider::OllamaProvider::detect_format_with_token(&normalized, token.as_deref())
                 .map_err(storage::StorageError::InvalidData)?
                 .to_string()
         };
@@ -876,7 +904,31 @@ async fn configure_protocol_endpoint(
             .filter(|value| !value.is_empty());
         let gen_endpoint = processing::generation_endpoint(repository)?;
         Ok(
-            processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)
+            processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)?
+                .status(selected_model),
+        )
+    })
+    .await
+}
+
+/// Remove the saved API key for the current custom endpoint, leaving the
+/// endpoint itself untouched. Deleting a key sends nothing anywhere, so this
+/// needs no acknowledgement.
+#[tauri::command]
+async fn clear_protocol_endpoint_key(
+    storage: State<'_, StorageState>,
+) -> Result<provider::OllamaStatus, String> {
+    with_repository(storage.root.clone(), move |repository| {
+        let gen_endpoint = processing::generation_endpoint(repository)?;
+        if !gen_endpoint.endpoint.is_empty() {
+            credentials::delete(&gen_endpoint.endpoint)
+                .map_err(|_| storage::StorageError::InvalidData("keychainFailed"))?;
+        }
+        let selected_model = repository
+            .read_setting("generation.ollamaModel")?
+            .filter(|value| !value.is_empty());
+        Ok(
+            processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)?
                 .status(selected_model),
         )
     })
@@ -2149,6 +2201,7 @@ pub fn run() {
             accept_model_licence,
             configure_protocol_provider,
             configure_protocol_endpoint,
+            clear_protocol_endpoint_key,
             load_workspace,
             create_project,
             create_meeting,

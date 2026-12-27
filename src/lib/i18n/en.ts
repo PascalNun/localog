@@ -122,6 +122,10 @@ const failures = {
   endpointNotAcknowledged:
     'Please confirm that you understand meeting content will be sent to this server.',
   endpointNotHttp: 'The address must start with http:// or https://.',
+  endpointUnauthorized: 'The server rejected the API key (401). Check the key and save it again.',
+  keychainFailed:
+    'The operating system’s keychain could not store or read the key. Check that it is unlocked and try again.',
+  endpointRequiredForKey: 'Enter a server address before saving an API key.',
   endpointNoHost: 'The address needs a host, for example http://192.168.1.20:11434.',
   endpointHasCredentials: 'Remove the username and password from the address; they are not stored.',
   endpointInvalid: 'That address is not valid.',
@@ -507,6 +511,12 @@ export const en = {
     customEndpointNote:
       'Point LocaLog at any server it can reach that speaks a supported API — Ollama, OpenAI-compatible or Anthropic-compatible — for example another computer on your own network with more memory. Recordings and transcripts are sent to that address; use https:// for a server outside your network. Nothing is sent anywhere unless you set one.',
     endpointLabel: 'Server address',
+    endpointApiKeyLabel: 'API key (optional)',
+    endpointApiKeyPlaceholder: 'paste the key here',
+    endpointApiKeyHint:
+      'Stored in your operating system’s keychain, never in LocaLog’s files. Leave the field empty to keep a saved key.',
+    endpointApiKeySaved: 'An API key is saved for this server.',
+    removeApiKey: 'Remove saved key',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: 'I understand that meeting content will be sent to this address.',
     useThisServer: 'Use this server',

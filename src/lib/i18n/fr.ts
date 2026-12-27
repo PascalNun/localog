@@ -119,6 +119,11 @@ const failures = {
   endpointNotAcknowledged:
     'Veuillez confirmer que vous comprenez que le contenu des réunions sera envoyé à ce serveur.',
   endpointNotHttp: "L'adresse doit commencer par http:// ou https://.",
+  endpointUnauthorized:
+    'Le serveur a refusé la clé API (401). Vérifiez la clé et enregistrez-la à nouveau.',
+  keychainFailed:
+    'Le trousseau du système n’a pas pu stocker ou lire la clé. Vérifiez qu’il est déverrouillé et réessayez.',
+  endpointRequiredForKey: 'Saisissez une adresse de serveur avant d’enregistrer une clé API.',
   endpointNoHost: "L'adresse a besoin d'un hôte, par exemple http://192.168.1.20:11434.",
   endpointHasCredentials:
     "Retirez l'identifiant et le mot de passe de l'adresse ; ils ne sont pas enregistrés.",
@@ -477,6 +482,12 @@ export const fr: Strings = {
     customEndpointNote:
       "Dirigez LocaLog vers n'importe quel serveur joignable utilisant une API prise en charge — Ollama, compatible OpenAI ou compatible Anthropic —, par exemple un autre ordinateur de votre réseau avec plus de mémoire. Les enregistrements et transcriptions sont envoyés à cette adresse ; utilisez https:// pour un serveur hors de votre réseau. Rien n'est envoyé ailleurs tant que vous n'en définissez pas.",
     endpointLabel: 'Adresse du serveur',
+    endpointApiKeyLabel: 'Clé API (facultatif)',
+    endpointApiKeyPlaceholder: 'collez la clé ici',
+    endpointApiKeyHint:
+      'Stockée dans le trousseau du système, jamais dans les fichiers de LocaLog. Laissez le champ vide pour conserver une clé enregistrée.',
+    endpointApiKeySaved: 'Une clé API est enregistrée pour ce serveur.',
+    removeApiKey: 'Supprimer la clé enregistrée',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: 'Je comprends que le contenu des réunions sera envoyé à cette adresse.',
     useThisServer: 'Utiliser ce serveur',

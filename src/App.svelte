@@ -1220,9 +1220,21 @@
               providerError = errorMessage(error);
             }
           }}
-          onConfigureEndpoint={async (endpoint, acknowledged) => {
+          onConfigureEndpoint={async (endpoint, acknowledged, apiKey) => {
             try {
-              providerStatus = await bridge.configureProtocolEndpoint(endpoint, acknowledged);
+              providerStatus = await bridge.configureProtocolEndpoint(
+                endpoint,
+                acknowledged,
+                apiKey,
+              );
+              providerError = null;
+            } catch (error) {
+              providerError = errorMessage(error);
+            }
+          }}
+          onClearEndpointKey={async () => {
+            try {
+              providerStatus = await bridge.clearProtocolEndpointKey();
               providerError = null;
             } catch (error) {
               providerError = errorMessage(error);

@@ -111,6 +111,11 @@ const failures = {
   providerNeededForModel: 'モデルを選ぶ前に、お使いのOllamaを起動してください。',
   endpointNotAcknowledged: '会議の内容がこのサーバーに送信されることを確認してください。',
   endpointNotHttp: 'アドレスは http:// または https:// で始まる必要があります。',
+  endpointUnauthorized:
+    'サーバーが API キーを拒否しました（401）。キーを確認して再度保存してください。',
+  keychainFailed:
+    'OS のキーチェーンにキーを保存または読み取れませんでした。キーチェーンがロック解除されているか確認して再試行してください。',
+  endpointRequiredForKey: 'API キーを保存する前にサーバーアドレスを入力してください。',
   endpointNoHost: 'アドレスにはホストが必要です（例: http://192.168.1.20:11434）。',
   endpointHasCredentials: 'アドレスからユーザー名とパスワードを削除してください。保存されません。',
   endpointInvalid: 'そのアドレスは無効です。',
@@ -453,6 +458,12 @@ export const ja: Strings = {
     customEndpointNote:
       'LocaLog を、サポートされる API（Ollama、OpenAI 互換、Anthropic 互換）を使用する到達可能な任意のサーバー（例: お使いのネットワーク上のメモリの多い別のコンピューター）に向けてください。録音と文字起こしはそのアドレスに送信されます。お使いのネットワーク外のサーバーには https:// を使ってください。アドレスを設定しない限り、どこにも送信されません。',
     endpointLabel: 'サーバーアドレス',
+    endpointApiKeyLabel: 'API キー（省略可）',
+    endpointApiKeyPlaceholder: 'ここにキーを貼り付け',
+    endpointApiKeyHint:
+      'OS のキーチェーンに保存され、LocaLog のファイルには保存されません。保存済みのキーを保持するにはフィールドを空のままにしてください。',
+    endpointApiKeySaved: 'このサーバーには API キーが保存されています。',
+    removeApiKey: '保存したキーを削除',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: '会議の内容がこのアドレスに送信されることを理解しました。',
     useThisServer: 'このサーバーを使う',

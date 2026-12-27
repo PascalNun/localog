@@ -184,6 +184,11 @@ pub struct OllamaStatus {
     /// True when the endpoint is a user-configured remote server rather than the
     /// local default. The interface reads this to say where meeting content goes.
     pub custom_endpoint: bool,
+    /// True when an API key for the endpoint is held (from the OS credential
+    /// store). The interface reads this to show the saved state; the key itself
+    /// never leaves the backend.
+    #[serde(default)]
+    pub api_key_stored: bool,
     /// The detected API flavor of the endpoint: "ollama", "openai" or "anthropic".
     pub endpoint_format: String,
     pub server_reachable: bool,
@@ -903,6 +908,7 @@ pub fn bundled_status(root: &std::path::Path, selected_model: Option<String>) ->
 
     OllamaStatus {
         active: true,
+        api_key_stored: false,
         endpoint: executable
             .as_ref()
             .map(|path| path.display().to_string())
@@ -1096,6 +1102,7 @@ impl OllamaProvider {
             .build()
             .into();
         let mut answered = false;
+        let mut unauthorized = false;
         // status + parsed body; a 4xx/5xx still proves a server answered, only a
         // transport failure (refused, timeout, DNS) means nothing is there.
         let mut probe = |path: &str| -> Option<(u16, serde_json::Value)> {
@@ -1118,6 +1125,9 @@ impl OllamaProvider {
                 }
                 Err(ureq::Error::StatusCode(code)) => {
                     answered = true;
+                    if code == 401 {
+                        unauthorized = true;
+                    }
                     Some((code, serde_json::Value::Null))
                 }
                 Err(_) => None,
@@ -1133,7 +1143,11 @@ impl OllamaProvider {
         if matches!(probe("/v1/messages"), Some((status, _)) if matches!(status, 400 | 405)) {
             return Ok("anthropic");
         }
-        Err(if answered {
+        Err(if unauthorized {
+            // The server answered but rejected the key: a wrong or missing
+            // credential, not an unknown API.
+            "endpointUnauthorized"
+        } else if answered {
             "endpointFormatUnsupported"
         } else {
             "endpointNotReachable"
@@ -1238,6 +1252,7 @@ impl OllamaProvider {
             active: true,
             endpoint: self.base_url.clone(),
             custom_endpoint: !self.is_local_address(),
+            api_key_stored: self.bearer_token.is_some(),
             endpoint_format: match self.backend {
                 Backend::Ollama => "ollama",
                 Backend::Llama => "openai",

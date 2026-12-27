@@ -206,7 +206,9 @@ export interface WorkspaceStore {
   configureProtocolEndpoint: (
     endpoint: string | null,
     acknowledged: boolean,
+    apiKey?: string | null,
   ) => Promise<ProtocolProviderStatus>;
+  clearProtocolEndpointKey: () => Promise<ProtocolProviderStatus>;
 }
 
 /** A title as a filename: legible, and without anything a filesystem argues with. */
@@ -780,11 +782,17 @@ class TauriWorkspaceStore implements WorkspaceStore {
   configureProtocolEndpoint(
     endpoint: string | null,
     acknowledged: boolean,
+    apiKey?: string | null,
   ): Promise<ProtocolProviderStatus> {
     return invoke<ProtocolProviderStatus>('configure_protocol_endpoint', {
       endpoint,
       acknowledged,
+      apiKey: apiKey ?? null,
     });
+  }
+
+  clearProtocolEndpointKey(): Promise<ProtocolProviderStatus> {
+    return invoke<ProtocolProviderStatus>('clear_protocol_endpoint_key');
   }
 }
 

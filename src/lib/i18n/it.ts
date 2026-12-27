@@ -112,6 +112,11 @@ const failures = {
   endpointNotAcknowledged:
     'Conferma di aver capito che il contenuto delle riunioni verrà inviato a questo server.',
   endpointNotHttp: "L'indirizzo deve iniziare con http:// o https://.",
+  endpointUnauthorized:
+    'Il server ha rifiutato la chiave API (401). Controlla la chiave e salvala di nuovo.',
+  keychainFailed:
+    'Il portachiavi del sistema operativo non è riuscito a salvare o leggere la chiave. Verifica che sia sbloccato e riprova.',
+  endpointRequiredForKey: 'Inserisci un indirizzo server prima di salvare una chiave API.',
   endpointNoHost: "L'indirizzo richiede un host, ad esempio http://192.168.1.20:11434.",
   endpointHasCredentials: "Rimuovi nome utente e password dall'indirizzo; non vengono salvati.",
   endpointInvalid: 'Questo indirizzo non è valido.',
@@ -467,6 +472,12 @@ export const it: Strings = {
     customEndpointNote:
       "Punta LocaLog a qualsiasi server raggiungibile che usi un'API supportata — Ollama, compatibile OpenAI o compatibile Anthropic —, ad esempio un altro computer della tua rete con più memoria. Registrazioni e trascrizioni vengono inviate a quell'indirizzo; usa https:// per un server al di fuori della tua rete. Nulla viene inviato da nessuna parte finché non lo imposti.",
     endpointLabel: 'Indirizzo del server',
+    endpointApiKeyLabel: 'Chiave API (facoltativa)',
+    endpointApiKeyPlaceholder: 'incolla qui la chiave',
+    endpointApiKeyHint:
+      'Salvata nel portachiavi del sistema operativo, mai nei file di LocaLog. Lascia il campo vuoto per mantenere una chiave salvata.',
+    endpointApiKeySaved: 'Per questo server è salvata una chiave API.',
+    removeApiKey: 'Rimuovi chiave salvata',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge:
       'Ho capito che il contenuto delle riunioni verrà inviato a questo indirizzo.',
