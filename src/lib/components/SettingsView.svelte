@@ -172,6 +172,13 @@
 
   $: executablePath = runtimeStatus?.executablePath ?? executablePath;
   $: selectedProviderModel = providerStatus?.selectedModel ?? selectedProviderModel;
+  /// The model saved for the custom endpoint, and whether that server lists it.
+  /// A saved local model can stay selected while a remote endpoint is active;
+  /// the interface must say so rather than show a blank dropdown.
+  $: endpointSavedModel = providerStatus?.selectedModel ?? '';
+  $: endpointSavedModelListed =
+    endpointSavedModel === '' ||
+    (providerStatus?.models ?? []).some((model) => model.name === endpointSavedModel);
   $: uncataloguedModels = (providerStatus?.models ?? []).filter(
     (model) => !GENERATION_MODEL_CATALOG.some((entry) => entry.providerNames.includes(model.name)),
   );
@@ -492,9 +499,15 @@
         </div>
         {#if modelError}<p class="setting-error" role="alert">{modelError}</p>{/if}
         {#if providerStatus.customEndpoint && providerStatus.selectedModel}
-          <p class="setting-hint" role="status">
-            {$t.settings.protocolModelOnServer(providerStatus.selectedModel)}
-          </p>
+          {#if endpointSavedModelListed}
+            <p class="setting-hint" role="status">
+              {$t.settings.protocolModelOnServer(providerStatus.selectedModel)}
+            </p>
+          {:else}
+            <p class="setting-hint" role="alert">
+              {errorMessage('providerSelectedModelMissing')}
+            </p>
+          {/if}
         {/if}
         <ManagedModels
           terms={modelTerms}
@@ -621,10 +634,13 @@
               <label for="custom-endpoint-model">{$t.settings.endpointModelLabel}</label>
               <select
                 id="custom-endpoint-model"
-                bind:value={selectedProviderModel}
+                value={endpointSavedModel}
                 onchange={chooseEndpointModel}
               >
                 <option value="">{$t.settings.endpointModelPlaceholder}</option>
+                {#if endpointSavedModel !== '' && !endpointSavedModelListed}
+                  <option value={endpointSavedModel}>{endpointSavedModel}</option>
+                {/if}
                 {#each providerStatus.models as model (model.name)}
                   <option value={model.name}>{model.name}</option>
                 {/each}
@@ -632,9 +648,15 @@
             </div>
           {/if}
           {#if providerStatus.customEndpoint && providerStatus.selectedModel}
-            <p class="setting-hint" role="status">
-              {$t.settings.protocolModelOnServer(providerStatus.selectedModel)}
-            </p>
+            {#if endpointSavedModelListed}
+              <p class="setting-hint" role="status">
+                {$t.settings.protocolModelOnServer(providerStatus.selectedModel)}
+              </p>
+            {:else}
+              <p class="setting-hint" role="alert">
+                {errorMessage('providerSelectedModelMissing')}
+              </p>
+            {/if}
           {/if}
           {#if providerError}<p class="setting-error" role="alert">{providerError}</p>{/if}
         </details>
