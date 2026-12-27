@@ -1209,6 +1209,8 @@ export const fr: Strings = {
     editableTranscript: 'Transcription modifiable',
     removeLine: 'Retirer cette ligne de la transcription',
     nothingFlagged: 'Rien signalé comme peu clair',
+    repetitionNotice:
+      'Une grande partie de cette transcription répète le même passage à la suite. Cela signifie généralement que l’audio était surtout fait de silence ou de bruit, et que la transcription a inventé des mots pour combler les vides. Vous pouvez quand même générer un compte rendu, mais une nouvelle transcription de meilleure qualité donne un résultat plus propre.',
     show: 'Afficher',
     showing: 'Affichage',
     onePassage: '1 passage peu clair',

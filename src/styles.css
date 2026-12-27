@@ -1933,6 +1933,19 @@ textarea::placeholder {
   font-size: 0.76rem;
 }
 
+/* A transcript that repeats itself back to back, said where the reading
+   happens. Warmer than an error: the audio may have been mostly silence, and
+   the transcript can still be read and worked with. */
+.repetition-notice {
+  margin: 12px 4px 0;
+  padding: 12px 16px;
+  background: var(--raised);
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
 .transcript-list {
   border-bottom: 1px solid var(--line);
 }

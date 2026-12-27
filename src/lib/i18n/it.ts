@@ -1203,6 +1203,8 @@ export const it: Strings = {
     editableTranscript: 'Trascrizione modificabile',
     removeLine: 'Togli questa riga dalla trascrizione',
     nothingFlagged: 'Nulla segnalato come poco chiaro',
+    repetitionNotice:
+      'Gran parte di questa trascrizione ripete lo stesso passaggio uno dopo l’altro. Di solito significa che l’audio era prevalentemente silenzio o rumore, e che la trascrizione ha inventato parole per riempire i vuoti. Puoi comunque generare un verbale, ma una nuova trascrizione di qualità superiore dà un risultato più pulito.',
     show: 'Mostra',
     showing: 'In mostra',
     onePassage: '1 passaggio poco chiaro',

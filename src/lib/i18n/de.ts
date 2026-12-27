@@ -1228,6 +1228,8 @@ export const de: Strings = {
     editableTranscript: 'Bearbeitbares Transkript',
     removeLine: 'Diese Zeile aus dem Transkript entfernen',
     nothingFlagged: 'Nichts als unklar markiert',
+    repetitionNotice:
+      'Große Teile dieses Transkripts wiederholen dieselbe Passage direkt hintereinander. Das bedeutet meist, dass die Aufnahme überwiegend aus Stille oder Geräuschen bestand und die Transkription Wörter ergänzt hat. Ein Protokoll kann trotzdem erstellt werden, aber eine erneute Transkription in höherer Qualität liefert ein saubereres Ergebnis.',
     show: 'Zeigen',
     showing: 'Es werden gezeigt',
     onePassage: '1 unklare Passage',

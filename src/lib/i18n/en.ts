@@ -1302,6 +1302,8 @@ export const en = {
     editableTranscript: 'Editable transcript',
     removeLine: 'Remove this line from the transcript',
     nothingFlagged: 'Nothing flagged as unclear',
+    repetitionNotice:
+      'Large parts of this transcript repeat the same passage back to back. That usually means the audio was mostly silence or noise, and the transcription invented words to fill the gaps. You can still generate a protocol from it, but re-transcribing at a higher quality gives a cleaner record.',
     show: 'Show',
     showing: 'Showing',
     onePassage: '1 unclear passage',

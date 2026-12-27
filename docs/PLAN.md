@@ -2228,3 +2228,15 @@ half of its 38,000 characters:
   November matched it, so every tagged answer was corrected into a gap or a
   failed section. Validation now judges the tag-stripped text — the same text
   the reader sees — and a real placeholder such as `[Datum]` is still refused.
+
+## A transcript that repeats itself is said so where it is read — 27 December 2026
+
+Generation now survives a repetition loop, but the transcript as a record is
+still degraded, and nothing told the reader. The transcript view now measures
+the share of its characters sitting in back-to-back repeats of the previous
+segment and shows a notice above the list at 20% or more: the audio was
+probably mostly silence or noise, and re-transcribing at a higher quality gives
+a cleaner record. The threshold is set from one measurement — a real meeting
+whose loop covered 52% of its characters — against ordinary conversation, where
+repeated short affirmations cover a fraction of a percent. Separated repeats
+are not counted, so a topic that comes up twice does not trip it.

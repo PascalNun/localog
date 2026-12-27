@@ -20,6 +20,7 @@
   import ProgressPanel from './ProgressPanel.svelte';
   import StageRail from './StageRail.svelte';
   import { errorMessage } from '../errors';
+  import { isHeavilyRepeated } from '../repetition';
   import { t } from '../i18n';
   import { formatMeetingDate } from '../protocol/document';
 
@@ -282,6 +283,10 @@
   let rerunning = false;
 
   $: segments = transcript?.segments ?? [];
+  /// A transcription that lost the audio can repeat one sentence for minutes;
+  /// the notice says so where the reading happens, and clears itself when the
+  /// transcript is edited or replaced.
+  $: heavilyRepeated = segments.length > 0 && isHeavilyRepeated(segments);
 
   /// What the previous run asked for, so a rerun does not quietly turn speaker
   /// separation off. A transcript labelled by the last run is a request the person
@@ -614,6 +619,10 @@
           <span class="review-summary">{$t.transcript.nothingFlagged}</span>
         {/if}
       </div>
+
+      {#if heavilyRepeated}
+        <p class="repetition-notice" role="status">{$t.transcript.repetitionNotice}</p>
+      {/if}
 
       <section class="transcript-list" aria-label={$t.transcript.editableTranscript}>
         {#each filteredSegments as segment (segment.id)}

@@ -1089,6 +1089,8 @@ export const zh: Strings = {
     editableTranscript: '可编辑的转写稿',
     removeLine: '把这一行从转写稿中移除',
     nothingFlagged: '没有标为不清楚的内容',
+    repetitionNotice:
+      '此转写稿的大部分内容连续重复同一个段落。这通常意味着音频大多是静音或噪声，转写时用编造的词填补了空白。仍然可以据此生成纪要，但用更高质量重新转写会得到更干净的记录。',
     show: '显示',
     showing: '正在显示',
     onePassage: '1 处不清楚',

@@ -1150,6 +1150,8 @@ export const ko: Strings = {
     editableTranscript: '편집할 수 있는 전사본',
     removeLine: '이 줄을 전사본에서 제거',
     nothingFlagged: '불명확하다고 표시된 것이 없습니다',
+    repetitionNotice:
+      '이 전사본의 많은 부분이 같은 구절을 연달아 반복합니다. 보통 오디오가 대부분 무음이거나 잡음이어서 전사가 빈틈을 메우려고 단어를 지어낸 경우입니다. 회의록은 여전히 생성할 수 있지만, 더 높은 품질로 다시 전사하면 더 깨끗한 기록이 됩니다.',
     show: '보기',
     showing: '보는 중',
     onePassage: '불명확한 대목 1건',

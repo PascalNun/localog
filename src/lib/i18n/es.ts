@@ -1184,6 +1184,8 @@ export const es: Strings = {
     editableTranscript: 'Transcripción editable',
     removeLine: 'Quitar esta línea de la transcripción',
     nothingFlagged: 'Nada marcado como poco claro',
+    repetitionNotice:
+      'Gran parte de esta transcripción repite el mismo pasaje seguido. Suele significar que el audio era principalmente silencio o ruido, y que la transcripción inventó palabras para llenar los huecos. Puede generar un acta igualmente, pero transcribir de nuevo con mayor calidad da un resultado más limpio.',
     show: 'Mostrar',
     showing: 'Mostrando',
     onePassage: '1 pasaje poco claro',
