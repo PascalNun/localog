@@ -13,10 +13,13 @@ This isolated crate studied how the custom generation endpoint could authenticat
 
 Portable checks (`cargo test`): 6 passed — route joining with a path prefix, trailing-slash handling, header shape, empty-service refusal before any keychain access, secret-free error messages, and a transport error that never contains the key.
 
-Live run against a real hosted OpenAI-compatible endpoint (a European business-AI provider serving its plain OpenAI-compatible API under a path prefix; tenant domain redacted):
+Live run against a real hosted OpenAI-compatible endpoint (a European business-AI provider serving its plain OpenAI-compatible API under a path prefix; tenant domain redacted), 27 December 2026:
 
 - Unauthenticated `GET /v1/models` → `401` with the provider's own error body. This confirms the current failure mode: the production flavor probe runs without credentials, so saving such an endpoint fails at detection today.
-- Authenticated run (keychain read, model list, one minimal completion): pending — the keychain item the run reads had not been created yet at the time of writing.
+- Keychain read: a generic-password item in the login keychain, read by service name, 30 characters, never printed. No operating-system prompt appeared; the item had been created through the same CLI by the same user.
+- Authenticated `GET /v1/models` → `200`: the tenant lists 10 models from several upstream providers (Azure, Mistral, Telekom, Vertex), each with per-model credit pricing.
+- One minimal `POST /v1/chat/completions` → `200`: the answer arrived in about 1.5 seconds, 16 tokens, costing roughly 7e-6 credits.
+- Item class matters: an item created in the macOS Passwords app was not readable through the `security` CLI on macOS 27 — not in the login keychain, not as an internet password, and the iCloud keychain database returns nothing to the CLI. A generic-password item in the login keychain, created through `security add-generic-password`, was read back cleanly. Production should create and read its own generic item rather than depend on what a person saved in the Passwords app.
 
 ## Production considerations, not covered by this study
 
@@ -24,6 +27,8 @@ Live run against a real hosted OpenAI-compatible endpoint (a European business-A
 - Writing and deleting items. A secret passed as a command-line argument is visible in the process list; production should use the Security framework or stdin rather than `security add-generic-password -w <secret>`.
 - Detecting a missing item by matching `security`'s stderr is brittle across system languages; production should call the Security framework directly.
 - A service/account naming convention, and interface wording for the states a hosted endpoint adds: key missing, key rejected (401), plan or admin refuses API access (403), credits exhausted or rate limited (429). The production error taxonomy has no categories for these yet.
+- The tenant's model list aggregates several upstream providers with per-model credit pricing. A production model picker would list these remote models, and what a protocol costs in credits is a question the interface would need to answer.
+- On macOS 27 the Passwords app writes to a store the `security` CLI cannot search, and Keychain Access no longer ships; generic items in the login keychain are the readable path (see Results).
 - Error bodies: this study reads 4xx bodies (`http_status_as_error(false)`) because they carry the provider's own diagnosis; the production probe currently collapses them into a bare status.
 
 ## Running
