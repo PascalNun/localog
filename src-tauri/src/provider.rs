@@ -1085,13 +1085,9 @@ impl OllamaProvider {
     /// answers /api/version, OpenAI-compatible servers list /v1/models, and an
     /// Anthropic-compatible server answers /v1/messages (405 on GET still means
     /// the endpoint exists). Anything else is unreachable or unsupported.
-    pub fn detect_format(base_url: &str) -> std::result::Result<&'static str, &'static str> {
-        Self::detect_format_with_token(base_url, None)
-    }
-
-    /// The same probe, but sending the Bearer header when a key is held. Hosted
-    /// endpoints answer 401 to an unauthenticated probe, which would otherwise
-    /// read as "unsupported API" and refuse the address at save time.
+    /// The probe sends the Bearer header when a key is held; hosted endpoints
+    /// answer 401 to an unauthenticated probe, which would otherwise read as
+    /// "unsupported API" and refuse the address at save time.
     pub fn detect_format_with_token(
         base_url: &str,
         token: Option<&str>,
