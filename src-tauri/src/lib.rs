@@ -795,13 +795,17 @@ async fn configure_protocol_provider(
             .map(|value| value.trim().to_string())
             .filter(|value| !value.is_empty());
         if let Some(model_name) = model.as_deref() {
-            if !models::generation_fits(model_name, crate::machine::memory_gb()) {
+            let gen_endpoint = processing::generation_endpoint(repository)?;
+            // The memory check guards local models only: a hosted model runs on
+            // the server, so this machine's memory says nothing about it.
+            if gen_endpoint.endpoint.is_empty()
+                && !models::generation_fits(model_name, crate::machine::memory_gb())
+            {
                 return Err(storage::StorageError::InvalidData(
                     "generationModelNeedsMoreMemory",
                 ));
             }
 
-            let gen_endpoint = processing::generation_endpoint(repository)?;
             let status =
                 processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)?.status(None);
             if !status.server_reachable {

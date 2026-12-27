@@ -594,7 +594,7 @@
             <p class="setting-hint" role="status">{$t.settings.endpointApiKeySaved}</p>
           {/if}
           <p class="setting-hint">{$t.settings.endpointApiKeyHint}</p>
-          <label>
+          <label class="check-line">
             <input type="checkbox" bind:checked={endpointAcknowledged} />
             {$t.settings.endpointAcknowledge}
           </label>
@@ -631,6 +631,12 @@
               </select>
             </div>
           {/if}
+          {#if providerStatus.customEndpoint && providerStatus.selectedModel}
+            <p class="setting-hint" role="status">
+              {$t.settings.protocolModelOnServer(providerStatus.selectedModel)}
+            </p>
+          {/if}
+          {#if providerError}<p class="setting-error" role="alert">{providerError}</p>{/if}
         </details>
       {:else if section === 'Transcription'}
         <div class="setting-row">

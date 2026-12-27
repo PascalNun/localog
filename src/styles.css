@@ -1348,12 +1348,19 @@ body.sidebar-resizing * {
   padding-top: 32px;
 }
 
-label:not(.drop-zone):not(.search-field):not(.protocol-editor) {
+label:not(.drop-zone):not(.search-field):not(.protocol-editor):not(.check-line) {
   display: grid;
   gap: 8px;
   color: var(--ink);
   font-size: 0.8rem;
   font-weight: 500;
+}
+
+/* A checkbox with its text on one line, rather than the stacked grid label. */
+label.check-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 label em {
