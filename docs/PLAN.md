@@ -2205,3 +2205,26 @@ the bundled llama-server gets reasoning switched off in its template, but a
 remote OpenAI- or Anthropic-compatible server decides its own behaviour. The
 honest boundary is diagnosis and wording; the leap over it is the server
 operator's.
+
+## Repetition loops and requested tags no longer fail a meeting — 27 December 2026
+
+Two faults made a degenerate transcript fail the whole protocol run, measured on
+a real meeting whose transcription had stuck repeating one sentence 306 times —
+half of its 38,000 characters:
+
+- **Back-to-back identical segments now collapse to one before sections are
+  planned.** The repeats carry nothing the first telling did not, and left in
+  they inflate every length budget: the model reads the same line hundreds of
+  times, and its honest one-line answer is measured against characters that were
+  never information and rejected as too short. Only consecutive repeats with the
+  same speaker collapse, so a legitimate repetition that other speech or another
+  speaker separates survives. Verified end to end: a synthetic transcript built
+  to the same shape (548 segments, 300 of them one repeated line) generated a
+  7,300-character protocol through a hosted OpenAI-compatible endpoint; the same
+  shape failed every section before these fixes.
+- **The note tags the section prompt requests are no longer read as
+  placeholders.** The fidelity check flags any bracketed word as a placeholder,
+  and the `[decision]`/`[action]`/`[question]`/`[note]` tags introduced on 07
+  November matched it, so every tagged answer was corrected into a gap or a
+  failed section. Validation now judges the tag-stripped text — the same text
+  the reader sees — and a real placeholder such as `[Datum]` is still refused.

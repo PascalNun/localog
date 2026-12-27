@@ -1432,7 +1432,7 @@ impl OllamaProvider {
         // A library can hold everything a firm has ever written down, but a prompt
         // cannot. Narrowing it here — before sections are planned — keeps the space
         // reserved for vocabulary equal to what is actually sent.
-        let focused = drop_uninformative_speakers(focus_vocabulary(request));
+        let focused = collapse_repeats(drop_uninformative_speakers(focus_vocabulary(request)));
         let request = &focused;
 
         // Said before the work starts rather than after three identical failures.
@@ -4594,6 +4594,31 @@ fn drop_uninformative_speakers(mut request: GenerationRequest) -> GenerationRequ
     request
 }
 
+/// Collapse back-to-back identical segments into one.
+///
+/// A transcription that has lost the audio can repeat a single sentence for
+/// minutes — measured on a real meeting: one line repeated 306 times, half of
+/// the transcript. The repeats carry nothing the first telling did not, and
+/// left in they inflate every length budget: the model reads the same line
+/// hundreds of times, and its honest one-line answer is then measured against
+/// characters that were never information and rejected as too short, failing
+/// the whole meeting. Only consecutive repeats collapse, and only when the
+/// speaker matches too, so a legitimate repetition that other speech or
+/// another speaker separates survives.
+fn collapse_repeats(mut request: GenerationRequest) -> GenerationRequest {
+    let mut kept: Vec<GenerationSegment> = Vec::with_capacity(request.transcript.len());
+    for segment in request.transcript.drain(..) {
+        if let Some(last) = kept.last() {
+            if last.text.trim() == segment.text.trim() && last.speaker == segment.speaker {
+                continue;
+            }
+        }
+        kept.push(segment);
+    }
+    request.transcript = kept;
+    request
+}
+
 /// Reject a section that grossly overruns the length it was given.
 ///
 /// Generous, because a model asked for 900 characters will not land on 900 and should
@@ -4771,8 +4796,12 @@ fn cjk_characters(text: &str) -> usize {
 /// passed the length check and became the whole protocol. A list without a single
 /// bullet is not notes, and saying so gives the retry something to correct.
 fn validate_notes(notes: &str, transcript_chars: usize, language: &str) -> Result<()> {
-    validate_markdown(notes, transcript_chars)?;
-    validate_written_language(notes, language)?;
+    // The tags are machinery, stripped before the notes are shown or synthesized;
+    // validation judges the same text the reader would see, so a tag the prompt
+    // asked for is not mistaken for the placeholder this check exists to catch.
+    let notes = strip_note_tags(notes);
+    validate_markdown(&notes, transcript_chars)?;
+    validate_written_language(&notes, language)?;
     let bullets = notes
         .lines()
         .filter(|line| {
@@ -5939,6 +5968,75 @@ mod tests {
         let length: usize = focused.iter().map(|term| term.len() + 2).sum();
         assert!(length <= VOCABULARY_BUDGET, "sent {length} characters");
         assert!(!focused.is_empty());
+    }
+
+    /// The loop this collapses was measured on a real meeting: one sentence
+    /// repeated 306 times made half the transcript, and the model's honest
+    /// one-line answer was rejected as too short for the inflated count.
+    #[test]
+    fn consecutive_repeats_collapse_to_one_segment() {
+        let mut request = synthetic_request(0, 0);
+        request.transcript = ["one line", "one line", "one line", "next topic"]
+            .iter()
+            .enumerate()
+            .map(|(index, text)| GenerationSegment {
+                start_ms: index as u64 * 1000,
+                speaker: String::new(),
+                text: text.to_string(),
+            })
+            .collect();
+        let collapsed = collapse_repeats(request);
+        let texts: Vec<&str> = collapsed
+            .transcript
+            .iter()
+            .map(|segment| segment.text.as_str())
+            .collect();
+        assert_eq!(texts, vec!["one line", "next topic"]);
+    }
+
+    #[test]
+    fn repetitions_separated_by_other_speech_survive() {
+        let mut request = synthetic_request(0, 0);
+        request.transcript = ["yes", "a long answer", "yes"]
+            .iter()
+            .enumerate()
+            .map(|(index, text)| GenerationSegment {
+                start_ms: index as u64 * 1000,
+                speaker: String::new(),
+                text: text.to_string(),
+            })
+            .collect();
+        assert_eq!(collapse_repeats(request).transcript.len(), 3);
+    }
+
+    #[test]
+    fn the_same_words_from_another_speaker_survive() {
+        let mut request = synthetic_request(0, 0);
+        request.transcript = vec![
+            GenerationSegment {
+                start_ms: 0,
+                speaker: "Speaker 1".into(),
+                text: "agreed".into(),
+            },
+            GenerationSegment {
+                start_ms: 1000,
+                speaker: "Speaker 2".into(),
+                text: "agreed".into(),
+            },
+        ];
+        assert_eq!(collapse_repeats(request).transcript.len(), 2);
+    }
+
+    /// The tags the section prompt asks for are not the placeholders the
+    /// fidelity check exists to catch; both were measured on real answers.
+    /// A transcript of 0 characters skips the length check, which this test
+    /// is not about.
+    #[test]
+    fn requested_tags_are_not_placeholders() {
+        let tagged = "- [decision] Die Website geht bis Ende März online.\n- [action] Anna schreibt die Texte.\n- [note] Das Budget bleibt.\n- [question] Wer prüft die Druckdaten?";
+        assert!(validate_notes(tagged, 0, "German").is_ok());
+        let placeholder = "- [decision] Die Website geht bis [Datum] online.";
+        assert!(validate_notes(placeholder, 0, "German").is_err());
     }
 
     #[test]
