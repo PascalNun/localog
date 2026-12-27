@@ -673,6 +673,10 @@ struct MessagesRequest<'a> {
 
 #[derive(Serialize)]
 struct ChatRequest<'a> {
+    /// The model id. Local servers default to their loaded model when it is
+    /// absent, which is why the omission went unnoticed; hosted gateways route
+    /// between models and answer 404 without it.
+    model: &'a str,
     messages: Vec<ChatMessage<'a>>,
     stream: bool,
     seed: u64,
@@ -819,6 +823,10 @@ pub enum Backend {
 pub struct OllamaProvider {
     backend: Backend,
     base_url: String,
+    /// API key for a hosted endpoint, sent as a Bearer header on every request
+    /// including detection probes. Held in memory only; the OS credential store
+    /// owns persistence (credentials.rs). Never logged, never placed in a URL.
+    bearer_token: Option<String>,
     /// True for the bundled llama-server this application starts. Only that
     /// server is sent `chat_template_kwargs` (reasoning off) and a
     /// `json_schema` response format: LM Studio answers the template kwarg
@@ -1072,6 +1080,16 @@ impl OllamaProvider {
     /// Anthropic-compatible server answers /v1/messages (405 on GET still means
     /// the endpoint exists). Anything else is unreachable or unsupported.
     pub fn detect_format(base_url: &str) -> std::result::Result<&'static str, &'static str> {
+        Self::detect_format_with_token(base_url, None)
+    }
+
+    /// The same probe, but sending the Bearer header when a key is held. Hosted
+    /// endpoints answer 401 to an unauthenticated probe, which would otherwise
+    /// read as "unsupported API" and refuse the address at save time.
+    pub fn detect_format_with_token(
+        base_url: &str,
+        token: Option<&str>,
+    ) -> std::result::Result<&'static str, &'static str> {
         let agent: ureq::Agent = ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(5)))
             .max_redirects(0)
@@ -1081,7 +1099,14 @@ impl OllamaProvider {
         // status + parsed body; a 4xx/5xx still proves a server answered, only a
         // transport failure (refused, timeout, DNS) means nothing is there.
         let mut probe = |path: &str| -> Option<(u16, serde_json::Value)> {
-            match agent.get(format!("{base_url}{path}")).call() {
+            let request = agent.get(format!("{base_url}{path}"));
+            let request = match token {
+                Some(token) if !token.trim().is_empty() => {
+                    request.header("Authorization", format!("Bearer {token}"))
+                }
+                _ => request,
+            };
+            match request.call() {
                 Ok(mut response) => {
                     answered = true;
                     let status = response.status().as_u16();
@@ -1145,6 +1170,7 @@ impl OllamaProvider {
         Self {
             backend: Backend::Ollama,
             base_url,
+            bearer_token: None,
             bundled: false,
             generation_agent: generation_config.into(),
             agent: config.into(),
@@ -1153,6 +1179,23 @@ impl OllamaProvider {
             answer_chars: AtomicUsize::new(0),
             reasoning_chars: AtomicUsize::new(0),
             model_millis: AtomicU64::new(0),
+        }
+    }
+
+    /// Attach an API key for a hosted endpoint. Missing and empty keys both mean
+    /// "no authentication", so unauthenticated local servers behave exactly as
+    /// before.
+    pub fn with_bearer_token(mut self, token: Option<String>) -> Self {
+        self.bearer_token = token.filter(|token| !token.trim().is_empty());
+        self
+    }
+
+    /// The request with the Bearer header attached when a key is held. The key
+    /// travels only in this header — never in the URL, where it would be logged.
+    fn with_auth<T>(&self, request: ureq::RequestBuilder<T>) -> ureq::RequestBuilder<T> {
+        match &self.bearer_token {
+            Some(token) => request.header("Authorization", format!("Bearer {token}")),
+            None => request,
         }
     }
 
@@ -1267,8 +1310,7 @@ impl OllamaProvider {
             .into());
         }
         let mut response = self
-            .agent
-            .get(format!("{}/api/version", self.base_url))
+            .with_auth(self.agent.get(format!("{}/api/version", self.base_url)))
             .call()
             .map_err(http_error)?;
         let value: VersionResponse = response.body_mut().read_json().map_err(|error| {
@@ -1295,8 +1337,7 @@ impl OllamaProvider {
             return None;
         }
         let mut response = self
-            .agent
-            .post(format!("{}/api/show", self.base_url))
+            .with_auth(self.agent.post(format!("{}/api/show", self.base_url)))
             .send_json(serde_json::json!({ "model": model }))
             .ok()?;
         let value: serde_json::Value = response.body_mut().read_json().ok()?;
@@ -1316,8 +1357,7 @@ impl OllamaProvider {
         // such a server can honestly vouch for.
         if self.backend != Backend::Ollama {
             let mut response = self
-                .agent
-                .get(format!("{}/v1/models", self.base_url))
+                .with_auth(self.agent.get(format!("{}/v1/models", self.base_url)))
                 .call()
                 .map_err(http_error)?;
             let value: serde_json::Value = response.body_mut().read_json().map_err(|error| {
@@ -2733,12 +2773,15 @@ impl OllamaProvider {
         };
         let response = match self.backend {
             Backend::Ollama => self
-                .generation_agent
-                .post(format!("{}/api/generate", self.base_url))
+                .with_auth(
+                    self.generation_agent
+                        .post(format!("{}/api/generate", self.base_url)),
+                )
                 .send_json(&body)
                 .map_err(generation_http_error)?,
             Backend::Llama => {
                 let chat = ChatRequest {
+                    model: &request.model,
                     messages: vec![
                         ChatMessage {
                             role: "system",
@@ -2769,10 +2812,12 @@ impl OllamaProvider {
                         enable_thinking: false,
                     }),
                 };
-                self.generation_agent
-                    .post(format!("{}/v1/chat/completions", self.base_url))
-                    .send_json(&chat)
-                    .map_err(generation_http_error)?
+                self.with_auth(
+                    self.generation_agent
+                        .post(format!("{}/v1/chat/completions", self.base_url)),
+                )
+                .send_json(&chat)
+                .map_err(generation_http_error)?
             }
             Backend::Anthropic => {
                 let messages = MessagesRequest {
@@ -2786,10 +2831,12 @@ impl OllamaProvider {
                     stream: true,
                     temperature: body.options.temperature,
                 };
-                self.generation_agent
-                    .post(format!("{}/v1/messages", self.base_url))
-                    .send_json(&messages)
-                    .map_err(generation_http_error)?
+                self.with_auth(
+                    self.generation_agent
+                        .post(format!("{}/v1/messages", self.base_url)),
+                )
+                .send_json(&messages)
+                .map_err(generation_http_error)?
             }
         };
         let reader = response.into_parts().1.into_reader();
@@ -5148,6 +5195,7 @@ mod tests {
     #[test]
     fn the_bundled_request_turns_thinking_off_and_discourages_repetition() {
         let request = ChatRequest {
+            model: "test-model",
             messages: vec![ChatMessage {
                 role: "user",
                 content: "hello",

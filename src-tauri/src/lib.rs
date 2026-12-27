@@ -13,6 +13,7 @@ mod pdf_print;
 mod backup;
 mod clustering;
 mod corrections;
+mod credentials;
 mod desktop;
 mod diarisation;
 mod domain;
