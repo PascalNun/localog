@@ -476,7 +476,12 @@ export const es: Strings = {
     removeApiKey: 'Eliminar clave guardada',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: 'Entiendo que el contenido de las reuniones se enviará a esta dirección.',
-    useThisServer: 'Usar este servidor',
+    connectServer: 'Conectar',
+    savedConnections: 'Conexiones guardadas',
+    useConnection: 'Usar esta conexión',
+    connectionInUse: 'En uso',
+    noModelChosen: 'Aún no se ha elegido ningún modelo',
+    removeConnection: 'Eliminar esta conexión',
     backToThisDevice: 'Volver a este dispositivo',
     endpointActive: (address: string) =>
       `Los protocolos se generan en ${address}. El contenido de las reuniones sale de este dispositivo.`,

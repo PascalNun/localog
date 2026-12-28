@@ -870,6 +870,37 @@ pub(crate) fn generation_endpoint(
     Ok(GenerationEndpoint { endpoint, format })
 }
 
+/// The saved custom-server connections, seeding the list from the active
+/// endpoint on first read: a server configured before saved connections
+/// existed shows up as a card in Settings instead of disappearing.
+pub(crate) fn load_connections(
+    repository: &WorkspaceRepository,
+) -> StorageResult<Vec<crate::connections::SavedConnection>> {
+    if let Some(raw) = repository.read_setting(crate::connections::SETTING_KEY)? {
+        return Ok(crate::connections::parse(&raw));
+    }
+    let gen_endpoint = generation_endpoint(repository)?;
+    if gen_endpoint.endpoint.is_empty() {
+        return Ok(Vec::new());
+    }
+    let model = repository
+        .read_setting("generation.ollamaModel")?
+        .unwrap_or_default();
+    let list = vec![crate::connections::SavedConnection {
+        address: gen_endpoint.endpoint,
+        format: gen_endpoint.format,
+        model,
+        // It is in active use, so the acknowledgment was given already.
+        acknowledged: true,
+        created_at_ms: storage::unix_time_millis().max(0) as u64,
+    }];
+    repository.write_setting(
+        crate::connections::SETTING_KEY,
+        &crate::connections::serialize(&list),
+    )?;
+    Ok(list)
+}
+
 /// The provider for a normalised endpoint in a detected format. Empty endpoint
 /// means this device's loopback Ollama.
 pub(crate) fn provider_for(

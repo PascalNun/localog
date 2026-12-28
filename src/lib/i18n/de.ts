@@ -503,7 +503,12 @@ export const de: Strings = {
     removeApiKey: 'Gespeicherten Schlüssel entfernen',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: 'Mir ist klar, dass Besprechungsinhalte an diese Adresse gesendet werden.',
-    useThisServer: 'Diesen Server verwenden',
+    connectServer: 'Verbinden',
+    savedConnections: 'Gespeicherte Verbindungen',
+    useConnection: 'Diese Verbindung verwenden',
+    connectionInUse: 'In Verwendung',
+    noModelChosen: 'Noch kein Modell ausgewählt',
+    removeConnection: 'Diese Verbindung entfernen',
     backToThisDevice: 'Zurück zu diesem Gerät',
     endpointActive: (address: string) =>
       `Protokolle werden auf ${address} erstellt. Besprechungsinhalte verlassen dieses Gerät.`,

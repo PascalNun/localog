@@ -8,6 +8,7 @@
     RestoreOutcome,
     FakeJobOutcome,
     ProtocolProviderStatus,
+    SavedConnection,
     ModelTerms,
     TranscriptionCapability,
     TranscriptionPreset,
@@ -100,6 +101,10 @@
     apiKey?: string | null,
   ) => Promise<void> = async () => undefined;
   export let onClearEndpointKey: () => Promise<void> = async () => undefined;
+  export let connections: SavedConnection[] = [];
+  export let onUseConnection: (connection: SavedConnection) => Promise<void> = async () =>
+    undefined;
+  export let onDeleteConnection: (address: string) => Promise<void> = async () => undefined;
   export let providerError: string | null = null;
   export let speakerStatus: SpeakerSeparationStatus = SPEAKER_SEPARATION_UNREADY;
   export let speakerError: string | null = null;
@@ -186,6 +191,18 @@
   // person sees where their content would go before changing anything.
   $: if (providerStatus?.customEndpoint) endpointInput = providerStatus.endpoint;
 
+  /// The saved connection for the address in the field, when there is one. Its
+  /// acknowledgment is remembered, so the tick box only appears for servers
+  /// not saved yet.
+  $: savedForInput = connections.find(
+    (connection) => connection.address === endpointInput.trim().replace(/\/+$/, ''),
+  );
+
+  /// The host part of an address, for the card title.
+  function connectionHost(address: string): string {
+    return address.replace(/^https?:\/\//, '');
+  }
+
   async function chooseProviderModel(model: string) {
     selectedProviderModel = model;
     await onConfigureProvider(model);
@@ -193,9 +210,11 @@
 
   async function saveEndpoint() {
     // An empty key field keeps a saved key; only a pasted key replaces it.
+    // A saved connection's acknowledgment is remembered, so the tick box is
+    // not asked again for a server already saved.
     await onConfigureEndpoint(
       endpointInput.trim() || null,
-      endpointAcknowledged,
+      endpointAcknowledged || (savedForInput?.acknowledged ?? false),
       endpointApiKey.trim() || null,
     );
     endpointAcknowledged = false;
@@ -522,6 +541,42 @@
           onChoose={onConfigureGeneration}
           onChooseProvider={chooseProviderModel}
         />
+        {#if connections.length > 0}
+          <p class="model-kicker">{$t.settings.savedConnections}</p>
+          <div class="model-catalog">
+            {#each connections as connection (connection.address)}
+              {@const inUse =
+                providerStatus.customEndpoint && providerStatus.endpoint === connection.address}
+              <article class="model-card" class:active={inUse}>
+                <div class="model-card-copy">
+                  <div class="model-card-heading">
+                    <h3>{connectionHost(connection.address)}</h3>
+                    <span class="model-badge quiet">{connection.format}</span>
+                  </div>
+                  <div class="model-meta">
+                    <span>{connection.model || $t.settings.noModelChosen}</span>
+                  </div>
+                </div>
+                <div class="model-card-action">
+                  {#if inUse}<span class="model-status">{$t.settings.connectionInUse}</span>{/if}
+                  <button
+                    class="secondary-action"
+                    disabled={inUse}
+                    onclick={() => onUseConnection(connection)}
+                    >{inUse ? $t.settings.modelSelected : $t.settings.useConnection}</button
+                  >
+                  <button
+                    class="quiet-action"
+                    aria-label={$t.settings.removeConnection}
+                    title={$t.settings.removeConnection}
+                    onclick={() => onDeleteConnection(connection.address)}
+                    ><Icon name="close" size={14} /></button
+                  >
+                </div>
+              </article>
+            {/each}
+          </div>
+        {/if}
         {#if providerError}<p class="setting-error" role="alert">{providerError}</p>{/if}
 
         <!-- Everything about a runtime somebody else installed, behind a
@@ -607,16 +662,18 @@
             <p class="setting-hint" role="status">{$t.settings.endpointApiKeySaved}</p>
           {/if}
           <p class="setting-hint">{$t.settings.endpointApiKeyHint}</p>
-          <label class="check-line">
-            <input type="checkbox" bind:checked={endpointAcknowledged} />
-            {$t.settings.endpointAcknowledge}
-          </label>
+          {#if !savedForInput}
+            <label class="check-line">
+              <input type="checkbox" bind:checked={endpointAcknowledged} />
+              {$t.settings.endpointAcknowledge}
+            </label>
+          {/if}
           <div class="setting-actions">
             <button
               class="secondary-action"
               onclick={saveEndpoint}
-              disabled={!endpointInput.trim() || !endpointAcknowledged}
-              >{$t.settings.useThisServer}</button
+              disabled={!endpointInput.trim() || (!endpointAcknowledged && !savedForInput)}
+              >{$t.settings.connectServer}</button
             >
             {#if providerStatus.apiKeyStored}
               <button class="secondary-action" onclick={removeEndpointKey}

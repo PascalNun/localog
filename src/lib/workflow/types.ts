@@ -722,6 +722,14 @@ export interface ModelTerms {
   acceptedAtMs: number | null;
 }
 
+export interface SavedConnection {
+  address: string;
+  format: string;
+  model: string;
+  acknowledged: boolean;
+  createdAtMs: number;
+}
+
 export interface ProtocolProviderStatus {
   active?: boolean;
   endpoint: string;
@@ -916,4 +924,15 @@ export interface WorkflowBridge {
   ): Promise<ProtocolProviderStatus>;
   /** Remove the saved API key for the current custom endpoint. */
   clearProtocolEndpointKey(): Promise<ProtocolProviderStatus>;
+  /** The saved custom-server connections shown as cards in Settings. */
+  listProtocolConnections(): Promise<SavedConnection[]>;
+  /** Save or update a connection; returns the whole list. */
+  saveProtocolConnection(
+    address: string,
+    format: string,
+    model: string,
+    acknowledged: boolean,
+  ): Promise<SavedConnection[]>;
+  /** Delete a connection; returns the whole list. */
+  deleteProtocolConnection(address: string): Promise<SavedConnection[]>;
 }

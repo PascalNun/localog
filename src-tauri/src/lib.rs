@@ -12,6 +12,7 @@ mod pdf_print;
 
 mod backup;
 mod clustering;
+mod connections;
 mod corrections;
 mod credentials;
 mod desktop;
@@ -881,8 +882,14 @@ async fn configure_protocol_endpoint(
                 .map_err(|_| storage::StorageError::InvalidData("keychainFailed"))?;
         }
         if normalized.is_empty() && !previous.is_empty() {
-            credentials::delete(&previous)
-                .map_err(|_| storage::StorageError::InvalidData("keychainFailed"))?;
+            // A saved connection keeps its key: switching back to it must not
+            // require retyping it. Only an address no saved connection uses
+            // loses its key when the endpoint is cleared.
+            let saved = processing::load_connections(repository)?;
+            if !saved.iter().any(|c| c.address == previous) {
+                credentials::delete(&previous)
+                    .map_err(|_| storage::StorageError::InvalidData("keychainFailed"))?;
+            }
         }
         let token = if normalized.is_empty() {
             None
@@ -935,6 +942,78 @@ async fn clear_protocol_endpoint_key(
             processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)?
                 .status(selected_model),
         )
+    })
+    .await
+}
+
+/// The saved custom-server connections shown as cards in Settings.
+#[tauri::command]
+async fn list_protocol_connections(
+    storage: State<'_, StorageState>,
+) -> Result<Vec<connections::SavedConnection>, String> {
+    with_repository(storage.root.clone(), move |repository| {
+        Ok(processing::load_connections(repository)?)
+    })
+    .await
+}
+
+/// Save or update a connection. Saving records it only; making it the active
+/// provider goes through configure_protocol_endpoint, as typing the address did.
+#[tauri::command]
+async fn save_protocol_connection(
+    storage: State<'_, StorageState>,
+    address: String,
+    format: String,
+    model: String,
+    acknowledged: bool,
+) -> Result<Vec<connections::SavedConnection>, String> {
+    with_repository(storage.root.clone(), move |repository| {
+        let normalized =
+            provider::normalize_endpoint(&address).map_err(storage::StorageError::InvalidData)?;
+        if normalized.is_empty() {
+            return Err(storage::StorageError::InvalidData("endpointInvalid"));
+        }
+        let mut list = processing::load_connections(repository)?;
+        connections::upsert(
+            &mut list,
+            connections::SavedConnection {
+                address: normalized,
+                format,
+                model,
+                acknowledged,
+                created_at_ms: storage::unix_time_millis().max(0) as u64,
+            },
+        );
+        repository.write_setting(connections::SETTING_KEY, &connections::serialize(&list))?;
+        Ok(list)
+    })
+    .await
+}
+
+/// Delete a saved connection. When it was the active provider, the app falls
+/// back to this device; the key leaves the keychain only when no remaining
+/// connection uses that address.
+#[tauri::command]
+async fn delete_protocol_connection(
+    storage: State<'_, StorageState>,
+    address: String,
+) -> Result<Vec<connections::SavedConnection>, String> {
+    with_repository(storage.root.clone(), move |repository| {
+        let normalized =
+            provider::normalize_endpoint(&address).map_err(storage::StorageError::InvalidData)?;
+        let mut list = processing::load_connections(repository)?;
+        connections::remove(&mut list, &normalized);
+        repository.write_setting(connections::SETTING_KEY, &connections::serialize(&list))?;
+        let gen_endpoint = processing::generation_endpoint(repository)?;
+        if gen_endpoint.endpoint == normalized {
+            repository.write_setting("generation.endpoint", "")?;
+            repository.write_setting("generation.endpointFormat", "ollama")?;
+            if !list.iter().any(|c| c.address == normalized) {
+                credentials::delete(&normalized)
+                    .map_err(|_| storage::StorageError::InvalidData("keychainFailed"))?;
+            }
+        }
+        Ok(list)
     })
     .await
 }
@@ -2206,6 +2285,9 @@ pub fn run() {
             configure_protocol_provider,
             configure_protocol_endpoint,
             clear_protocol_endpoint_key,
+            list_protocol_connections,
+            save_protocol_connection,
+            delete_protocol_connection,
             load_workspace,
             create_project,
             create_meeting,

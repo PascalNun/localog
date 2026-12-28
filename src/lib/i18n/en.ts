@@ -522,7 +522,12 @@ export const en = {
     removeApiKey: 'Remove saved key',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: 'I understand that meeting content will be sent to this address.',
-    useThisServer: 'Use this server',
+    connectServer: 'Connect',
+    savedConnections: 'Saved connections',
+    useConnection: 'Use this connection',
+    connectionInUse: 'In use',
+    noModelChosen: 'No model chosen yet',
+    removeConnection: 'Remove this connection',
     backToThisDevice: 'Back to this device',
     endpointActive: (address: string) =>
       `Protocols are generated on ${address}. Meeting content leaves this device.`,

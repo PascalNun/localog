@@ -2240,3 +2240,23 @@ a cleaner record. The threshold is set from one measurement — a real meeting
 whose loop covered 52% of its characters — against ordinary conversation, where
 repeated short affirmations cover a fraction of a percent. Separated repeats
 are not counted, so a topic that comes up twice does not trip it.
+
+## Custom servers are saved connections, switchable like models — 28 December 2026
+
+A configured server used to live only in the add-form: switching back to it
+meant retyping the address and re-ticking the privacy acknowledgment every
+time. Servers now save as connection cards in the Models list, next to the
+local models, each holding its address, detected API flavor and chosen model:
+
+- **One card per normalized address.** Connecting a server saves it
+  automatically; choosing a model on it updates the card. "Use this
+  connection" activates it through the same configure commands as typing the
+  address, so nothing downstream changed.
+- **The acknowledgment is remembered per connection.** It is ticked once, when
+  the server is first saved, and switching back never asks again — the warning
+  text stays visible in the form either way.
+- **A saved connection keeps its key.** Clearing the active endpoint no longer
+  deletes the keychain entry while a saved connection still uses that address;
+  deleting the connection removes the key only when nothing else uses it.
+- A server configured before this existed is seeded into the list on first
+  read, so it appears as a card rather than vanishing.

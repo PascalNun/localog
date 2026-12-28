@@ -54,6 +54,7 @@
     NewMeetingInput,
     NewProjectInput,
     ProtocolProviderStatus,
+    SavedConnection,
     ModelTerms,
     RecordingReview,
     SpeakerSeparationStatus,
@@ -302,16 +303,21 @@
     active: true,
   };
 
+  /// The saved custom-server connections, shown as cards in Settings.
+  let connections: SavedConnection[] = [];
+
   async function refreshGenerationModels() {
     try {
-      const [terms, status, external] = await Promise.all([
+      const [terms, status, external, saved] = await Promise.all([
         bridge.getModelTerms(),
         bridge.getGenerationRuntimeStatus(),
         bridge.getProtocolProviderStatus(),
+        bridge.listProtocolConnections(),
       ]);
       modelTerms = terms;
       generationStatus = status;
       providerStatus = external;
+      connections = saved;
       downloading = Object.fromEntries(
         Object.entries(downloading).filter(
           ([id]) => !terms.some((model) => model.modelId === id && model.installed),
@@ -1109,6 +1115,7 @@
           {speakerStatus}
           {speakerError}
           {providerStatus}
+          {connections}
           {modelTerms}
           {generationStatus}
           onConfigureGeneration={async (model) => {
@@ -1214,6 +1221,16 @@
           onConfigureProvider={async (model) => {
             try {
               providerStatus = await bridge.configureProtocolProvider(model);
+              // Keep the saved card's model in step with the active choice.
+              const saved = connections.find((c) => c.address === providerStatus.endpoint);
+              if (providerStatus.customEndpoint && saved) {
+                connections = await bridge.saveProtocolConnection(
+                  saved.address,
+                  saved.format,
+                  model ?? '',
+                  saved.acknowledged,
+                );
+              }
               generationStatus = await bridge.getGenerationRuntimeStatus();
               providerError = null;
             } catch (error) {
@@ -1227,6 +1244,53 @@
                 acknowledged,
                 apiKey,
               );
+              // A connected server is remembered as a card, so it can be
+              // switched back to without retyping anything. Re-connecting an
+              // address already saved keeps its remembered acknowledgment and
+              // model; a fresh connection records the model only when the
+              // server actually lists it.
+              if (providerStatus.customEndpoint && providerStatus.endpoint) {
+                const existing = connections.find((c) => c.address === providerStatus.endpoint);
+                const selected = providerStatus.selectedModel;
+                const listed =
+                  selected && providerStatus.models.some((m) => m.name === selected)
+                    ? selected
+                    : '';
+                connections = await bridge.saveProtocolConnection(
+                  providerStatus.endpoint,
+                  providerStatus.endpointFormat ?? '',
+                  existing?.model ?? listed,
+                  acknowledged || (existing?.acknowledged ?? false),
+                );
+              }
+              providerError = null;
+            } catch (error) {
+              providerError = errorMessage(error);
+            }
+          }}
+          onUseConnection={async (connection) => {
+            try {
+              providerStatus = await bridge.configureProtocolEndpoint(
+                connection.address,
+                connection.acknowledged,
+                null,
+              );
+              // A connection without a chosen model activates the server and
+              // leaves the choice to the dropdown, rather than clearing it.
+              if (connection.model) {
+                providerStatus = await bridge.configureProtocolProvider(connection.model);
+              }
+              generationStatus = await bridge.getGenerationRuntimeStatus();
+              providerError = null;
+            } catch (error) {
+              providerError = errorMessage(error);
+            }
+          }}
+          onDeleteConnection={async (address) => {
+            try {
+              connections = await bridge.deleteProtocolConnection(address);
+              providerStatus = await bridge.getProtocolProviderStatus();
+              generationStatus = await bridge.getGenerationRuntimeStatus();
               providerError = null;
             } catch (error) {
               providerError = errorMessage(error);

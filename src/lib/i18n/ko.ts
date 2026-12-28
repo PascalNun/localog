@@ -459,7 +459,12 @@ export const ko: Strings = {
     removeApiKey: '저장된 키 제거',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: '회의 내용이 이 주소로 전송됨을 이해했습니다.',
-    useThisServer: '이 서버 사용',
+    connectServer: '연결',
+    savedConnections: '저장된 연결',
+    useConnection: '이 연결 사용',
+    connectionInUse: '사용 중',
+    noModelChosen: '아직 모델을 선택하지 않았습니다',
+    removeConnection: '이 연결 삭제',
     backToThisDevice: '이 기기로 돌아가기',
     endpointActive: (address: string) =>
       `프로토콜이 ${address}에서 생성됩니다. 회의 내용이 이 기기에서 나갑니다.`,

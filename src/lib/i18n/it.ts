@@ -485,7 +485,12 @@ export const it: Strings = {
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge:
       'Ho capito che il contenuto delle riunioni verrà inviato a questo indirizzo.',
-    useThisServer: 'Usa questo server',
+    connectServer: 'Connetti',
+    savedConnections: 'Connessioni salvate',
+    useConnection: 'Usa questa connessione',
+    connectionInUse: 'In uso',
+    noModelChosen: 'Nessun modello ancora scelto',
+    removeConnection: 'Rimuovi questa connessione',
     backToThisDevice: 'Torna a questo dispositivo',
     endpointActive: (address: string) =>
       `I protocolli vengono generati su ${address}. Il contenuto delle riunioni esce da questo dispositivo.`,

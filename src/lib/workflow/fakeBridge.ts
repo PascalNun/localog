@@ -1514,6 +1514,37 @@ export class FakeWorkflowBridge implements WorkflowBridge {
     return this.getProtocolProviderStatus();
   }
 
+  async listProtocolConnections(): Promise<import('./types').SavedConnection[]> {
+    if (this.workspaceStore) {
+      return this.workspaceStore.listProtocolConnections();
+    }
+    return [];
+  }
+
+  async saveProtocolConnection(
+    address: string,
+    format: string,
+    model: string,
+    acknowledged: boolean,
+  ): Promise<import('./types').SavedConnection[]> {
+    if (this.workspaceStore) {
+      return this.workspaceStore.saveProtocolConnection(address, format, model, acknowledged);
+    }
+    void address;
+    void format;
+    void model;
+    void acknowledged;
+    return [];
+  }
+
+  async deleteProtocolConnection(address: string): Promise<import('./types').SavedConnection[]> {
+    if (this.workspaceStore) {
+      return this.workspaceStore.deleteProtocolConnection(address);
+    }
+    void address;
+    return [];
+  }
+
   private startJob(meetingId: string, kind: JobKind, attempt = 1): void {
     if (this.timer) clearInterval(this.timer);
     this.findMeeting(meetingId);

@@ -469,7 +469,12 @@ export const ja: Strings = {
     removeApiKey: '保存したキーを削除',
     endpointPlaceholder: 'http://192.168.1.20:11434',
     endpointAcknowledge: '会議の内容がこのアドレスに送信されることを理解しました。',
-    useThisServer: 'このサーバーを使う',
+    connectServer: '接続',
+    savedConnections: '保存済みの接続',
+    useConnection: 'この接続を使用',
+    connectionInUse: '使用中',
+    noModelChosen: 'モデルがまだ選択されていません',
+    removeConnection: 'この接続を削除',
     backToThisDevice: 'このデバイスに戻す',
     endpointActive: (address: string) =>
       `プロトコルは ${address} で生成されます。会議の内容はこのデバイスから送信されます。`,

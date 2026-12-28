@@ -209,6 +209,14 @@ export interface WorkspaceStore {
     apiKey?: string | null,
   ) => Promise<ProtocolProviderStatus>;
   clearProtocolEndpointKey: () => Promise<ProtocolProviderStatus>;
+  listProtocolConnections: () => Promise<import('./types').SavedConnection[]>;
+  saveProtocolConnection: (
+    address: string,
+    format: string,
+    model: string,
+    acknowledged: boolean,
+  ) => Promise<import('./types').SavedConnection[]>;
+  deleteProtocolConnection: (address: string) => Promise<import('./types').SavedConnection[]>;
 }
 
 /** A title as a filename: legible, and without anything a filesystem argues with. */
@@ -793,6 +801,28 @@ class TauriWorkspaceStore implements WorkspaceStore {
 
   clearProtocolEndpointKey(): Promise<ProtocolProviderStatus> {
     return invoke<ProtocolProviderStatus>('clear_protocol_endpoint_key');
+  }
+
+  listProtocolConnections(): Promise<import('./types').SavedConnection[]> {
+    return invoke<import('./types').SavedConnection[]>('list_protocol_connections');
+  }
+
+  saveProtocolConnection(
+    address: string,
+    format: string,
+    model: string,
+    acknowledged: boolean,
+  ): Promise<import('./types').SavedConnection[]> {
+    return invoke<import('./types').SavedConnection[]>('save_protocol_connection', {
+      address,
+      format,
+      model,
+      acknowledged,
+    });
+  }
+
+  deleteProtocolConnection(address: string): Promise<import('./types').SavedConnection[]> {
+    return invoke<import('./types').SavedConnection[]>('delete_protocol_connection', { address });
   }
 }
 
