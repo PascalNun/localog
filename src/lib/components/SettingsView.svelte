@@ -546,7 +546,9 @@
           <div class="model-catalog">
             {#each connections as connection (connection.id)}
               {@const inUse =
-                providerStatus.customEndpoint && providerStatus.endpoint === connection.address}
+                providerStatus.customEndpoint &&
+                providerStatus.endpoint === connection.address &&
+                (providerStatus.selectedModel ?? '') === connection.model}
               <article class="model-card" class:active={inUse}>
                 <div class="model-card-copy">
                   <div class="model-card-heading">

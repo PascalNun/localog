@@ -2266,3 +2266,9 @@ local models, each holding its address, detected API flavor and chosen model:
   read can raise an OS prompt, so the key is cached in process memory for the
   session — where it lives while in use anyway — and save and delete keep the
   cache in step. At rest, the OS credential store remains the only copy.
+- **macOS keychain items carry a user-presence rule** (28 December 2026
+  follow-up): each read asks for Touch ID or the device passcode in the OS's
+  own biometric sheet instead of a password dialog, and the item is
+  this-device-only so the key never syncs. Items saved before the rule existed
+  are upgraded silently on their next read. Windows and Linux keep the
+  keyring crate's native stores, protected at session level.
