@@ -137,7 +137,7 @@ const failures = {
   endpointFormatUnsupported:
     'Cette adresse a répondu, mais LocaLog ne reconnaît pas son API. Les serveurs Ollama, compatibles OpenAI et compatibles Anthropic sont pris en charge.',
   modelSpentOnReasoning:
-    'Le modèle a dépensé tout le budget de la réponse en raisonnement interne. Désactivez le raisonnement du modèle dans les réglages de son serveur (dans LM Studio, par exemple) ou choisissez un modèle qui ne raisonne pas.',
+    'Le modèle a dépensé tout son budget de réponse en raisonnement interne et n’a pas commencé sa réponse. Réessayer aide souvent, car un modèle répond différemment à chaque fois.',
   settingsNotOpened: 'Les Réglages Système n’ont pas pu être ouverts.',
   presetMissing: 'Ce modèle d’export n’est plus disponible.',
   downloadStopped: 'Le téléchargement s’est interrompu.',
@@ -834,7 +834,7 @@ export const fr: Strings = {
         'LocaLog n’a pas retenu la sortie de l’environnement, incomplète ou mal formée. Votre source est intacte.',
     },
     processing_failed: {
-      title: 'Le traitement local n’a pas pu aboutir',
+      title: 'Le traitement n’a pas pu aboutir',
       detail:
         'Aucune transcription ni aucun compte rendu incomplet n’a été présenté comme prêt. Votre dernier état stable reste disponible et vous pouvez réessayer.',
     },
@@ -849,9 +849,9 @@ export const fr: Strings = {
     transcriptSaved: 'Transcription enregistrée',
     protocolSaved: 'Compte rendu enregistré',
     importComplete: 'Importation terminée — original inchangé',
-    processingCancelled: 'Traitement local annulé — état stable conservé',
-    processingInterrupted: 'Traitement local interrompu — état stable conservé',
-    processingFailed: 'Le traitement local n’a pas abouti — état stable conservé',
+    processingCancelled: 'Traitement annulé — état stable conservé',
+    processingInterrupted: 'Traitement interrompu — état stable conservé',
+    processingFailed: 'Le traitement n’a pas abouti — état stable conservé',
 
     ready_to_import: 'Prêt à récupérer l’enregistrement',
     copying: 'Récupération de l’enregistrement',

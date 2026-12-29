@@ -125,7 +125,7 @@ const failures = {
   endpointFormatUnsupported:
     'Esa dirección respondió, pero LocaLog no reconoce su API. Se admiten servidores Ollama, compatibles con OpenAI y compatibles con Anthropic.',
   modelSpentOnReasoning:
-    'El modelo gastó todo el presupuesto de la respuesta en razonamiento interno. Desactive el razonamiento del modelo en los ajustes de su servidor (por ejemplo, en LM Studio) o elija un modelo que no razone.',
+    'El modelo gastó todo su presupuesto de respuesta en razonamiento interno y no comenzó la respuesta. Reintentar a menudo ayuda, porque un modelo responde de forma distinta cada vez.',
   settingsNotOpened: 'No se han podido abrir los Ajustes del Sistema.',
   presetMissing: 'Esa plantilla de exportación ya no está disponible.',
   downloadStopped: 'La descarga se ha interrumpido.',
@@ -817,7 +817,7 @@ export const es: Strings = {
         'LocaLog no ha guardado la salida del entorno porque estaba incompleta o mal formada. Su origen está a salvo.',
     },
     processing_failed: {
-      title: 'El procesamiento local no ha podido terminar',
+      title: 'El procesamiento no ha podido terminar',
       detail:
         'No se ha presentado como lista ninguna transcripción ni acta incompleta. Su último estado estable sigue disponible y puede reintentarlo.',
     },
@@ -832,9 +832,9 @@ export const es: Strings = {
     transcriptSaved: 'Transcripción guardada',
     protocolSaved: 'Acta guardada',
     importComplete: 'Importación terminada: original intacto',
-    processingCancelled: 'Procesamiento local cancelado: se conserva el estado estable',
-    processingInterrupted: 'Procesamiento local interrumpido: se conserva el estado estable',
-    processingFailed: 'El procesamiento local no ha terminado: se conserva el estado estable',
+    processingCancelled: 'Procesamiento cancelado: se conserva el estado estable',
+    processingInterrupted: 'Procesamiento interrumpido: se conserva el estado estable',
+    processingFailed: 'El procesamiento no ha terminado: se conserva el estado estable',
 
     ready_to_import: 'Listo para traer la grabación',
     copying: 'Trayendo la grabación',

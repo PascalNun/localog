@@ -130,7 +130,7 @@ const failures = {
   endpointFormatUnsupported:
     'そのアドレスは応答しましたが、LocaLog はその API を認識しません。Ollama、OpenAI 互換、Anthropic 互換のサーバーに対応しています。',
   modelSpentOnReasoning:
-    'そのモデルは回答の予算全体を内部推論に使いました。サーバー設定（LM Studio など）でモデルの推論をオフにするか、推論しないモデルを選んでください。',
+    'そのモデルは回答予算のすべてを内部推論に使い、回答を始めませんでした。モデルは毎回異なる答えを返すため、再試行が有効なことがよくあります。',
   settingsNotOpened: 'システム設定を開けませんでした。',
   presetMissing: 'その書き出しテンプレートはもう利用できません。',
   downloadStopped: 'ダウンロードが中断しました。',
@@ -806,7 +806,7 @@ export const ja: Strings = {
         'ランタイムの出力が不完全または不正だったため、LocaLogは取り込みませんでした。元ファイルは無事です。',
     },
     processing_failed: {
-      title: 'ローカルの処理を完了できませんでした',
+      title: '処理を完了できませんでした',
       detail:
         '不完全な文字起こしや議事録が完成として示されたことはありません。直近の安定した作業は利用でき、やり直せます。',
     },
@@ -820,9 +820,9 @@ export const ja: Strings = {
     transcriptSaved: '文字起こしを保存しました',
     protocolSaved: '議事録を保存しました',
     importComplete: '取り込み完了 — 原本はそのまま',
-    processingCancelled: 'ローカルの処理を中止しました — 安定した状態は保持',
-    processingInterrupted: 'ローカルの処理が中断しました — 安定した状態は保持',
-    processingFailed: 'ローカルの処理を完了できませんでした — 安定した状態は保持',
+    processingCancelled: '処理を中止しました — 安定した状態は保持',
+    processingInterrupted: '処理が中断しました — 安定した状態は保持',
+    processingFailed: '処理を完了できませんでした — 安定した状態は保持',
 
     ready_to_import: '録音を取り込む準備ができました',
     copying: '録音を取り込んでいます',

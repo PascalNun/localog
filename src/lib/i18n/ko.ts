@@ -123,7 +123,7 @@ const failures = {
   endpointFormatUnsupported:
     '해당 주소가 응답했지만 LocaLog가 해당 API를 인식하지 못합니다. Ollama, OpenAI 호환, Anthropic 호환 서버를 지원합니다.',
   modelSpentOnReasoning:
-    '해당 모델이 답변 예산 전체를 내부 추론에 사용했습니다. 서버 설정(예: LM 스튜디오)에서 모델의 추론을 끄거나, 추론하지 않는 모델을 선택하세요.',
+    '해당 모델이 답변 예산 전체를 내부 추론에 사용하고 답변을 시작하지 않았습니다. 모델은 매번 다르게 답하므로 다시 시도하면 도움이 되는 경우가 많습니다.',
   settingsNotOpened: '시스템 설정을 열지 못했습니다.',
   presetMissing: '해당 내보내기 서식을 더 이상 사용할 수 없습니다.',
   downloadStopped: '내려받기가 중단되었습니다.',
@@ -794,7 +794,7 @@ export const ko: Strings = {
         '런타임의 출력이 불완전하거나 형식이 어긋나 LocaLog가 반영하지 않았습니다. 원본은 안전합니다.',
     },
     processing_failed: {
-      title: '로컬 처리를 끝내지 못했습니다',
+      title: '처리를 끝내지 못했습니다',
       detail:
         '불완전한 전사본이나 회의록을 완성된 것으로 내놓은 적은 없습니다. 가장 최근의 안정된 작업은 그대로 있으며 다시 시도하실 수 있습니다.',
     },
@@ -809,9 +809,9 @@ export const ko: Strings = {
     transcriptSaved: '전사본을 저장했습니다',
     protocolSaved: '회의록을 저장했습니다',
     importComplete: '가져오기 완료 — 원본 그대로',
-    processingCancelled: '로컬 처리를 취소했습니다 — 안정된 상태 유지',
-    processingInterrupted: '로컬 처리가 중단되었습니다 — 안정된 상태 유지',
-    processingFailed: '로컬 처리를 끝내지 못했습니다 — 안정된 상태 유지',
+    processingCancelled: '처리를 취소했습니다 — 안정된 상태 유지',
+    processingInterrupted: '처리가 중단되었습니다 — 안정된 상태 유지',
+    processingFailed: '처리를 끝내지 못했습니다 — 안정된 상태 유지',
 
     ready_to_import: '녹음을 가져올 준비가 되었습니다',
     copying: '녹음을 가져오는 중',

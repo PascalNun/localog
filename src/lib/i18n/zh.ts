@@ -124,7 +124,7 @@ const failures = {
   endpointFormatUnsupported:
     '该地址有响应，但 LocaLog 无法识别其 API。支持 Ollama、OpenAI 兼容和 Anthropic 兼容服务器。',
   modelSpentOnReasoning:
-    '该模型将全部回答预算用于内部推理。请在服务器设置（例如 LM Studio）中关闭该模型的推理，或选择不进行推理的模型。',
+    '该模型将全部回答预算用于内部推理，且从未开始回答。由于模型每次回答都不同，重试往往会有帮助。',
   settingsNotOpened: '未能打开系统设置。',
   presetMissing: '该导出模板已不可用。',
   downloadStopped: '下载意外中断。',
@@ -751,7 +751,7 @@ export const zh: Strings = {
       detail: '运行环境的输出不完整或格式有误，LocaLog 没有采用。您的源文件安然无恙。',
     },
     processing_failed: {
-      title: '本地处理未能完成',
+      title: '处理未能完成',
       detail:
         '没有把任何不完整的转写稿或纪要当作已完成呈现出来。您最近的稳定成果依然可用，可以重试。',
     },
@@ -765,9 +765,9 @@ export const zh: Strings = {
     transcriptSaved: '已保存转写稿',
     protocolSaved: '已保存纪要',
     importComplete: '导入完成 — 原件未动',
-    processingCancelled: '本地处理已取消 — 保留稳定成果',
-    processingInterrupted: '本地处理已中断 — 保留稳定成果',
-    processingFailed: '本地处理未能完成 — 保留稳定成果',
+    processingCancelled: '处理已取消 — 保留稳定成果',
+    processingInterrupted: '处理已中断 — 保留稳定成果',
+    processingFailed: '处理未能完成 — 保留稳定成果',
 
     ready_to_import: '可以把录音收进来了',
     copying: '正在把录音收进来',

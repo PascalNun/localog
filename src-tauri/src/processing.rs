@@ -166,6 +166,48 @@ fn context_within(supported: u32, model_bytes: u64, machine_bytes: u64) -> u32 {
     supported.min(affordable).max(LEAST_USEFUL)
 }
 
+/// Whether an endpoint address names this machine, so the model behind it
+/// spends this machine's memory. Only the plain loopback names are recognised;
+/// a LAN address is another machine's memory and is treated as remote.
+fn host_is_loopback(endpoint: &str) -> bool {
+    let host = endpoint
+        .trim_start_matches("http://")
+        .trim_start_matches("https://")
+        .split(['/', ':'])
+        .next()
+        .unwrap_or(endpoint);
+    matches!(host, "localhost" | "127.0.0.1" | "::1")
+}
+
+/// The context a remote server is asked for.
+///
+/// A remote model runs on the server's memory, not this machine's, so the local
+/// RAM arithmetic does not apply. A server that reports a context length is
+/// believed, up to a hard cap; the measured gateway reports none, and an
+/// unreported server gets a cloud-class assumption rather than the local
+/// fallback. Measured on 29 December 2026: a hosted reasoning model spent
+/// ~16k tokens of reasoning inside the 16,384-token fallback and never began
+/// its answer — prompt, reasoning and answer have to fit in one window, and
+/// hosted models hold far more than any protocol needs. The cost of asking a
+/// small server for too much is an honest error from that server, not a local
+/// memory spill.
+fn remote_context_tokens(provider: &provider::OllamaProvider, model: &str) -> u32 {
+    remote_context(provider.model_context_length(model))
+}
+
+/// The pure half of remote_context_tokens, separated so the arithmetic is
+/// testable without a server.
+fn remote_context(reported: Option<u32>) -> u32 {
+    /// Hard cap for a width a server reports.
+    const REPORTED_CAP: u32 = 131_072;
+    /// Assumed width for a server that reports none.
+    const CLOUD_CLASS: u32 = 65_536;
+    match reported {
+        Some(width) => width.min(REPORTED_CAP),
+        None => CLOUD_CLASS,
+    }
+}
+
 fn bundled_model_for_generation(
     root: &Path,
     preferred: Option<&str>,
@@ -1132,6 +1174,8 @@ fn generation_metadata(
                 )
             }
         };
+    // Bound before the config literal moves `endpoint` into it.
+    let endpoint_is_loopback = host_is_loopback(&endpoint);
     let config = QueuedGenerationConfig {
         document_notes: notes.clone(),
         runtime,
@@ -1161,12 +1205,26 @@ fn generation_metadata(
         // so the configured context is consistent with the queued request.
         // The protocol's minimum context can still exceed the free-memory budget;
         // Settings warns about this on small machines.
-        context_tokens: affordable_context(
-            &ollama_provider,
-            &model,
-            model_bytes,
-            machine_memory_bytes(),
-        ),
+        // Where the model runs decides whose memory the context costs.
+        // The bundled runtime and a loopback endpoint (a local Ollama or LM
+        // Studio) spend this machine's RAM, so they keep the machine-calculated
+        // width. A remote host spends the server's memory and gets a
+        // cloud-class window instead — see remote_context_tokens.
+        context_tokens: match runtime {
+            GenerationRuntime::Bundled => affordable_context(
+                &ollama_provider,
+                &model,
+                model_bytes,
+                machine_memory_bytes(),
+            ),
+            GenerationRuntime::Ollama if endpoint_is_loopback => affordable_context(
+                &ollama_provider,
+                &model,
+                model_bytes,
+                machine_memory_bytes(),
+            ),
+            GenerationRuntime::Ollama => remote_context_tokens(&ollama_provider, &model),
+        },
         maximum_output_tokens: output_tokens,
     };
     let settings_json = settings(
@@ -4594,5 +4652,34 @@ mod choosing_a_generation_runtime {
             serde_json::to_string(&GenerationRuntime::Bundled).unwrap(),
             "\"bundled\""
         );
+    }
+}
+
+#[cfg(test)]
+mod remote_context_sizing {
+    use super::{host_is_loopback, remote_context};
+
+    #[test]
+    fn a_server_that_reports_nothing_gets_the_cloud_class_window() {
+        assert_eq!(remote_context(None), 65_536);
+    }
+
+    #[test]
+    fn a_reported_width_is_believed_up_to_the_cap() {
+        assert_eq!(remote_context(Some(32_768)), 32_768);
+        assert_eq!(remote_context(Some(131_072)), 131_072);
+        assert_eq!(remote_context(Some(1_000_000)), 131_072);
+    }
+
+    #[test]
+    fn only_plain_loopback_names_count_as_this_machine() {
+        assert!(host_is_loopback("http://localhost:11434"));
+        assert!(host_is_loopback("http://127.0.0.1:11434"));
+        assert!(host_is_loopback("https://localhost/api/beta/openai"));
+        assert!(!host_is_loopback(
+            "https://tenant.example.com/api/beta/openai"
+        ));
+        assert!(!host_is_loopback("http://192.168.1.20:11434"));
+        assert!(!host_is_loopback(""));
     }
 }

@@ -138,7 +138,7 @@ describe('a job that failed', () => {
     ).toBe(detail);
     for (const kind of ['generation', 'transcription'] as const) {
       for (const code of ['interrupted', 'a_new_processing_failure']) {
-        expect(jobErrorTitle(code, kind)).toBe('Local processing could not finish');
+        expect(jobErrorTitle(code, kind)).toBe('Processing could not finish');
         expect(jobErrorDetail(code, '', kind)).toContain('latest stable work remains available');
       }
     }

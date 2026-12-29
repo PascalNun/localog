@@ -131,7 +131,7 @@ const failures = {
   endpointFormatUnsupported:
     "Quell'indirizzo ha risposto, ma LocaLog non riconosce la sua API. Sono supportati server Ollama, compatibili OpenAI e compatibili Anthropic.",
   modelSpentOnReasoning:
-    "Il modello ha speso l'intero budget della risposta in ragionamento interno. Disattiva il ragionamento del modello nelle impostazioni del suo server (ad esempio in LM Studio) o scegli un modello che non ragiona.",
+    'Il modello ha speso tutto il budget della risposta in ragionamento interno e non ha iniziato la risposta. Riprovare spesso aiuta, perché un modello risponde in modo diverso ogni volta.',
   settingsNotOpened: 'Non è stato possibile aprire Impostazioni di Sistema.',
   presetMissing: 'Questo modello di esportazione non è più disponibile.',
   downloadStopped: 'Lo scaricamento si è interrotto.',
@@ -827,7 +827,7 @@ export const it: Strings = {
         'LocaLog non ha salvato l’esito dell’ambiente perché era incompleto o malformato. La sua origine è al sicuro.',
     },
     processing_failed: {
-      title: 'L’elaborazione locale non è andata a buon fine',
+      title: 'L’elaborazione non è andata a buon fine',
       detail:
         'Nessuna trascrizione né alcun verbale incompleto è stato presentato come pronto. Il suo ultimo stato stabile resta disponibile e può riprovare.',
     },
@@ -842,9 +842,9 @@ export const it: Strings = {
     transcriptSaved: 'Trascrizione salvata',
     protocolSaved: 'Verbale salvato',
     importComplete: 'Importazione completata — originale invariato',
-    processingCancelled: 'Elaborazione locale annullata — stato stabile conservato',
-    processingInterrupted: 'Elaborazione locale interrotta — stato stabile conservato',
-    processingFailed: 'L’elaborazione locale non è riuscita — stato stabile conservato',
+    processingCancelled: 'Elaborazione annullata — stato stabile conservato',
+    processingInterrupted: 'Elaborazione interrotta — stato stabile conservato',
+    processingFailed: 'L’elaborazione non è riuscita — stato stabile conservato',
 
     ready_to_import: 'Pronto ad acquisire la registrazione',
     copying: 'Acquisizione della registrazione',

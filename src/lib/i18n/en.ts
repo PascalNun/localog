@@ -140,7 +140,7 @@ const failures = {
   endpointFormatUnsupported:
     'That address answered, but LocaLog does not recognise its API. Ollama, OpenAI-compatible and Anthropic-compatible servers are supported.',
   modelSpentOnReasoning:
-    "The model spent the whole answer budget on internal reasoning. Turn the model's reasoning off in its server's settings (in LM Studio, for example), or choose a model that does not reason.",
+    'The model spent its whole answer budget on internal reasoning and never began the answer. Retrying often helps, because a model answers differently each time.',
   settingsNotOpened: 'System Settings could not be opened.',
   presetMissing: 'That export template is no longer available.',
   downloadStopped: 'The download stopped unexpectedly.',
@@ -904,7 +904,7 @@ export const en = {
         'LocaLog did not commit the runtime output because it was incomplete or malformed. Your source remains safe.',
     },
     processing_failed: {
-      title: 'Local processing could not finish',
+      title: 'Processing could not finish',
       detail:
         'No incomplete transcript or protocol was presented as ready. Your latest stable work remains available and you can retry.',
     },
@@ -920,9 +920,9 @@ export const en = {
     transcriptSaved: 'Transcript saved',
     protocolSaved: 'Protocol saved',
     importComplete: 'Import complete — original unchanged',
-    processingCancelled: 'Local processing was cancelled — stable work retained',
-    processingInterrupted: 'Local processing was interrupted — stable work retained',
-    processingFailed: 'Local processing could not finish — stable work retained',
+    processingCancelled: 'Processing was cancelled — stable work retained',
+    processingInterrupted: 'Processing was interrupted — stable work retained',
+    processingFailed: 'Processing could not finish — stable work retained',
 
     // Bringing a recording in.
     ready_to_import: 'Ready to bring the recording in',

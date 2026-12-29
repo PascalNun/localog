@@ -141,7 +141,7 @@ const failures = {
   endpointFormatUnsupported:
     'Diese Adresse hat geantwortet, aber LocaLog erkennt die API nicht. Unterstützt werden Ollama sowie OpenAI- und Anthropic-kompatible Server.',
   modelSpentOnReasoning:
-    'Das Modell hat das gesamte Antwort-Budget für interne Gedankengänge verbraucht. Schalten Sie das Reasoning des Modells in den Einstellungen seines Servers aus (z. B. in LM Studio) oder wählen Sie ein Modell ohne Reasoning.',
+    'Das Modell hat sein gesamtes Antwort-Budget für interne Gedankengänge verbraucht und mit der Antwort nicht begonnen. Ein erneuter Versuch hilft oft, weil ein Modell jedes Mal anders antwortet.',
   settingsNotOpened: 'Die Systemeinstellungen konnten nicht geöffnet werden.',
   presetMissing: 'Diese Voreinstellung ist nicht mehr verfügbar.',
   downloadStopped: 'Der Download wurde unerwartet beendet.',
@@ -847,7 +847,7 @@ export const de: Strings = {
         'LocaLog hat die Ausgabe der Laufzeit nicht übernommen, weil sie unvollständig oder fehlerhaft war. Ihre Quelle bleibt sicher.',
     },
     processing_failed: {
-      title: 'Die lokale Verarbeitung konnte nicht abschließen',
+      title: 'Die Verarbeitung konnte nicht abschließen',
       detail:
         'Es wurde kein unvollständiges Transkript und kein unvollständiges Protokoll als fertig ausgegeben. Ihr letzter stabiler Stand bleibt verfügbar, und Sie können es erneut versuchen.',
     },
@@ -862,9 +862,9 @@ export const de: Strings = {
     transcriptSaved: 'Transkript gespeichert',
     protocolSaved: 'Protokoll gespeichert',
     importComplete: 'Übernahme abgeschlossen — Original unverändert',
-    processingCancelled: 'Die lokale Verarbeitung wurde abgebrochen — der stabile Stand bleibt',
-    processingInterrupted: 'Die lokale Verarbeitung wurde unterbrochen — der stabile Stand bleibt',
-    processingFailed: 'Die lokale Verarbeitung konnte nicht abschließen — der stabile Stand bleibt',
+    processingCancelled: 'Die Verarbeitung wurde abgebrochen — der stabile Stand bleibt',
+    processingInterrupted: 'Die Verarbeitung wurde unterbrochen — der stabile Stand bleibt',
+    processingFailed: 'Die Verarbeitung konnte nicht abschließen — der stabile Stand bleibt',
 
     ready_to_import: 'Bereit, die Aufnahme zu übernehmen',
     copying: 'Die Aufnahme wird übernommen',
