@@ -743,32 +743,45 @@ struct JsonSchemaBody {
     schema: serde_json::Value,
 }
 
-/// One Server-Sent Event from `/v1/chat/completions`.
-#[derive(Debug, Deserialize)]
-struct ChatChunk {
-    #[serde(default)]
-    choices: Vec<ChatChoice>,
-}
-
-#[derive(Debug, Deserialize)]
-struct ChatChoice {
-    #[serde(default)]
-    delta: ChatDelta,
-    /// "stop" when the model finished, "length" when it hit the token cap — the
-    /// same distinction Ollama draws with `done_reason`, and it matters for the
-    /// same reason: a schema-constrained answer cut off is unparseable.
-    #[serde(default)]
-    finish_reason: Option<String>,
-}
-
-#[derive(Debug, Default, Deserialize)]
-struct ChatDelta {
-    #[serde(default)]
-    content: Option<String>,
-    /// Reasoning tokens, under the name the server happens to use. Counted and
-    /// never copied: reasoning is overhead the answer pays for, not part of it.
-    #[serde(default, alias = "reasoning")]
-    reasoning_content: Option<String>,
+/// One `/v1/chat/completions` SSE payload, read through `Value` rather than a
+/// derived struct. Gateways merge fields from the upstream provider and can send
+/// the same key twice in one delta, or both reasoning key names at once; a
+/// derived struct refuses the entire stream for either ("duplicate field"),
+/// which turned one gateway quirk into a failed protocol. `Value` takes the
+/// last duplicate and lets the reasoning name be chosen deliberately.
+///
+/// Returns the answer text, the reasoning character count, and the finish
+/// reason ("stop" when the model finished, "length" when it hit the token cap
+/// — the same distinction Ollama draws with `done_reason`, and it matters for
+/// the same reason: a schema-constrained answer cut off is unparseable).
+fn chat_delta(payload: &str) -> std::result::Result<(String, usize, String), serde_json::Error> {
+    let value: serde_json::Value = serde_json::from_str(payload)?;
+    let choice = value.pointer("/choices/0");
+    let delta = choice.and_then(|choice| choice.get("delta"));
+    let content = delta
+        .and_then(|delta| delta.get("content"))
+        .and_then(|content| content.as_str())
+        .unwrap_or("")
+        .to_string();
+    // Reasoning tokens, under the name the server happens to use. Counted and
+    // never copied: reasoning is overhead the answer pays for, not part of it.
+    // When a gateway sends both names they carry the same stream, so one is
+    // counted, not both.
+    let reasoning_chars = delta
+        .and_then(|delta| {
+            delta
+                .get("reasoning_content")
+                .or_else(|| delta.get("reasoning"))
+        })
+        .and_then(|reasoning| reasoning.as_str())
+        .map(|reasoning| reasoning.chars().count())
+        .unwrap_or(0);
+    let finish = choice
+        .and_then(|choice| choice.get("finish_reason"))
+        .and_then(|finish| finish.as_str())
+        .unwrap_or("")
+        .to_string();
+    Ok((content, reasoning_chars, finish))
 }
 
 #[derive(Serialize)]
@@ -2921,26 +2934,17 @@ impl OllamaProvider {
                     Event::Nothing => continue,
                     Event::Finished => break,
                     Event::Payload(payload) => {
-                        let chat: ChatChunk = serde_json::from_str(payload).map_err(|error| {
-                            ProviderError::InvalidResponse(truncate(
-                                &error.to_string(),
-                                MESSAGE_LIMIT,
-                            ))
-                        })?;
-                        let choice = chat.choices.into_iter().next().unwrap_or(ChatChoice {
-                            delta: ChatDelta::default(),
-                            finish_reason: None,
-                        });
+                        let (content, reasoning_chars, finish) =
+                            chat_delta(payload).map_err(|error| {
+                                ProviderError::InvalidResponse(truncate(
+                                    &error.to_string(),
+                                    MESSAGE_LIMIT,
+                                ))
+                            })?;
                         // Counted, never copied: reasoning is not answer text.
-                        reasoning_total += choice
-                            .delta
-                            .reasoning_content
-                            .as_deref()
-                            .map(|reasoning| reasoning.chars().count())
-                            .unwrap_or(0);
-                        let finish = choice.finish_reason.unwrap_or_default();
+                        reasoning_total += reasoning_chars;
                         StreamChunk {
-                            response: choice.delta.content.unwrap_or_default(),
+                            response: content,
                             thinking: String::new(),
                             done: !finish.is_empty(),
                             done_reason: finish,
@@ -6665,7 +6669,7 @@ mod note_tags {
 
 #[cfg(test)]
 mod reasoning_budget {
-    use super::{ChatChunk, reasoning_ate_the_budget};
+    use super::{chat_delta, reasoning_ate_the_budget};
 
     #[test]
     fn a_reasoning_bill_is_not_a_short_answer() {
@@ -6679,21 +6683,38 @@ mod reasoning_budget {
 
     #[test]
     fn both_reasoning_field_names_are_counted() {
-        let a: ChatChunk = serde_json::from_str(
+        let (_, reasoning, _) = chat_delta(
             r#"{"choices":[{"delta":{"reasoning_content":"Erst denken"},"finish_reason":null}]}"#,
         )
         .unwrap();
-        let b: ChatChunk = serde_json::from_str(
+        assert_eq!(reasoning, "Erst denken".chars().count());
+        let (_, reasoning, finish) = chat_delta(
             r#"{"choices":[{"delta":{"reasoning":"Then Think"},"finish_reason":"stop"}]}"#,
         )
         .unwrap();
-        assert_eq!(
-            a.choices[0].delta.reasoning_content.as_deref(),
-            Some("Erst denken")
-        );
-        assert_eq!(
-            b.choices[0].delta.reasoning_content.as_deref(),
-            Some("Then Think")
-        );
+        assert_eq!(reasoning, "Then Think".chars().count());
+        assert_eq!(finish, "stop");
+    }
+
+    /// The measured gateway failure: both reasoning names in one delta, which a
+    /// derived struct refused as a duplicate field and failed the whole run.
+    #[test]
+    fn both_reasoning_names_in_one_delta_are_tolerated() {
+        let (content, reasoning, _) = chat_delta(
+            r#"{"choices":[{"delta":{"content":"Antwort","reasoning_content":"Denken","reasoning":"Denken"},"finish_reason":null}]}"#,
+        )
+        .unwrap();
+        assert_eq!(content, "Antwort");
+        assert_eq!(reasoning, "Denken".chars().count());
+    }
+
+    /// A literal duplicate key is taken last-wins rather than refused.
+    #[test]
+    fn a_duplicate_key_in_one_delta_is_tolerated() {
+        let (content, _, _) = chat_delta(
+            r#"{"choices":[{"delta":{"content":"erst","content":"Antwort"},"finish_reason":null}]}"#,
+        )
+        .unwrap();
+        assert_eq!(content, "Antwort");
     }
 }
