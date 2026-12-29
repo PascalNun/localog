@@ -723,6 +723,7 @@ export interface ModelTerms {
 }
 
 export interface SavedConnection {
+  id: string;
   address: string;
   format: string;
   model: string;
@@ -933,6 +934,6 @@ export interface WorkflowBridge {
     model: string,
     acknowledged: boolean,
   ): Promise<SavedConnection[]>;
-  /** Delete a connection; returns the whole list. */
-  deleteProtocolConnection(address: string): Promise<SavedConnection[]>;
+  /** Delete a connection by id; returns the whole list. */
+  deleteProtocolConnection(id: string): Promise<SavedConnection[]>;
 }

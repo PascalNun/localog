@@ -104,7 +104,7 @@
   export let connections: SavedConnection[] = [];
   export let onUseConnection: (connection: SavedConnection) => Promise<void> = async () =>
     undefined;
-  export let onDeleteConnection: (address: string) => Promise<void> = async () => undefined;
+  export let onDeleteConnection: (id: string) => Promise<void> = async () => undefined;
   export let providerError: string | null = null;
   export let speakerStatus: SpeakerSeparationStatus = SPEAKER_SEPARATION_UNREADY;
   export let speakerError: string | null = null;
@@ -544,7 +544,7 @@
         {#if connections.length > 0}
           <p class="model-kicker">{$t.settings.savedConnections}</p>
           <div class="model-catalog">
-            {#each connections as connection (connection.address)}
+            {#each connections as connection (connection.id)}
               {@const inUse =
                 providerStatus.customEndpoint && providerStatus.endpoint === connection.address}
               <article class="model-card" class:active={inUse}>
@@ -569,7 +569,7 @@
                     class="quiet-action"
                     aria-label={$t.settings.removeConnection}
                     title={$t.settings.removeConnection}
-                    onclick={() => onDeleteConnection(connection.address)}
+                    onclick={() => onDeleteConnection(connection.id)}
                     ><Icon name="close" size={14} /></button
                   >
                 </div>

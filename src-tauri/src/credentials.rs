@@ -8,9 +8,22 @@
 //! provenance, and no error message ever contains it.
 
 use keyring::Entry;
+use std::collections::HashMap;
+use std::sync::{Mutex, OnceLock};
 
 /// The credential-store service name for LocaLog's own items.
 const SERVICE: &str = "localog";
+
+/// Keys read so far this run, by account. Every read from the OS store can
+/// raise an OS prompt — macOS asks again whenever the accessing binary
+/// changed, which dev builds do constantly — and the key lives in process
+/// memory while the app uses it anyway. Reading at most once per endpoint per
+/// run keeps the prompts to one per app launch at most; save and delete
+/// update the cache so a changed key is never stale.
+fn cache() -> &'static Mutex<HashMap<String, Option<String>>> {
+    static CACHE: OnceLock<Mutex<HashMap<String, Option<String>>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
 
 /// The account for an endpoint: its host, so each host keeps its own key.
 /// Port and path are dropped.
@@ -31,25 +44,44 @@ fn entry(endpoint: &str) -> Result<Entry, String> {
 pub fn save(endpoint: &str, key: &str) -> Result<(), String> {
     entry(endpoint)?
         .set_password(key)
-        .map_err(|error| error.to_string())
+        .map_err(|error| error.to_string())?;
+    cache()
+        .lock()
+        .expect("credential cache lock")
+        .insert(account_for(endpoint).to_string(), Some(key.to_string()));
+    Ok(())
 }
 
 /// Load the key for an endpoint; `Ok(None)` when none was ever stored.
 pub fn load(endpoint: &str) -> Result<Option<String>, String> {
-    match entry(endpoint)?.get_password() {
-        Ok(key) => Ok(Some(key)),
-        Err(keyring::Error::NoEntry) => Ok(None),
-        Err(error) => Err(error.to_string()),
+    let account = account_for(endpoint).to_string();
+    if let Some(cached) = cache().lock().expect("credential cache lock").get(&account) {
+        return Ok(cached.clone());
     }
+    let loaded = match entry(endpoint)?.get_password() {
+        Ok(key) => Some(key),
+        Err(keyring::Error::NoEntry) => None,
+        Err(error) => return Err(error.to_string()),
+    };
+    cache()
+        .lock()
+        .expect("credential cache lock")
+        .insert(account, loaded.clone());
+    Ok(loaded)
 }
 
 /// Delete the key for an endpoint; a missing item is not an error.
 pub fn delete(endpoint: &str) -> Result<(), String> {
     match entry(endpoint)?.delete_credential() {
-        Ok(()) => Ok(()),
-        Err(keyring::Error::NoEntry) => Ok(()),
-        Err(error) => Err(error.to_string()),
+        Ok(()) => {}
+        Err(keyring::Error::NoEntry) => {}
+        Err(error) => return Err(error.to_string()),
     }
+    cache()
+        .lock()
+        .expect("credential cache lock")
+        .remove(account_for(endpoint));
+    Ok(())
 }
 
 /// Harness-only lookup: the environment can name a different keychain item

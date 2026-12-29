@@ -2248,10 +2248,12 @@ meant retyping the address and re-ticking the privacy acknowledgment every
 time. Servers now save as connection cards in the Models list, next to the
 local models, each holding its address, detected API flavor and chosen model:
 
-- **One card per normalized address.** Connecting a server saves it
-  automatically; choosing a model on it updates the card. "Use this
-  connection" activates it through the same configure commands as typing the
-  address, so nothing downstream changed.
+- **One card per server and model.** Connecting a server saves it
+  automatically; each model chosen on it becomes its own card, so models on
+  the same server can be switched between. A model-less card saved at connect
+  time is replaced by the first model choice. "Use this connection" activates
+  through the same configure commands as typing the address, so nothing
+  downstream changed.
 - **The acknowledgment is remembered per connection.** It is ticked once, when
   the server is first saved, and switching back never asks again — the warning
   text stays visible in the form either way.
@@ -2260,3 +2262,7 @@ local models, each holding its address, detected API flavor and chosen model:
   deleting the connection removes the key only when nothing else uses it.
 - A server configured before this existed is seeded into the list on first
   read, so it appears as a card rather than vanishing.
+- **Keys are read from the OS store at most once per endpoint per run.** Every
+  read can raise an OS prompt, so the key is cached in process memory for the
+  session — where it lives while in use anyway — and save and delete keep the
+  cache in step. At rest, the OS credential store remains the only copy.

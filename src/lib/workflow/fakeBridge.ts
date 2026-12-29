@@ -1537,11 +1537,11 @@ export class FakeWorkflowBridge implements WorkflowBridge {
     return [];
   }
 
-  async deleteProtocolConnection(address: string): Promise<import('./types').SavedConnection[]> {
+  async deleteProtocolConnection(id: string): Promise<import('./types').SavedConnection[]> {
     if (this.workspaceStore) {
-      return this.workspaceStore.deleteProtocolConnection(address);
+      return this.workspaceStore.deleteProtocolConnection(id);
     }
-    void address;
+    void id;
     return [];
   }
 

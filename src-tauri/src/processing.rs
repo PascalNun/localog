@@ -887,6 +887,7 @@ pub(crate) fn load_connections(
         .read_setting("generation.ollamaModel")?
         .unwrap_or_default();
     let list = vec![crate::connections::SavedConnection {
+        id: crate::connections::new_id(),
         address: gen_endpoint.endpoint,
         format: gen_endpoint.format,
         model,

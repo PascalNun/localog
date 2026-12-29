@@ -1221,14 +1221,18 @@
           onConfigureProvider={async (model) => {
             try {
               providerStatus = await bridge.configureProtocolProvider(model);
-              // Keep the saved card's model in step with the active choice.
-              const saved = connections.find((c) => c.address === providerStatus.endpoint);
-              if (providerStatus.customEndpoint && saved) {
+              // Each model chosen on a server is its own card, so models on the
+              // same server can be switched between. The acknowledgment comes
+              // from any card already saved for that address.
+              const acknowledged = connections.some(
+                (c) => c.address === providerStatus.endpoint && c.acknowledged,
+              );
+              if (providerStatus.customEndpoint && providerStatus.endpoint && model) {
                 connections = await bridge.saveProtocolConnection(
-                  saved.address,
-                  saved.format,
-                  model ?? '',
-                  saved.acknowledged,
+                  providerStatus.endpoint,
+                  providerStatus.endpointFormat ?? '',
+                  model,
+                  acknowledged,
                 );
               }
               generationStatus = await bridge.getGenerationRuntimeStatus();
@@ -1286,9 +1290,9 @@
               providerError = errorMessage(error);
             }
           }}
-          onDeleteConnection={async (address) => {
+          onDeleteConnection={async (id) => {
             try {
-              connections = await bridge.deleteProtocolConnection(address);
+              connections = await bridge.deleteProtocolConnection(id);
               providerStatus = await bridge.getProtocolProviderStatus();
               generationStatus = await bridge.getGenerationRuntimeStatus();
               providerError = null;

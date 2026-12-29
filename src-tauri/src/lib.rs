@@ -977,6 +977,7 @@ async fn save_protocol_connection(
         connections::upsert(
             &mut list,
             connections::SavedConnection {
+                id: connections::new_id(),
                 address: normalized,
                 format,
                 model,
@@ -990,26 +991,26 @@ async fn save_protocol_connection(
     .await
 }
 
-/// Delete a saved connection. When it was the active provider, the app falls
-/// back to this device; the key leaves the keychain only when no remaining
-/// connection uses that address.
+/// Delete a saved connection by id. When it was the active provider, the app
+/// falls back to this device; the key leaves the keychain only when no
+/// remaining connection uses that address.
 #[tauri::command]
 async fn delete_protocol_connection(
     storage: State<'_, StorageState>,
-    address: String,
+    id: String,
 ) -> Result<Vec<connections::SavedConnection>, String> {
     with_repository(storage.root.clone(), move |repository| {
-        let normalized =
-            provider::normalize_endpoint(&address).map_err(storage::StorageError::InvalidData)?;
         let mut list = processing::load_connections(repository)?;
-        connections::remove(&mut list, &normalized);
+        let Some(removed) = connections::remove(&mut list, &id) else {
+            return Ok(list);
+        };
         repository.write_setting(connections::SETTING_KEY, &connections::serialize(&list))?;
         let gen_endpoint = processing::generation_endpoint(repository)?;
-        if gen_endpoint.endpoint == normalized {
+        if gen_endpoint.endpoint == removed.address {
             repository.write_setting("generation.endpoint", "")?;
             repository.write_setting("generation.endpointFormat", "ollama")?;
-            if !list.iter().any(|c| c.address == normalized) {
-                credentials::delete(&normalized)
+            if !list.iter().any(|c| c.address == removed.address) {
+                credentials::delete(&removed.address)
                     .map_err(|_| storage::StorageError::InvalidData("keychainFailed"))?;
             }
         }
