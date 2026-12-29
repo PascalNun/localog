@@ -859,24 +859,65 @@ body.sidebar-resizing * {
   align-items: center;
 }
 
-.transcript-export {
-  min-height: 34px;
-  padding: 6px 10px;
+/* The protocol style for the next generation, shaped like the buttons beside
+   it: same height, padding, radius and border as .secondary-action. */
+.style-select {
+  min-height: 40px;
+  padding: 9px 14px;
   color: var(--ink);
   background: transparent;
   border: 1px solid var(--line-strong);
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 0.85rem;
+  font-weight: 500;
   font-family: inherit;
 }
 
-/* The protocol style chosen for the next generation, beside the generate action. */
-.style-picker {
+/* Export asks on click: a button whose menu opens beneath it. The backdrop
+   closes the menu on any outside click without a document-level listener. */
+.export-menu-wrap {
+  position: relative;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: transparent;
+  border: 0;
+  cursor: default;
+}
+
+.export-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 41;
   display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  padding: 6px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+
+.export-menu button {
+  padding: 8px 10px;
+  color: var(--ink);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
   font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.export-menu button:hover {
+  background: var(--subtle);
 }
 
 /* The real path, in something a path looks right in and can be selected from. */

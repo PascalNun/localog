@@ -93,6 +93,13 @@
     }
   }
 
+  let exportMenuOpen = false;
+
+  async function runExport(format: 'markdown' | 'text') {
+    exportMenuOpen = false;
+    await exportTranscript(format);
+  }
+
   let introductions: Introduction[] | null = null;
   let spellings: Record<string, string> = {};
   let reading = false;
@@ -348,8 +355,12 @@
 
   $: relevantJob = job?.meetingId === meeting.id ? job : null;
   // A transcript rerun and generation both use the single heavy-work lane.
-  // Keep the editor calm while either job is active.
-  $: generationUnavailable = Boolean(relevantJob && relevantJob.state !== 'completed');
+  // Keep the editor calm while either job is active — but only while it is
+  // active: a failed or interrupted job must not lock the controls, or the
+  // next attempt could only start from the error panel.
+  $: generationUnavailable = Boolean(
+    relevantJob && ['queued', 'running', 'cancelling'].includes(relevantJob.state),
+  );
   $: filteredSegments = segments
     .filter((segment) => !onlyFlagged || segment.needsReview)
     .filter(
@@ -466,7 +477,9 @@
 
   async function chooseStyle(event: Event) {
     const next = (event.currentTarget as HTMLSelectElement).value;
-    if (next === styleDraft) return;
+    // Compare against the meeting's confirmed style, not the draft: the
+    // binding may already have moved the draft to the picked value.
+    if (next === meeting.styleId) return;
     styleError = '';
     try {
       await onUpdateStyle(next);
@@ -527,40 +540,47 @@
       </p>
     </div>
     <div class="transcript-header-actions">
-      <select
-        class="transcript-export"
-        value=""
-        aria-label={$t.transcript.exportLabel}
-        disabled={!transcript || transcript.segments.length === 0}
-        onchange={(event) => {
-          const chosen = event.currentTarget.value;
-          event.currentTarget.value = '';
-          if (chosen === 'markdown' || chosen === 'text') void exportTranscript(chosen);
-        }}
-      >
-        <option value="">{$t.transcript.exportTranscript}</option>
-        <option value="markdown">{$t.transcript.asMarkdown}</option>
-        <option value="text">{$t.transcript.asPlainText}</option>
-      </select>
+      <div class="export-menu-wrap">
+        <button
+          class="secondary-action"
+          onclick={() => (exportMenuOpen = !exportMenuOpen)}
+          disabled={!transcript || transcript.segments.length === 0}
+          aria-haspopup="menu"
+          aria-expanded={exportMenuOpen}>{$t.transcript.exportTranscript}</button
+        >
+        {#if exportMenuOpen}
+          <button
+            class="menu-backdrop"
+            tabindex="-1"
+            aria-hidden="true"
+            onclick={() => (exportMenuOpen = false)}
+          ></button>
+          <div class="export-menu" role="menu">
+            <button role="menuitem" onclick={() => void runExport('markdown')}
+              >{$t.transcript.asMarkdown}</button
+            >
+            <button role="menuitem" onclick={() => void runExport('text')}
+              >{$t.transcript.asPlainText}</button
+            >
+          </div>
+        {/if}
+      </div>
       <button
         class="secondary-action inspector-toggle"
         onclick={() => (inspectorOpen = !inspectorOpen)}>{$t.transcript.reviewDetails}</button
       >
       {#if styles.length > 0}
-        <label class="style-picker">
-          <span>{$t.protocol.style}</span>
-          <select
-            class="transcript-export"
-            bind:value={styleDraft}
-            onchange={chooseStyle}
-            disabled={generationUnavailable}
-            aria-label={$t.protocol.style}
-          >
-            {#each styles as style (style.id)}
-              <option value={style.id}>{styleName(style)}</option>
-            {/each}
-          </select>
-        </label>
+        <select
+          class="style-select"
+          bind:value={styleDraft}
+          onchange={chooseStyle}
+          disabled={generationUnavailable}
+          aria-label={$t.protocol.style}
+        >
+          {#each styles as style (style.id)}
+            <option value={style.id}>{styleName(style)}</option>
+          {/each}
+        </select>
       {/if}
       <!-- The same action as the bar below the transcript, where the reading ends.
            A long transcript should not have to be scrolled to its foot to find the

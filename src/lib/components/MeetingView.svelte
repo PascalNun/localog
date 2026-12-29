@@ -58,7 +58,11 @@
   let languageDraft = meetingLanguageField(meeting.language);
   let languageError = '';
   $: relevantJob = job?.meetingId === meeting.id ? job : null;
-  $: transcriptionUnavailable = Boolean(relevantJob && relevantJob.state !== 'completed');
+  // Only an active job locks the controls; a failed or interrupted one must
+  // not, or the next attempt could only start from the error panel.
+  $: transcriptionUnavailable = Boolean(
+    relevantJob && ['queued', 'running', 'cancelling'].includes(relevantJob.state),
+  );
   $: speakerNeedsPreparation = Boolean(speakerChoice && !speakerStatus.modelsInstalled);
 
   async function startTranscription() {
