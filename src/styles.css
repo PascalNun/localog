@@ -873,6 +873,16 @@ body.sidebar-resizing * {
   font-family: inherit;
 }
 
+/* The style select and the generate action stay side by side on one row at
+   the same height; the header row may wrap around this group, never between
+   its two controls. */
+.generate-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
 /* Export asks on click: a button whose menu opens beneath it. The backdrop
    closes the menu on any outside click without a document-level listener. */
 .export-menu-wrap {

@@ -570,24 +570,35 @@
         onclick={() => (inspectorOpen = !inspectorOpen)}>{$t.transcript.reviewDetails}</button
       >
       {#if styles.length > 0}
-        <select
-          class="style-select"
-          bind:value={styleDraft}
-          onchange={chooseStyle}
-          disabled={generationUnavailable}
-          aria-label={$t.protocol.style}
+        <div class="generate-group">
+          <select
+            class="style-select"
+            bind:value={styleDraft}
+            onchange={chooseStyle}
+            disabled={generationUnavailable}
+            aria-label={$t.protocol.style}
+          >
+            {#each styles as style (style.id)}
+              <option value={style.id}>{styleName(style)}</option>
+            {/each}
+          </select>
+          <!-- The same action as the bar below the transcript, where the reading ends.
+               A long transcript should not have to be scrolled to its foot to find the
+               next step, and the stage rail above already says where the work is.
+               Grouped with the style select so the two always sit side by side on one
+               row, at the same height — the row wrapping must never separate them. -->
+          <button class="primary-action" onclick={onGenerate} disabled={generationUnavailable}
+            >{$t.transcript.generateProtocol} <Icon name="arrow" /></button
+          >
+        </div>
+      {:else}
+        <!-- The same action as the bar below the transcript, where the reading ends.
+             A long transcript should not have to be scrolled to its foot to find the
+             next step, and the stage rail above already says where the work is. -->
+        <button class="primary-action" onclick={onGenerate} disabled={generationUnavailable}
+          >{$t.transcript.generateProtocol} <Icon name="arrow" /></button
         >
-          {#each styles as style (style.id)}
-            <option value={style.id}>{styleName(style)}</option>
-          {/each}
-        </select>
       {/if}
-      <!-- The same action as the bar below the transcript, where the reading ends.
-           A long transcript should not have to be scrolled to its foot to find the
-           next step, and the stage rail above already says where the work is. -->
-      <button class="primary-action" onclick={onGenerate} disabled={generationUnavailable}
-        >{$t.transcript.generateProtocol} <Icon name="arrow" /></button
-      >
     </div>
   </header>
   {#if exportError}<p class="setting-error" role="alert">{exportError}</p>{/if}
