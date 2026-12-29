@@ -2289,8 +2289,12 @@ fn progress(
     stage: &str,
     notify: &impl Fn(WorkspaceSnapshot),
 ) -> Result<(), ProcessingError> {
+    // MAX keeps the bar monotonic: a pipeline that retries a stage re-emits
+    // that stage's earlier percentages, and a bar that moves backwards reads as
+    // broken. The stage label still names the current activity honestly; user-
+    // initiated retries reset through their own statement, not this one.
     repository.connection.execute(
-        "UPDATE jobs SET progress_bytes = ?1, stage = ?2, updated_at_ms = ?3
+        "UPDATE jobs SET progress_bytes = MAX(progress_bytes, ?1), stage = ?2, updated_at_ms = ?3
          WHERE id = ?4 AND state IN ('running', 'cancelling')",
         params![value as i64, stage, unix_time_millis(), job.id],
     )?;

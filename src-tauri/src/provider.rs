@@ -2825,8 +2825,8 @@ impl OllamaProvider {
                     seed: body.options.seed,
                     temperature: body.options.temperature,
                     // A remote model may reason before it answers, and reasoning
-                    // tokens come out of the same budget as the answer: the
-                    // reserve lets both fit, capped by what the window has left.
+                    // tokens come out of the same budget as the answer: the call
+                    // may use whatever the window leaves, so both fit.
                     max_tokens: call_output_budget(
                         self.bundled,
                         request.context_tokens,
@@ -3676,19 +3676,12 @@ fn synthesis_budget(request: &GenerationRequest) -> usize {
     budget_chars.saturating_sub(overhead)
 }
 
-/// Tokens a remote call reserves for reasoning before the answer.
-///
-/// Measured on a hosted reasoning model on 29 December 2026: inside a small
-/// answer budget it spent 1,545 reasoning characters and never answered; with
-/// an 8,192 reserve it reasoned ~48,000 characters and still never answered —
-/// the model wanted ~16k tokens of reasoning, so the reserve ceiling is
-/// 32,768. The window's room caps it downward on narrow windows, and the
-/// runaway-reasoning guard still fires if a model reasons past all of it.
-const REMOTE_REASONING_RESERVE: u32 = 32_768;
-
-/// The output budget a call actually gets: the answer's own budget, plus on
-/// remote servers the reasoning reserve, capped by what the window has left.
-/// The bundled runtime needs no reserve — thinking is switched off there.
+/// The output budget a call actually gets. The bundled runtime gets its
+/// planned answer budget — thinking is switched off there. A remote call may
+/// use the whole window the prompt leaves: reasoning length is the model's
+/// business, not a number this application can guess per model, so the window
+/// itself is the bound (a reported width, or the cloud-class assumption) and
+/// the runaway-reasoning guard plus answer validation are the safety nets.
 fn call_output_budget(
     bundled: bool,
     context_tokens: u32,
@@ -3698,11 +3691,7 @@ fn call_output_budget(
     if bundled {
         answer_tokens
     } else {
-        answer_budget(
-            context_tokens,
-            prompt_chars,
-            answer_tokens.saturating_add(REMOTE_REASONING_RESERVE),
-        )
+        answer_budget(context_tokens, prompt_chars, u32::MAX)
     }
 }
 
@@ -6770,26 +6759,18 @@ mod reasoning_budget {
 
 #[cfg(test)]
 mod call_output_budget_tests {
-    use super::{REMOTE_REASONING_RESERVE, call_output_budget};
+    use super::call_output_budget;
 
     #[test]
-    fn the_bundled_runtime_gets_no_reserve() {
+    fn the_bundled_runtime_gets_its_planned_budget() {
         assert_eq!(call_output_budget(true, 16_384, 3_000, 2_048), 2_048);
     }
 
     #[test]
-    fn a_remote_call_reserves_room_for_reasoning() {
-        // Window room: 65,536 - 1,000 prompt tokens - 256 system = 64,280,
-        // which holds the answer plus the whole reserve.
-        assert_eq!(
-            call_output_budget(false, 65_536, 3_000, 2_048),
-            2_048 + REMOTE_REASONING_RESERVE
-        );
-    }
-
-    #[test]
-    fn a_narrow_window_caps_the_reserve_instead_of_overflowing() {
-        // Room: 16,384 - 1,000 - 256 = 15,128, below answer plus reserve.
+    fn a_remote_call_may_use_the_whole_window_the_prompt_leaves() {
+        // Room: 65,536 - 1,000 prompt tokens - 256 system = 64,280.
+        assert_eq!(call_output_budget(false, 65_536, 3_000, 2_048), 64_280);
+        // Room: 16,384 - 1,000 - 256 = 15,128.
         assert_eq!(call_output_budget(false, 16_384, 3_000, 2_048), 15_128);
         // Room: 4,000 - 1,000 - 256 = 2,744.
         assert_eq!(call_output_budget(false, 4_000, 3_000, 2_048), 2_744);
