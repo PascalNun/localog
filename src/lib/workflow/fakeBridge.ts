@@ -541,6 +541,12 @@ export class FakeWorkflowBridge implements WorkflowBridge {
     this.emit();
   }
 
+  async updateMeetingStyle(meetingId: string, styleId: string): Promise<void> {
+    if (await this.durable((store) => store.updateMeetingStyle(meetingId, styleId))) return;
+    this.findMeeting(meetingId).styleId = styleId;
+    this.emit();
+  }
+
   async deleteTranscriptSegment(meetingId: string, segmentId: string): Promise<void> {
     if (await this.durable((store) => store.deleteTranscriptSegment(meetingId, segmentId))) return;
     const document = this.snapshot.transcripts[meetingId];

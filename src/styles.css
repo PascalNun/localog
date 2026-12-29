@@ -870,6 +870,15 @@ body.sidebar-resizing * {
   font-family: inherit;
 }
 
+/* The protocol style chosen for the next generation, beside the generate action. */
+.style-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 /* The real path, in something a path looks right in and can be selected from. */
 .workspace-path {
   margin-top: 4px;

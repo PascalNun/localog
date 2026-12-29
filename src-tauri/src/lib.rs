@@ -2273,6 +2273,18 @@ async fn update_meeting_language(
     .await
 }
 
+#[tauri::command]
+async fn update_meeting_style(
+    state: State<'_, StorageState>,
+    meeting_id: String,
+    style_id: String,
+) -> Result<(), String> {
+    with_repository(state.root.clone(), move |repository| {
+        repository.update_meeting_style(&meeting_id, &style_id)
+    })
+    .await
+}
+
 /// Run blocking work away from the interface thread.
 ///
 /// What every caller shares is not the work but the answer when the task itself
@@ -2375,6 +2387,7 @@ pub fn run() {
             rename_project,
             update_project_details,
             update_meeting_language,
+            update_meeting_style,
             start_transcription,
             start_generation,
             cancel_processing,

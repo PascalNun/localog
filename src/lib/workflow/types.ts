@@ -805,6 +805,7 @@ export interface WorkflowBridge {
   updateProjectName(projectId: string, name: string): Promise<void>;
   updateProjectDetails(projectId: string, input: ProjectDetailsInput): Promise<void>;
   updateMeetingLanguage(meetingId: string, language: string): Promise<void>;
+  updateMeetingStyle(meetingId: string, styleId: string): Promise<void>;
   updateTranscriptSegment(meetingId: string, segmentId: string, text: string): Promise<void>;
   deleteTranscriptSegment(meetingId: string, segmentId: string): Promise<void>;
   renameTranscriptSpeaker(meetingId: string, speaker: string, replacement: string): Promise<void>;

@@ -1054,6 +1054,8 @@
           onRetry={() => bridge.retryActiveJob(meeting.id)}
           onRerunTranscription={(speakers) => bridge.startTranscription(meeting.id, speakers)}
           onUpdateLanguage={(language) => bridge.updateMeetingLanguage(meeting.id, language)}
+          styles={snapshot.styles}
+          onUpdateStyle={(styleId) => bridge.updateMeetingStyle(meeting.id, styleId)}
           onDeleteSegment={(segmentId) => bridge.deleteTranscriptSegment(meeting.id, segmentId)}
           onUpdateSegment={(segmentId, text) =>
             bridge.updateTranscriptSegment(meeting.id, segmentId, text)}

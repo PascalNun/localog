@@ -75,6 +75,7 @@ export interface WorkspaceStore {
   updateProjectName(projectId: string, name: string): Promise<WorkspaceData>;
   updateProjectDetails(projectId: string, input: ProjectDetailsInput): Promise<WorkspaceData>;
   updateMeetingLanguage: (meetingId: string, language: string) => Promise<void>;
+  updateMeetingStyle: (meetingId: string, styleId: string) => Promise<void>;
   selectMediaSource(): Promise<SourceSelection | null>;
   startImport(meetingId: string): Promise<void>;
   cancelImport(meetingId: string): Promise<void>;
@@ -260,6 +261,10 @@ class TauriWorkspaceStore implements WorkspaceStore {
 
   updateMeetingLanguage(meetingId: string, language: string): Promise<void> {
     return invoke('update_meeting_language', { meetingId, language });
+  }
+
+  updateMeetingStyle(meetingId: string, styleId: string): Promise<void> {
+    return invoke('update_meeting_style', { meetingId, styleId });
   }
 
   async selectMediaSource(): Promise<SourceSelection | null> {

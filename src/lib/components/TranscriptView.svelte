@@ -16,6 +16,7 @@
     SpeakerRequest,
   } from '../workflow/types';
   import { COMMON_MEETING_LANGUAGES } from '../workflow/languages';
+  import { styleName } from '../protocol/styleNames';
   import Icon from './Icon.svelte';
   import ProgressPanel from './ProgressPanel.svelte';
   import StageRail from './StageRail.svelte';
@@ -44,6 +45,10 @@
   export let onExportTranscript: (format: 'markdown' | 'text') => Promise<void> = async () =>
     undefined;
   export let onUpdateLanguage: (language: string) => Promise<void>;
+  /** Every style offered, for the picker beside the generate action. */
+  export let styles: ProtocolStyle[] = [];
+  /** The style the next generation uses; the queue reads it from the meeting. */
+  export let onUpdateStyle: (styleId: string) => Promise<void> = async () => undefined;
   export let onUpdateSegment: (segmentId: string, text: string) => Promise<void>;
   export let onDeleteSegment: (segmentId: string) => Promise<void>;
   export let onUpdateSpeaker: (speaker: string, replacement: string) => Promise<void>;
@@ -449,6 +454,29 @@
     }
   }
 
+  // The style the next generation uses. Synced from the meeting whenever the
+  // snapshot brings a new value (including after our own successful update).
+  let styleDraft = meeting.styleId;
+  let styleError = '';
+  let lastMeetingStyle = meeting.styleId;
+  $: if (meeting.styleId !== lastMeetingStyle) {
+    lastMeetingStyle = meeting.styleId;
+    styleDraft = lastMeetingStyle;
+  }
+
+  async function chooseStyle(event: Event) {
+    const next = (event.currentTarget as HTMLSelectElement).value;
+    if (next === styleDraft) return;
+    styleError = '';
+    try {
+      await onUpdateStyle(next);
+      styleDraft = next;
+    } catch (error) {
+      styleError = errorMessage(error);
+      styleDraft = meeting.styleId;
+    }
+  }
+
   async function rerunTranscription() {
     if (rerunning || !transcript) return;
     const confirmed = window.confirm($t.transcript.rerunConfirm(meeting.language));
@@ -518,6 +546,22 @@
         class="secondary-action inspector-toggle"
         onclick={() => (inspectorOpen = !inspectorOpen)}>{$t.transcript.reviewDetails}</button
       >
+      {#if styles.length > 0}
+        <label class="style-picker">
+          <span>{$t.protocol.style}</span>
+          <select
+            class="transcript-export"
+            bind:value={styleDraft}
+            onchange={chooseStyle}
+            disabled={generationUnavailable}
+            aria-label={$t.protocol.style}
+          >
+            {#each styles as style (style.id)}
+              <option value={style.id}>{styleName(style)}</option>
+            {/each}
+          </select>
+        </label>
+      {/if}
       <!-- The same action as the bar below the transcript, where the reading ends.
            A long transcript should not have to be scrolled to its foot to find the
            next step, and the stage rail above already says where the work is. -->
@@ -527,6 +571,7 @@
     </div>
   </header>
   {#if exportError}<p class="setting-error" role="alert">{exportError}</p>{/if}
+  {#if styleError}<p class="setting-error" role="alert">{styleError}</p>{/if}
 
   <StageRail meetingId={meeting.id} lifecycle={meeting.lifecycle} {onNavigate} />
   {#if relevantJob && relevantJob.state !== 'completed'}<ProgressPanel

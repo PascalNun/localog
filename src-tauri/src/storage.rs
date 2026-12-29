@@ -900,6 +900,30 @@ impl WorkspaceRepository {
         Ok(())
     }
 
+    /// The style the next generation of this meeting uses. The queue reads the
+    /// meeting's style fresh on every run, so changing it here is the whole
+    /// feature; each protocol still records the style that produced it.
+    pub fn update_meeting_style(&self, meeting_id: &str, style_id: &str) -> Result<()> {
+        let meeting_id = required_text(meeting_id, 128, "meetingInvalid")?;
+        let style_id = required_text(style_id, 128, "styleInvalid")?;
+        let style_available: bool = self.connection.query_row(
+            "SELECT EXISTS(SELECT 1 FROM protocol_styles WHERE id = ?1 AND enabled = 1)",
+            [&style_id],
+            |row| row.get(0),
+        )?;
+        if !style_available {
+            return Err(StorageError::InvalidData("styleUnavailable"));
+        }
+        let updated = self.connection.execute(
+            "UPDATE meetings SET style_id = ?1, updated_at_ms = ?2 WHERE id = ?3",
+            params![style_id, unix_time_millis(), meeting_id],
+        )?;
+        if updated == 0 {
+            return Err(StorageError::MissingMeeting);
+        }
+        Ok(())
+    }
+
     pub fn update_project_name(&self, project_id: &str, name: &str) -> Result<()> {
         let project_id = required_text(project_id, 128, "projectInvalid")?;
         let name = required_text(name, 200, "projectNameRequired")?;
@@ -4621,6 +4645,38 @@ mod tests {
         assert_eq!(
             repository.workspace_snapshot().unwrap().meetings[0].language,
             "German"
+        );
+    }
+
+    #[test]
+    fn style_updates_are_durable_and_validated() {
+        let temporary = tempdir().unwrap();
+        let source = synthetic_source(temporary.path());
+        let mut repository = WorkspaceRepository::open(temporary.path()).unwrap();
+        let project = repository.create_project(project_input()).unwrap();
+        let meeting = repository
+            .create_meeting(meeting_input(&project.id, &source))
+            .unwrap();
+        assert_eq!(meeting.style_id, DEFAULT_STYLE_ID);
+
+        repository
+            .update_meeting_style(&meeting.id, "style-decision-log")
+            .unwrap();
+        // An unknown or disabled style is refused, and so is a missing meeting.
+        assert!(matches!(
+            repository.update_meeting_style(&meeting.id, "style-does-not-exist"),
+            Err(StorageError::InvalidData(_))
+        ));
+        assert!(matches!(
+            repository.update_meeting_style("meeting-missing", "style-formal"),
+            Err(StorageError::MissingMeeting)
+        ));
+        drop(repository);
+
+        let repository = WorkspaceRepository::open(temporary.path()).unwrap();
+        assert_eq!(
+            repository.workspace_snapshot().unwrap().meetings[0].style_id,
+            "style-decision-log"
         );
     }
 
