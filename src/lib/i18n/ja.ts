@@ -276,6 +276,12 @@ const failures = {
   ollamaModelReady: '選ばれているローカルモデルの準備ができています。',
   ollamaSelectedModelMissing:
     '選ばれているモデルはインストールされていません。すでに入っている別のモデルを選んでください。',
+  // ここにダウンロードするのではなく、ディスクから持ち込まれたモデルファイル。
+  externalModelNotGguf:
+    'これは .gguf のモデルファイルではありません。.gguf で終わるファイルを選んでください。',
+  externalModelUnreadable:
+    'ファイルを読み込めませんでした。見つからない、空、または読み取り不可の可能性があります。',
+  externalModelAlreadyRegistered: 'そのモデルファイルはすでにリストにあります。',
 };
 
 export const ja: Strings = {
@@ -476,6 +482,16 @@ export const ja: Strings = {
     connectionInUse: '使用中',
     noModelChosen: 'モデルがまだ選択されていません',
     removeConnection: 'この接続を削除',
+    /** ダウンロードではなくディスクから登録されたモデルファイル。 */
+    fromDisk: 'ディスクから',
+    externalModelsIntro:
+      'すでにお持ちのファイル — Atomic Chat、LM Studio、Ollama など — を、ダウンロードもコピーもせずにその場所のまま使います。削除してもこのリストから外れるだけで、ファイルはディスクに残ります。',
+    useModelFileFromDisk: 'ディスク上のモデルファイルを使用',
+    /** 選んだファイルを読み込んでいる間、ボタンに表示される。大きなファイルでは時間がかかる。 */
+    hashingModelFile: 'モデルファイルを読み込み中',
+    removeExternalModel: 'このモデルを削除',
+    /** ピッカーのファイル種別フィルターの名前。 */
+    ggufFile: 'GGUF モデルファイル',
     backToThisDevice: 'このデバイスに戻す',
     endpointActive: (address: string) =>
       `プロトコルは ${address} で生成されます。会議の内容はこのデバイスから送信されます。`,

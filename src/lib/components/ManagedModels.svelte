@@ -1,8 +1,11 @@
 <script lang="ts">
-  import type { ModelTerms, ProtocolProviderStatus } from '../workflow/types';
+  import type { ExternalModel, ModelTerms, ProtocolProviderStatus } from '../workflow/types';
   import { memoryClasses, modelLadder, withoutModel } from '../models/modelLadder';
-  import { t } from '../i18n';
+  import { formatModelSize } from '../models/modelSize';
+  import { openDialog } from '../platform/fileDialog';
+  import { strings, t } from '../i18n';
   import { errorMessage } from '../errors';
+  import Icon from './Icon.svelte';
   import ModelCard from './ModelCard.svelte';
   import ModelClass from './ModelClass.svelte';
 
@@ -17,6 +20,9 @@
   export let onCancelDownload: (model: string) => Promise<void>;
   export let onChoose: (model: string) => Promise<void>;
   export let onChooseProvider: (model: string) => Promise<void>;
+  export let externalModels: ExternalModel[] = [];
+  export let onAddExternalModel: (path: string) => Promise<void> = async () => undefined;
+  export let onRemoveExternalModel: (id: string) => Promise<void> = async () => undefined;
 
   $: ladder = modelLadder(terms, providerStatus.models, memoryGb);
   $: groups = memoryClasses(ladder);
@@ -28,7 +34,8 @@
     selected === null ||
     ladder.some(
       (model) => model.bundled?.modelId === selected || model.provider?.name === selected,
-    );
+    ) ||
+    externalModels.some((model) => model.id === selected);
   $: shared = {
     status,
     providerStatus,
@@ -40,6 +47,33 @@
     onChooseProvider,
     downloadErrors,
   };
+
+  /// The backend's own facts about a registered file — whether it is still
+  /// there at its registered size, and the memory class estimated from that
+  /// size — read from the terms the same list call already carries.
+  function termsFor(id: string): ModelTerms | undefined {
+    return terms.find((term) => term.modelId === id);
+  }
+
+  /// Set while a picked file is being hashed, which for a large model takes
+  /// half a minute; the button says so rather than looking broken.
+  let addingExternal = false;
+
+  async function pickExternalModel() {
+    const path = await openDialog({
+      multiple: false,
+      directory: false,
+      title: strings().settings.useModelFileFromDisk,
+      filters: [{ name: strings().settings.ggufFile, extensions: ['gguf'] }],
+    });
+    if (!path || typeof path !== 'string') return;
+    addingExternal = true;
+    try {
+      await onAddExternalModel(path);
+    } finally {
+      addingExternal = false;
+    }
+  }
 </script>
 
 <section aria-label={$t.settings.curatedModels}>
@@ -74,4 +108,56 @@
   {#each more as group (group.minimumMemoryGb)}
     <ModelClass {...shared} {group} />
   {/each}
+
+  <p class="model-kicker more-models">{$t.settings.fromDisk}</p>
+  <p class="setting-hint">{$t.settings.externalModelsIntro}</p>
+  {#if externalModels.length}
+    <div class="model-catalog">
+      {#each externalModels as external (external.id)}
+        {@const info = termsFor(external.id)}
+        {@const installed = info?.installed === true}
+        {@const minimumMemoryGb = info?.minimumMemoryGb ?? null}
+        {@const fits = memoryGb === null || minimumMemoryGb === null || memoryGb >= minimumMemoryGb}
+        {@const isSelected = status.active !== false && status.selectedModel === external.id}
+        <article class="model-card" class:active={isSelected}>
+          <div class="model-card-copy">
+            <div class="model-card-heading">
+              <h3>{external.name}</h3>
+              <span class="model-badge quiet">{$t.settings.fromDisk}</span>
+            </div>
+            <div class="model-meta">
+              <span>{formatModelSize(external.byteCount)}</span>
+              <span>{external.path}</span>
+            </div>
+            {#if !fits && minimumMemoryGb !== null}<p class="setting-hint">
+                {$t.settings.memoryTooSmall(minimumMemoryGb)}
+              </p>{/if}
+          </div>
+          <div class="model-card-action">
+            <span class="model-status"
+              >{installed
+                ? $t.settings.modelStatus.installed
+                : $t.settings.modelStatus.notInstalled}</span
+            >
+            <button
+              class="secondary-action"
+              disabled={isSelected || !installed || !fits || !status.serverReachable}
+              onclick={() => onChoose(external.id)}
+              >{isSelected ? $t.settings.modelSelected : $t.settings.useThisModel}</button
+            >
+            <button
+              class="quiet-action"
+              aria-label={$t.settings.removeExternalModel}
+              title={$t.settings.removeExternalModel}
+              onclick={() => onRemoveExternalModel(external.id)}
+              ><Icon name="close" size={14} /></button
+            >
+          </div>
+        </article>
+      {/each}
+    </div>
+  {/if}
+  <button class="secondary-action" disabled={addingExternal} onclick={pickExternalModel}>
+    {addingExternal ? $t.settings.hashingModelFile : $t.settings.useModelFileFromDisk}
+  </button>
 </section>

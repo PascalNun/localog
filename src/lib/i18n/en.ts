@@ -302,6 +302,10 @@ const failures = {
   ollamaModelReady: 'The selected local model is ready.',
   ollamaSelectedModelMissing:
     'The selected model is not installed. Choose another already installed model.',
+  // A model file somebody brought on disk rather than downloaded here.
+  externalModelNotGguf: 'That is not a .gguf model file. Choose a file ending in .gguf.',
+  externalModelUnreadable: 'That file could not be read. It may be missing, empty, or unreadable.',
+  externalModelAlreadyRegistered: 'That model file is already in the list.',
 };
 
 export const en = {
@@ -529,6 +533,16 @@ export const en = {
     connectionInUse: 'In use',
     noModelChosen: 'No model chosen yet',
     removeConnection: 'Remove this connection',
+    /** A model file registered from disk rather than downloaded. */
+    fromDisk: 'From disk',
+    externalModelsIntro:
+      'Files you already have — from Atomic Chat, LM Studio, Ollama or anywhere else — used where they are, with no download and no copy. Removing one only takes it out of this list; the file stays on disk.',
+    useModelFileFromDisk: 'Use a model file from disk',
+    /** On the button while a picked file is being hashed, which takes a while. */
+    hashingModelFile: 'Reading the model file',
+    removeExternalModel: 'Remove this model',
+    /** The file-type filter's name in the picker. */
+    ggufFile: 'GGUF model file',
     backToThisDevice: 'Back to this device',
     endpointActive: (address: string) =>
       `Protocols are generated on ${address}. Meeting content leaves this device.`,

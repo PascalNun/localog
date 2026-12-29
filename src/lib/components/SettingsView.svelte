@@ -10,6 +10,7 @@
     ProtocolProviderStatus,
     SavedConnection,
     ModelTerms,
+    ExternalModel,
     TranscriptionCapability,
     TranscriptionPreset,
     TranscriptionRuntimeStatus,
@@ -53,8 +54,11 @@
   export let runtimeError: string | null = null;
   export let providerStatus: ProtocolProviderStatus;
   export let modelTerms: ModelTerms[] = [];
+  export let externalModels: ExternalModel[] = [];
   export let generationStatus: ProtocolProviderStatus;
   export let onConfigureGeneration: (model: string) => Promise<void>;
+  export let onAddExternalModel: (path: string) => Promise<void> = async () => undefined;
+  export let onRemoveExternalModel: (id: string) => Promise<void> = async () => undefined;
   export let onAcceptLicence: (modelId: string) => Promise<void>;
   export let capability: TranscriptionCapability;
   export let downloading: Record<string, number> = {};
@@ -540,6 +544,9 @@
           {onCancelDownload}
           onChoose={onConfigureGeneration}
           onChooseProvider={chooseProviderModel}
+          {externalModels}
+          {onAddExternalModel}
+          {onRemoveExternalModel}
         />
         {#if connections.length > 0}
           <p class="model-kicker">{$t.settings.savedConnections}</p>

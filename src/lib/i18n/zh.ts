@@ -256,6 +256,10 @@ const failures = {
   ollamaReadyNoModel: 'Ollama 已就绪。请从已安装的模型中选择一个，用于生成会议纪要。',
   ollamaModelReady: '所选的本地模型已就绪。',
   ollamaSelectedModelMissing: '所选模型未安装。请另选一个已安装的模型。',
+  // 从磁盘带来的模型文件，而不是在此处下载的。
+  externalModelNotGguf: '这不是 .gguf 模型文件。请选择以 .gguf 结尾的文件。',
+  externalModelUnreadable: '无法读取该文件。文件可能不存在、为空或不可读。',
+  externalModelAlreadyRegistered: '该模型文件已在列表中。',
 };
 
 export const zh: Strings = {
@@ -448,6 +452,16 @@ export const zh: Strings = {
     connectionInUse: '使用中',
     noModelChosen: '尚未选择模型',
     removeConnection: '移除此连接',
+    /** 从磁盘注册而不是下载的模型文件。 */
+    fromDisk: '来自磁盘',
+    externalModelsIntro:
+      '您已有的文件 — 来自 Atomic Chat、LM Studio、Ollama 或其他位置 — 直接在原位置使用，不下载、不复制。移除只会将它从列表中取出；文件仍保留在磁盘上。',
+    useModelFileFromDisk: '使用磁盘上的模型文件',
+    /** 在读取所选文件期间显示在按钮上，大文件需要一些时间。 */
+    hashingModelFile: '正在读取模型文件',
+    removeExternalModel: '移除此模型',
+    /** 选择器中文件类型过滤器的名称。 */
+    ggufFile: 'GGUF 模型文件',
     backToThisDevice: '返回本设备',
     endpointActive: (address: string) => `协议将在 ${address} 上生成。会议内容会离开本设备。`,
     useAnotherModel: '使用另一个已安装的模型',

@@ -56,6 +56,7 @@
     ProtocolProviderStatus,
     SavedConnection,
     ModelTerms,
+    ExternalModel,
     RecordingReview,
     SpeakerSeparationStatus,
     WorkflowSnapshot,
@@ -306,18 +307,23 @@
   /// The saved custom-server connections, shown as cards in Settings.
   let connections: SavedConnection[] = [];
 
+  /// The model files registered from disk, shown as cards beside the catalogue.
+  let externalModels: ExternalModel[] = [];
+
   async function refreshGenerationModels() {
     try {
-      const [terms, status, external, saved] = await Promise.all([
+      const [terms, status, external, saved, fromDisk] = await Promise.all([
         bridge.getModelTerms(),
         bridge.getGenerationRuntimeStatus(),
         bridge.getProtocolProviderStatus(),
         bridge.listProtocolConnections(),
+        bridge.listExternalModels(),
       ]);
       modelTerms = terms;
       generationStatus = status;
       providerStatus = external;
       connections = saved;
+      externalModels = fromDisk;
       downloading = Object.fromEntries(
         Object.entries(downloading).filter(
           ([id]) => !terms.some((model) => model.modelId === id && model.installed),
@@ -1117,6 +1123,7 @@
           {providerStatus}
           {connections}
           {modelTerms}
+          {externalModels}
           {generationStatus}
           onConfigureGeneration={async (model) => {
             try {
@@ -1125,6 +1132,24 @@
               providerError = null;
             } catch (error) {
               providerError = errorMessage(error);
+            }
+          }}
+          onAddExternalModel={async (path) => {
+            try {
+              await bridge.addExternalModel(path);
+              await refreshGenerationModels();
+              modelError = null;
+            } catch (error) {
+              modelError = errorMessage(error);
+            }
+          }}
+          onRemoveExternalModel={async (id) => {
+            try {
+              await bridge.removeExternalModel(id);
+              await refreshGenerationModels();
+              modelError = null;
+            } catch (error) {
+              modelError = errorMessage(error);
             }
           }}
           onAcceptLicence={acceptLicence}

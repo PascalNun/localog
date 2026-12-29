@@ -217,6 +217,9 @@ export interface WorkspaceStore {
     acknowledged: boolean,
   ) => Promise<import('./types').SavedConnection[]>;
   deleteProtocolConnection: (id: string) => Promise<import('./types').SavedConnection[]>;
+  listExternalModels: () => Promise<import('./types').ExternalModel[]>;
+  addExternalModel: (path: string) => Promise<import('./types').ExternalModel[]>;
+  removeExternalModel: (id: string) => Promise<import('./types').ExternalModel[]>;
 }
 
 /** A title as a filename: legible, and without anything a filesystem argues with. */
@@ -823,6 +826,18 @@ class TauriWorkspaceStore implements WorkspaceStore {
 
   deleteProtocolConnection(id: string): Promise<import('./types').SavedConnection[]> {
     return invoke<import('./types').SavedConnection[]>('delete_protocol_connection', { id });
+  }
+
+  listExternalModels(): Promise<import('./types').ExternalModel[]> {
+    return invoke<import('./types').ExternalModel[]>('list_external_models');
+  }
+
+  addExternalModel(path: string): Promise<import('./types').ExternalModel[]> {
+    return invoke<import('./types').ExternalModel[]>('add_external_model', { path });
+  }
+
+  removeExternalModel(id: string): Promise<import('./types').ExternalModel[]> {
+    return invoke<import('./types').ExternalModel[]>('remove_external_model', { id });
   }
 }
 

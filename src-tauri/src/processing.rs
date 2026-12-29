@@ -182,7 +182,7 @@ fn bundled_model_for_generation(
         return Err(StorageError::InvalidData("generationModelNotDownloaded"));
     }
     if let Some(model) = &selected {
-        if !models::generation_fits(&model.model_id, memory_gb) {
+        if !models::generation_fits(root, &model.model_id, memory_gb) {
             return Err(StorageError::InvalidData("generationModelNeedsMoreMemory"));
         }
         if !server_available && explicit {
@@ -1073,7 +1073,7 @@ fn generation_metadata(
                 let path = models::generation_model_path(root, Some(&model.model_id))
                     .ok_or(StorageError::InvalidData("generationModelNotDownloaded"))?;
                 let provenance = cached_model_provenance(repository, &path)?;
-                let expected_digest = models::expected_model_digest(&model.model_id)
+                let expected_digest = models::expected_model_digest(root, &model.model_id)
                     .ok_or(StorageError::InvalidData("generationModelNotDownloaded"))?;
                 if provenance.digest != expected_digest {
                     return Err(StorageError::InvalidData("generationModelChanged"));
@@ -1104,7 +1104,7 @@ fn generation_metadata(
                 let model = status
                     .selected_model
                     .ok_or(StorageError::InvalidData("providerModelRequired"))?;
-                if !models::generation_fits(&model, crate::machine::memory_gb()) {
+                if !models::generation_fits(root, &model, crate::machine::memory_gb()) {
                     return Err(StorageError::InvalidData("generationModelNeedsMoreMemory"));
                 }
                 let model_digest = status
@@ -1421,7 +1421,7 @@ fn execute_generation(
                 // not start a replacement file merely because it has the same
                 // name and size.
                 let provenance = cached_model_provenance(repository, &model)?;
-                let expected_digest = models::expected_model_digest(&request.model).ok_or(
+                let expected_digest = models::expected_model_digest(root, &request.model).ok_or(
                     ProcessingError::Runtime {
                         code: "provider_model_missing",
                         message: "generationModelNotDownloaded".into(),

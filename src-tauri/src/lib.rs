@@ -19,6 +19,7 @@ mod desktop;
 mod diarisation;
 mod domain;
 mod edits;
+mod external_models;
 mod facts;
 mod imports;
 mod llama;
@@ -714,7 +715,7 @@ async fn configure_generation_model(
 ) -> Result<provider::OllamaStatus, String> {
     let root = storage.root.clone();
     with_repository(storage.root.clone(), move |repository| {
-        if !models::generation_fits(&model, crate::machine::memory_gb()) {
+        if !models::generation_fits(&root, &model, crate::machine::memory_gb()) {
             return Err(storage::StorageError::InvalidData(
                 "generationModelNeedsMoreMemory",
             ));
@@ -800,15 +801,19 @@ async fn configure_protocol_provider(
             // The memory check guards local models only: a hosted model runs on
             // the server, so this machine's memory says nothing about it.
             if gen_endpoint.endpoint.is_empty()
-                && !models::generation_fits(model_name, crate::machine::memory_gb())
+                && !models::generation_fits(
+                    &repository.root,
+                    model_name,
+                    crate::machine::memory_gb(),
+                )
             {
                 return Err(storage::StorageError::InvalidData(
                     "generationModelNeedsMoreMemory",
                 ));
             }
 
-            let status =
-                processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)?.status(None);
+            let status = processing::provider_for(&gen_endpoint.endpoint, &gen_endpoint.format)?
+                .status(None);
             if !status.server_reachable {
                 return Err(storage::StorageError::InvalidData("providerNeededForModel"));
             }
@@ -1013,6 +1018,59 @@ async fn delete_protocol_connection(
                 credentials::delete(&removed.address)
                     .map_err(|_| storage::StorageError::InvalidData("keychainFailed"))?;
             }
+        }
+        Ok(list)
+    })
+    .await
+}
+
+/// The model files registered from disk, shown as cards beside the catalogue.
+#[tauri::command]
+async fn list_external_models(
+    storage: State<'_, StorageState>,
+) -> Result<Vec<external_models::ExternalModel>, String> {
+    with_repository(storage.root.clone(), move |repository| {
+        Ok(external_models::list(repository)?)
+    })
+    .await
+}
+
+/// Register a .gguf file that is already on disk.
+///
+/// The file is hashed where it lies — half a minute for a large model — so
+/// the whole command runs off the interface thread, like every other command
+/// that touches gigabytes. Nothing is copied and nothing is downloaded; the
+/// registration records the path, the size and the checksum as they are now.
+#[tauri::command]
+async fn add_external_model(
+    storage: State<'_, StorageState>,
+    path: String,
+) -> Result<Vec<external_models::ExternalModel>, String> {
+    with_repository(storage.root.clone(), move |repository| {
+        external_models::add(repository, std::path::Path::new(&path))?;
+        Ok(external_models::list(repository)?)
+    })
+    .await
+}
+
+/// Remove a registration by id, returning the list without it.
+///
+/// The file itself is never deleted — it belongs to whichever application
+/// put it there. When the removed model was the selected one, the selection
+/// is cleared rather than left pointing at a model that no longer resolves,
+/// the same way deleting the active connection falls back to this device.
+#[tauri::command]
+async fn remove_external_model(
+    storage: State<'_, StorageState>,
+    id: String,
+) -> Result<Vec<external_models::ExternalModel>, String> {
+    with_repository(storage.root.clone(), move |repository| {
+        let list = external_models::remove(repository, &id)?;
+        let selected = repository
+            .read_setting("generation.model")?
+            .filter(|value| !value.is_empty());
+        if selected.as_deref() == Some(id.as_str()) {
+            repository.write_setting("generation.model", "")?;
         }
         Ok(list)
     })
@@ -2289,6 +2347,9 @@ pub fn run() {
             list_protocol_connections,
             save_protocol_connection,
             delete_protocol_connection,
+            list_external_models,
+            add_external_model,
+            remove_external_model,
             load_workspace,
             create_project,
             create_meeting,

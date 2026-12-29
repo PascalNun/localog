@@ -1545,6 +1545,63 @@ export class FakeWorkflowBridge implements WorkflowBridge {
     return [];
   }
 
+  /** Registered from disk in the preview only; the real list comes from the store. */
+  private fakeExternalModels: import('./types').ExternalModel[] = [];
+
+  async listExternalModels(): Promise<import('./types').ExternalModel[]> {
+    if (this.workspaceStore) {
+      return this.workspaceStore.listExternalModels();
+    }
+    return this.fakeExternalModels;
+  }
+
+  async addExternalModel(path: string): Promise<import('./types').ExternalModel[]> {
+    if (this.workspaceStore) {
+      return this.workspaceStore.addExternalModel(path);
+    }
+    // The preview cannot hash a real file, so the card it adds carries a
+    // plausible size and a checksum that says it is not one.
+    const name = path.split(/[\\/]/).pop() || path;
+    const id = `external-preview-${this.fakeExternalModels.length + 1}`;
+    this.fakeExternalModels = [
+      ...this.fakeExternalModels,
+      {
+        id,
+        name,
+        path,
+        byteCount: 4_000_000_000,
+        sha256: 'preview-not-a-real-checksum',
+        addedAtMs: Date.now(),
+      },
+    ];
+    // The terms list carries the same card, so the preview shows it as
+    // installed and selectable the way the real list would.
+    this.fakeTerms = [
+      ...this.fakeTerms,
+      {
+        modelId: id,
+        kind: 'generation',
+        byteCount: 4_000_000_000,
+        licence: 'unknown',
+        licenceUrl: '',
+        installed: true,
+        acceptanceRequired: false,
+        acceptedAtMs: null,
+        minimumMemoryGb: 8,
+      },
+    ];
+    return this.fakeExternalModels;
+  }
+
+  async removeExternalModel(id: string): Promise<import('./types').ExternalModel[]> {
+    if (this.workspaceStore) {
+      return this.workspaceStore.removeExternalModel(id);
+    }
+    this.fakeExternalModels = this.fakeExternalModels.filter((model) => model.id !== id);
+    this.fakeTerms = this.fakeTerms.filter((term) => term.modelId !== id);
+    return this.fakeExternalModels;
+  }
+
   private startJob(meetingId: string, kind: JobKind, attempt = 1): void {
     if (this.timer) clearInterval(this.timer);
     this.findMeeting(meetingId);

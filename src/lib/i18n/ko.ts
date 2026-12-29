@@ -265,6 +265,11 @@ const failures = {
   ollamaModelReady: '선택한 로컬 모델이 준비되었습니다.',
   ollamaSelectedModelMissing:
     '선택한 모델이 설치되어 있지 않습니다. 이미 설치된 다른 모델을 선택하십시오.',
+  // 여기에서 다운로드하는 것이 아니라 디스크에서 가져온 모델 파일.
+  externalModelNotGguf: '.gguf 모델 파일이 아닙니다. .gguf로 끝나는 파일을 선택하십시오.',
+  externalModelUnreadable:
+    '파일을 읽을 수 없습니다. 파일이 없거나, 비어 있거나, 읽을 수 없는 상태일 수 있습니다.',
+  externalModelAlreadyRegistered: '해당 모델 파일은 이미 목록에 있습니다.',
 };
 
 export const ko: Strings = {
@@ -466,6 +471,16 @@ export const ko: Strings = {
     connectionInUse: '사용 중',
     noModelChosen: '아직 모델을 선택하지 않았습니다',
     removeConnection: '이 연결 삭제',
+    /** 다운로드가 아니라 디스크에서 등록된 모델 파일. */
+    fromDisk: '디스크에서',
+    externalModelsIntro:
+      '이미 가지고 있는 파일 — Atomic Chat, LM Studio, Ollama 등 — 을 다운로드나 복사 없이 있는 자리에서 그대로 사용합니다. 제거해도 이 목록에서만 빠지고 파일은 디스크에 남습니다.',
+    useModelFileFromDisk: '디스크의 모델 파일 사용',
+    /** 선택한 파일을 읽는 동안 버튼에 표시된다. 큰 파일은 시간이 걸린다. */
+    hashingModelFile: '모델 파일을 읽는 중',
+    removeExternalModel: '이 모델 삭제',
+    /** 선택 대화 상자의 파일 형식 필터 이름. */
+    ggufFile: 'GGUF 모델 파일',
     backToThisDevice: '이 기기로 돌아가기',
     endpointActive: (address: string) =>
       `프로토콜이 ${address}에서 생성됩니다. 회의 내용이 이 기기에서 나갑니다.`,

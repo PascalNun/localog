@@ -731,6 +731,24 @@ export interface SavedConnection {
   createdAtMs: number;
 }
 
+/**
+ * A model file somebody already had on disk, registered so the bundled
+ * runtime loads it where it lies.
+ *
+ * The path is the file's own — LocaLog never copies it into app-managed
+ * storage — and the checksum is of the file as it was when it was registered,
+ * which is what a later use is checked against.
+ */
+export interface ExternalModel {
+  id: string;
+  /** The file's own name, which is what a card shows. */
+  name: string;
+  path: string;
+  byteCount: number;
+  sha256: string;
+  addedAtMs: number;
+}
+
 export interface ProtocolProviderStatus {
   active?: boolean;
   endpoint: string;
@@ -936,4 +954,16 @@ export interface WorkflowBridge {
   ): Promise<SavedConnection[]>;
   /** Delete a connection by id; returns the whole list. */
   deleteProtocolConnection(id: string): Promise<SavedConnection[]>;
+  /** The model files registered from disk, shown as cards beside the catalogue. */
+  listExternalModels(): Promise<ExternalModel[]>;
+  /**
+   * Register a .gguf file already on disk; returns the whole list. Hashing a
+   * large file takes half a minute, so the caller shows a busy state.
+   */
+  addExternalModel(path: string): Promise<ExternalModel[]>;
+  /**
+   * Remove a registration by id; the file itself is never deleted. Returns the
+   * whole list.
+   */
+  removeExternalModel(id: string): Promise<ExternalModel[]>;
 }

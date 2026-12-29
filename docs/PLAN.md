@@ -2299,3 +2299,29 @@ local models, each holding its address, detected API flavor and chosen model:
   [TN3125](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles)).
   **Touch ID behavior remains UNVERIFIED until a real Developer-ID-signed,
   profile-embedded release build exists.**
+
+## A generation model can be a GGUF file from disk — 29 December 2026
+
+Models already on the machine (Atomic Chat, LM Studio, Ollama exports, anywhere
+else) no longer have to be downloaded again. The Models page offers a file
+picker for a `.gguf`; the chosen file is registered, not copied, and the bundled
+`llama-server` loads that path directly:
+
+- **A registry, not a copy.** Registrations live as JSON under the
+  `generation.externalModels` settings key, each with an `external-` prefixed
+  id, the file's name, path, size, sha256 (computed once at registration, on a
+  background thread) and registration time. Removing a registration never
+  deletes the file.
+- **External ids resolve everywhere catalog ids do.** Path, installed status,
+  expected digest and memory class all branch on the `external-` prefix and read
+  the registry; catalogued ids never touch the database. The memory class is a
+  conservative estimate from file size (1.5x, rounded up to the next of
+  8/16/24/32/48/64 GB), labelled as an estimate rather than a measurement.
+- **The provenance guarantee is unchanged.** Generation compares the file's
+  digest against the registered sha256, so a file that changed since
+  registration is refused with the existing `generationModelChanged` error —
+  the same promise catalog models make.
+- **Discovery of the usual locations is planned, not built.** A curated list of
+  well-known per-OS model directories (Atomic Chat, LM Studio, Ollama) offered
+  as one-click additions was requested; the picker covers files anywhere,
+  including unusual locations.

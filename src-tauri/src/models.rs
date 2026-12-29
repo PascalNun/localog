@@ -12,6 +12,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
+use crate::external_models::{self, ExternalModel};
+
 /// One downloadable whisper.cpp ggml model. Checksums and sizes were verified
 /// locally against the published files before being recorded here.
 #[derive(Clone, Copy)]
@@ -376,6 +378,54 @@ fn spec(model_id: &str) -> Option<&'static ModelSpec> {
     MODELS.iter().find(|model| model.id == model_id)
 }
 
+/// Every model file registered from disk on this workspace.
+///
+/// Reading the registry means opening the workspace database, so this is
+/// asked once per listing rather than once per model. The per-id lookups
+/// below gate on the external prefix first, which keeps a catalogued id from
+/// ever paying for a database open; a workspace that cannot be opened reads
+/// as no registered files, which is the honest answer for a status query.
+fn external_registry(root: &Path) -> Vec<ExternalModel> {
+    let Ok(repository) = crate::storage::WorkspaceRepository::open(root) else {
+        return Vec::new();
+    };
+    external_models::list(&repository).unwrap_or_default()
+}
+
+/// The registered file an id names, or nothing for a catalogued id.
+fn registered_external(root: &Path, model_id: &str) -> Option<ExternalModel> {
+    if !external_models::is_external_id(model_id) {
+        return None;
+    }
+    let repository = crate::storage::WorkspaceRepository::open(root).ok()?;
+    external_models::find(&repository, model_id).ok()?
+}
+
+/// The terms of a model file somebody brought on disk.
+///
+/// LocaLog did not choose this file and cannot name its licence, so those
+/// fields say so rather than borrowing a catalogue entry's words; there is
+/// nothing to accept, because no terms were offered. What can be stated is
+/// what was measured when the file was registered — the size, the checksum,
+/// whether the file is still there at that size — and a memory class
+/// estimated from the size rather than measured, which is the honest
+/// difference between this card and a catalogued one.
+fn external_terms(external: &ExternalModel) -> ModelTerms {
+    ModelTerms {
+        model_id: external.id.clone(),
+        kind: ModelKind::Generation,
+        byte_count: external.byte_count,
+        licence: "unknown".to_string(),
+        licence_url: String::new(),
+        installed: external_models::registered_file(external).is_some(),
+        acceptance_required: false,
+        minimum_memory_gb: Some(external_models::estimated_minimum_memory_gb(
+            external.byte_count,
+        )),
+        accepted_at_ms: None,
+    }
+}
+
 /// What a model is, for the screen that has to say so before it is downloaded.
 ///
 /// Serialised for the interface rather than read there: the URL, the checksum and
@@ -456,8 +506,12 @@ pub(crate) fn accept_licence(root: &Path, model_id: &str, at_ms: i64) -> Result<
     Ok(())
 }
 
-/// Everything known about one model's terms, or nothing if it is not catalogued.
+/// Everything known about one model's terms, or nothing if it is neither
+/// catalogued nor registered from disk.
 pub(crate) fn terms(root: &Path, model_id: &str) -> Option<ModelTerms> {
+    if let Some(external) = registered_external(root, model_id) {
+        return Some(external_terms(&external));
+    }
     let model = spec(model_id)?;
     Some(ModelTerms {
         model_id: model.id.to_string(),
@@ -467,7 +521,7 @@ pub(crate) fn terms(root: &Path, model_id: &str) -> Option<ModelTerms> {
         licence_url: model.licence_url.to_string(),
         installed: installed_model_path(root, model_id).is_some(),
         acceptance_required: model.acceptance_required,
-        minimum_memory_gb: generation_minimum_memory_gb(model_id),
+        minimum_memory_gb: generation_minimum_memory_gb(root, model_id),
         accepted_at_ms: accepted_licences(root)
             .into_iter()
             .find(|(id, _)| id == model_id)
@@ -476,7 +530,15 @@ pub(crate) fn terms(root: &Path, model_id: &str) -> Option<ModelTerms> {
 }
 
 /// Conservative installed-RAM classes, not a promise about speed or current free RAM.
-pub(crate) fn generation_minimum_memory_gb(model_id: &str) -> Option<u32> {
+///
+/// A registered file has no measured class, so it is placed by the estimate
+/// from its size; a catalogued id keeps the class it was measured into.
+pub(crate) fn generation_minimum_memory_gb(root: &Path, model_id: &str) -> Option<u32> {
+    if let Some(external) = registered_external(root, model_id) {
+        return Some(external_models::estimated_minimum_memory_gb(
+            external.byte_count,
+        ));
+    }
     match model_id {
         "gemma4-31b" | "gemma4:31b" | "qwen3.5-27b" | "qwen3.5:27b" | "qwen3.5-35b-a3b"
         | "qwen3.5:35b-a3b" => Some(32),
@@ -502,8 +564,8 @@ pub(crate) fn generation_minimum_memory_gb(model_id: &str) -> Option<u32> {
     }
 }
 
-pub(crate) fn generation_fits(model_id: &str, memory_gb: Option<u32>) -> bool {
-    match (generation_minimum_memory_gb(model_id), memory_gb) {
+pub(crate) fn generation_fits(root: &Path, model_id: &str, memory_gb: Option<u32>) -> bool {
+    match (generation_minimum_memory_gb(root, model_id), memory_gb) {
         (Some(needed), Some(available)) => available >= needed,
         _ => true,
     }
@@ -523,34 +585,45 @@ pub(crate) fn selected_generation_model(
     }
     models
         .into_iter()
-        .find(|model| model.installed && generation_fits(&model.model_id, memory_gb))
+        .find(|model| model.installed && generation_fits(root, &model.model_id, memory_gb))
 }
 
-pub(crate) fn generation_digest(model_id: &str) -> Option<&'static str> {
+pub(crate) fn generation_digest(root: &Path, model_id: &str) -> Option<String> {
+    if let Some(external) = registered_external(root, model_id) {
+        return Some(external.sha256);
+    }
     spec(model_id)
         .filter(|model| model.kind == ModelKind::Generation)
-        .map(|model| model.sha256)
+        .map(|model| model.sha256.to_string())
 }
 
-/// The terms of everything catalogued, for the page that lists them.
+/// The terms of everything known, catalogued or registered from disk, for the
+/// page that lists them.
 pub(crate) fn every_model_terms(root: &Path) -> Vec<ModelTerms> {
-    MODELS
+    let mut terms: Vec<ModelTerms> = MODELS
         .iter()
         .filter_map(|model| terms(root, model.id))
-        .collect()
+        .collect();
+    terms.extend(external_registry(root).iter().map(external_terms));
+    terms
 }
 
 /// The models that write protocols, most recommended first.
 ///
 /// Order is the catalogue's, and the catalogue's order is what was measured. The
 /// first entry is what a new installation is offered without being asked to
-/// choose — the same way transcription offers Balanced.
+/// choose — the same way transcription offers Balanced. Registered files come
+/// after the catalogued models, in the order they were added: they were not
+/// measured here, so a catalogued model that is installed and fits is always
+/// chosen before one.
 pub(crate) fn generation_models(root: &Path) -> Vec<ModelTerms> {
-    MODELS
+    let mut models: Vec<ModelTerms> = MODELS
         .iter()
         .filter(|model| model.kind == ModelKind::Generation)
         .filter_map(|model| terms(root, model.id))
-        .collect()
+        .collect();
+    models.extend(external_registry(root).iter().map(external_terms));
+    models
 }
 
 /// The generation model to use: the one asked for if it is here, or the first
@@ -558,8 +631,14 @@ pub(crate) fn generation_models(root: &Path) -> Vec<ModelTerms> {
 ///
 /// Returns nothing when none is installed, which is a normal first run rather
 /// than a fault — the start screen says so before anybody reaches generation.
+/// A registered file answers only while it is still at its registered path at
+/// its registered size; the content check happens through the provenance
+/// cache before inference, as it does for a downloaded model.
 pub(crate) fn generation_model_path(root: &Path, preferred: Option<&str>) -> Option<PathBuf> {
     if let Some(wanted) = preferred {
+        if let Some(external) = registered_external(root, wanted) {
+            return external_models::registered_file(&external);
+        }
         return spec(wanted)
             .filter(|model| model.kind == ModelKind::Generation)
             .and_then(|_| installed_model_path(root, wanted));
@@ -568,21 +647,34 @@ pub(crate) fn generation_model_path(root: &Path, preferred: Option<&str>) -> Opt
         .iter()
         .filter(|model| model.kind == ModelKind::Generation)
         .find_map(|model| installed_model_path(root, model.id))
+        .or_else(|| {
+            external_registry(root)
+                .iter()
+                .find_map(external_models::registered_file)
+        })
 }
 
 /// The catalogue digest recorded with generated documents.
 ///
 /// `installed_model_path` deliberately answers only whether a file is present
 /// with the expected size. The caller verifies this digest through the durable
-/// provenance cache before a model can write a protocol.
-pub(crate) fn expected_model_digest(model_id: &str) -> Option<String> {
+/// provenance cache before a model can write a protocol. For a registered
+/// file the digest is the checksum taken when the file was added, which is
+/// the same promise a catalogue entry keeps.
+pub(crate) fn expected_model_digest(root: &Path, model_id: &str) -> Option<String> {
+    if let Some(external) = registered_external(root, model_id) {
+        return Some(format!("sha256:{}", external.sha256));
+    }
     spec(model_id)
-        .filter(|_| is_generation_model(model_id))
+        .filter(|_| is_generation_model(root, model_id))
         .map(|model| format!("sha256:{}", model.sha256))
 }
 
 /// Whether an identifier names a model that can write protocols.
-pub(crate) fn is_generation_model(model_id: &str) -> bool {
+pub(crate) fn is_generation_model(root: &Path, model_id: &str) -> bool {
+    if external_models::is_external_id(model_id) {
+        return registered_external(root, model_id).is_some();
+    }
     spec(model_id).is_some_and(|model| model.kind == ModelKind::Generation)
 }
 
@@ -606,7 +698,12 @@ fn models_dir(root: &Path) -> PathBuf {
 /// Content is checksum-verified while downloading. Processing verifies the
 /// selected file through its provenance cache before inference; keeping that
 /// expensive work there prevents every settings refresh from reading gigabytes.
+/// A registered file is verified the same way against the size recorded when
+/// it was added, at the path it was registered with.
 pub(crate) fn installed_model_path(root: &Path, model_id: &str) -> Option<PathBuf> {
+    if let Some(external) = registered_external(root, model_id) {
+        return external_models::registered_file(&external);
+    }
     let model = spec(model_id)?;
     let path = models_dir(root).join(model.file_name);
     let matches_size = fs::metadata(&path)
@@ -720,7 +817,7 @@ pub(crate) fn download_model(
     // starts one.
     require_licence_acceptance(root, model)?;
     if model.kind == ModelKind::Generation
-        && !generation_fits(model_id, crate::machine::memory_gb())
+        && !generation_fits(root, model_id, crate::machine::memory_gb())
     {
         return Err(ModelError::NotEnoughMemory);
     }
@@ -1136,6 +1233,7 @@ mod network_tests {
 #[cfg(test)]
 mod the_catalogue_terms {
     use super::*;
+    use tempfile::tempdir;
 
     /// Every model states a licence and where to read it.
     ///
@@ -1184,19 +1282,21 @@ mod the_catalogue_terms {
 
     #[test]
     fn generation_model_digests_are_catalogue_checksums() {
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
         for model in MODELS
             .iter()
             .filter(|model| model.kind == ModelKind::Generation)
         {
             assert_eq!(
-                expected_model_digest(model.id).as_deref(),
+                expected_model_digest(root, model.id).as_deref(),
                 Some(format!("sha256:{}", model.sha256).as_str()),
                 "{} must record the file checksum, not its licence or display name",
                 model.id
             );
-            assert!(is_generation_model(model.id));
+            assert!(is_generation_model(root, model.id));
         }
-        assert!(!is_generation_model("base"));
+        assert!(!is_generation_model(root, "base"));
     }
 
     fn install_stub(root: &Path, model_id: &str) {
@@ -1230,14 +1330,14 @@ mod the_catalogue_terms {
         assert!(generation_model_path(&root, Some("ministral-3b")).is_none());
         assert!(generation_model_path(&root, Some("base")).is_none());
         assert!(selected_generation_model(&root, None, Some(4)).is_none());
-        assert!(!generation_fits("gemma4-12b", Some(8)));
-        assert!(!generation_fits("ministral-8b", Some(8)));
-        assert!(generation_fits("ministral-8b", Some(16)));
-        assert!(generation_fits("gemma4-12b", Some(16)));
-        assert!(generation_fits("qwen3.5-0.8b", Some(4)));
+        assert!(!generation_fits(&root, "gemma4-12b", Some(8)));
+        assert!(!generation_fits(&root, "ministral-8b", Some(8)));
+        assert!(generation_fits(&root, "ministral-8b", Some(16)));
+        assert!(generation_fits(&root, "gemma4-12b", Some(16)));
+        assert!(generation_fits(&root, "qwen3.5-0.8b", Some(4)));
         assert_eq!(
-            generation_digest("qwen3.5-4b"),
-            Some(spec("qwen3.5-4b").unwrap().sha256)
+            generation_digest(&root, "qwen3.5-4b"),
+            Some(spec("qwen3.5-4b").unwrap().sha256.to_string())
         );
         let _ = fs::remove_dir_all(&root);
     }
@@ -1402,17 +1502,20 @@ mod reading_free_space {
 #[cfg(test)]
 mod ladder_memory_classes {
     use super::{MODELS, ModelKind, generation_fits, generation_minimum_memory_gb};
+    use tempfile::tempdir;
 
     /// Every generation model must state the memory class it needs, or the ladder
     /// cannot place it and the picker will offer it to a machine that cannot run it.
     #[test]
     fn every_generation_model_has_a_memory_class() {
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
         for model in MODELS
             .iter()
             .filter(|model| model.kind == ModelKind::Generation)
         {
             assert!(
-                generation_minimum_memory_gb(model.id).is_some(),
+                generation_minimum_memory_gb(root, model.id).is_some(),
                 "{} has no memory class",
                 model.id
             );
@@ -1421,16 +1524,134 @@ mod ladder_memory_classes {
 
     #[test]
     fn the_larger_families_need_the_memory_they_claim() {
-        assert_eq!(generation_minimum_memory_gb("qwen3.5-9b"), Some(16));
-        assert_eq!(generation_minimum_memory_gb("ministral-3-14b"), Some(16));
-        assert_eq!(generation_minimum_memory_gb("gemma4-26b"), Some(24));
-        assert_eq!(generation_minimum_memory_gb("qwen3.8-27b"), Some(24));
-        assert_eq!(generation_minimum_memory_gb("gemma4-31b"), Some(32));
-        assert_eq!(generation_minimum_memory_gb("qwen3.5-27b"), Some(32));
-        assert_eq!(generation_minimum_memory_gb("qwen3.5-35b-a3b"), Some(32));
-        assert!(!generation_fits("gemma4-26b", Some(16)));
-        assert!(generation_fits("gemma4-26b", Some(24)));
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
+        assert_eq!(generation_minimum_memory_gb(root, "qwen3.5-9b"), Some(16));
+        assert_eq!(
+            generation_minimum_memory_gb(root, "ministral-3-14b"),
+            Some(16)
+        );
+        assert_eq!(generation_minimum_memory_gb(root, "gemma4-26b"), Some(24));
+        assert_eq!(generation_minimum_memory_gb(root, "qwen3.8-27b"), Some(24));
+        assert_eq!(generation_minimum_memory_gb(root, "gemma4-31b"), Some(32));
+        assert_eq!(generation_minimum_memory_gb(root, "qwen3.5-27b"), Some(32));
+        assert_eq!(
+            generation_minimum_memory_gb(root, "qwen3.5-35b-a3b"),
+            Some(32)
+        );
+        assert!(!generation_fits(root, "gemma4-26b", Some(16)));
+        assert!(generation_fits(root, "gemma4-26b", Some(24)));
         // A 22 GB file plus context does not belong in the 24 GB class.
-        assert!(!generation_fits("qwen3.5-35b-a3b", Some(24)));
+        assert!(!generation_fits(root, "qwen3.5-35b-a3b", Some(24)));
+    }
+}
+
+#[cfg(test)]
+mod registered_from_disk {
+    use super::*;
+    use tempfile::tempdir;
+
+    /// A workspace with one small synthetic .gguf registered from disk. Never
+    /// a real model: these tests must pass on a machine with no models on it.
+    fn workspace(contents: &[u8]) -> (tempfile::TempDir, ExternalModel) {
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
+        let path = root.join("brought.gguf");
+        fs::write(&path, contents).unwrap();
+        let repository = crate::storage::WorkspaceRepository::open(root).unwrap();
+        let added = crate::external_models::add(&repository, &path).unwrap();
+        (temporary, added)
+    }
+
+    /// A registered id resolves through the same functions a catalogued id
+    /// does, which is what lets the processing pipeline treat them alike.
+    #[test]
+    fn a_registered_file_resolves_like_a_catalogued_one() {
+        let (temporary, added) = workspace(b"synthetic weights");
+        let root = temporary.path();
+        let path = root.join("brought.gguf");
+
+        assert!(is_generation_model(root, &added.id));
+        assert_eq!(
+            generation_model_path(root, Some(&added.id)),
+            Some(path.clone())
+        );
+        assert_eq!(installed_model_path(root, &added.id), Some(path));
+        assert_eq!(
+            expected_model_digest(root, &added.id).as_deref(),
+            Some(format!("sha256:{}", added.sha256).as_str())
+        );
+        assert_eq!(
+            generation_minimum_memory_gb(root, &added.id),
+            Some(crate::external_models::estimated_minimum_memory_gb(
+                added.byte_count
+            ))
+        );
+        assert_eq!(
+            generation_digest(root, &added.id),
+            Some(added.sha256.clone())
+        );
+
+        let terms = terms(root, &added.id).expect("a registered model has terms");
+        assert_eq!(terms.kind, ModelKind::Generation);
+        assert!(terms.installed);
+        assert_eq!(terms.byte_count, added.byte_count);
+        assert!(!terms.acceptance_required);
+        assert_eq!(terms.accepted_at_ms, None);
+    }
+
+    /// The registered digest outlives the file's current bytes: that is what
+    /// the provenance check compares against, so a changed file is refused
+    /// rather than silently trusted.
+    #[test]
+    fn a_file_that_changed_is_no_longer_resolved() {
+        let (temporary, added) = workspace(b"synthetic weights");
+        let root = temporary.path();
+        fs::write(root.join("brought.gguf"), b"changed weights").unwrap();
+
+        assert_eq!(generation_model_path(root, Some(&added.id)), None);
+        assert!(!terms(root, &added.id).unwrap().installed);
+        assert_eq!(
+            expected_model_digest(root, &added.id).as_deref(),
+            Some(format!("sha256:{}", added.sha256).as_str())
+        );
+    }
+
+    #[test]
+    fn an_id_nobody_registered_resolves_nothing() {
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
+        let id = "external-nobody";
+
+        assert!(!is_generation_model(root, id));
+        assert_eq!(generation_model_path(root, Some(id)), None);
+        assert_eq!(expected_model_digest(root, id), None);
+        assert_eq!(generation_minimum_memory_gb(root, id), None);
+        assert!(terms(root, id).is_none());
+    }
+
+    /// Registered files are listed after the catalogued models, whose order
+    /// is what was measured; they never displace a catalogued recommendation.
+    #[test]
+    fn registered_files_are_listed_after_the_catalogue() {
+        let (temporary, added) = workspace(b"synthetic weights");
+        let root = temporary.path();
+
+        let models = generation_models(root);
+        let position = models
+            .iter()
+            .position(|model| model.model_id == added.id)
+            .expect("the registered file is listed");
+        assert!(
+            models[..position]
+                .iter()
+                .all(|model| !external_models::is_external_id(&model.model_id)),
+            "no registered file may sit ahead of a catalogued model"
+        );
+        assert!(
+            every_model_terms(root)
+                .iter()
+                .any(|model| model.model_id == added.id)
+        );
     }
 }

@@ -114,4 +114,26 @@ describe('the model ladder', () => {
 
     expect(ladder.find((model) => model.entry.id === 'qwen3.5-4b')?.fits).toBe(false);
   });
+
+  it('leaves a model registered from disk out of the curated ladder', () => {
+    // A file somebody registered from disk carries an id no catalogue entry
+    // has. It is shown as its own card beside the ladder, so it must neither
+    // become a ladder row nor displace the measured recommendation.
+    const fromDisk: ModelTerms = {
+      modelId: 'external-0199-4f3a',
+      minimumMemoryGb: 8,
+      kind: 'generation',
+      byteCount: 4_000_000_000,
+      licence: 'unknown',
+      licenceUrl: '',
+      installed: true,
+      acceptanceRequired: false,
+      acceptedAtMs: null,
+    };
+    const ladder = modelLadder([...bundled, fromDisk], [], 8);
+
+    expect(ladder).toHaveLength(GENERATION_MODEL_CATALOG.length);
+    expect(ladder.every((model) => !model.bundled?.modelId.startsWith('external-'))).toBe(true);
+    expect(ladder.find((model) => model.recommended)?.entry.id).toBe('qwen3.5-4b');
+  });
 });

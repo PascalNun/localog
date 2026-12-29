@@ -881,13 +881,16 @@ pub fn bundled_status(root: &std::path::Path, selected_model: Option<String>) ->
         .into_iter()
         .filter(|model| model.installed)
         .map(|model| {
-            let digest = crate::models::expected_model_digest(&model.model_id).unwrap_or_default();
+            let digest =
+                crate::models::expected_model_digest(root, &model.model_id).unwrap_or_default();
             ModelDescriptor {
                 name: model.model_id,
                 size: model.byte_count,
-                // The catalogue's checksum, which is what makes a downloaded file
-                // the file it claims to be. Ollama answers with its own digest here
-                // and this is the same promise kept a different way.
+                // The checksum this application recorded for the file — the
+                // catalogue's for a download, the registration's for a file
+                // brought from disk — which is what makes the file the file it
+                // claims to be. Ollama answers with its own digest here and
+                // this is the same promise kept a different way.
                 digest,
                 details: ModelDetails::default(),
             }
@@ -900,7 +903,7 @@ pub fn bundled_status(root: &std::path::Path, selected_model: Option<String>) ->
     });
     let fits = chosen
         .as_deref()
-        .is_none_or(|model| crate::models::generation_fits(model, machine_memory_gb()));
+        .is_none_or(|model| crate::models::generation_fits(root, model, machine_memory_gb()));
     let ready = executable.is_some()
         && fits
         && chosen
@@ -935,8 +938,7 @@ pub fn bundled_status(root: &std::path::Path, selected_model: Option<String>) ->
         models,
         selected_model_digest: chosen
             .as_deref()
-            .and_then(crate::models::generation_digest)
-            .map(str::to_string),
+            .and_then(|model| crate::models::generation_digest(root, model)),
         selected_model_ready: ready,
         selected_model: chosen,
         message: message.to_string(),

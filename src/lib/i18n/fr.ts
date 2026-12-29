@@ -294,6 +294,12 @@ const failures = {
   ollamaModelReady: 'Le modèle local choisi est prêt.',
   ollamaSelectedModelMissing:
     'Le modèle choisi n’est pas installé. Choisissez-en un autre, déjà installé.',
+  // Un fichier de modèle apporté depuis le disque plutôt que téléchargé ici.
+  externalModelNotGguf:
+    'Ce n’est pas un fichier de modèle .gguf. Choisissez un fichier qui se termine par .gguf.',
+  externalModelUnreadable:
+    'Ce fichier n’a pas pu être lu. Il est peut-être manquant, vide ou illisible.',
+  externalModelAlreadyRegistered: 'Ce fichier de modèle est déjà dans la liste.',
 };
 
 export const fr: Strings = {
@@ -500,6 +506,16 @@ export const fr: Strings = {
     connectionInUse: 'En cours d’utilisation',
     noModelChosen: 'Aucun modèle choisi pour le moment',
     removeConnection: 'Supprimer cette connexion',
+    /** Un fichier de modèle enregistré depuis le disque plutôt que téléchargé. */
+    fromDisk: 'Depuis le disque',
+    externalModelsIntro:
+      'Les fichiers que vous avez déjà — d’Atomic Chat, LM Studio, Ollama ou d’ailleurs — sont utilisés là où ils se trouvent, sans téléchargement ni copie. En retirer un ne le sort que de cette liste ; le fichier reste sur le disque.',
+    useModelFileFromDisk: 'Utiliser un fichier de modèle sur le disque',
+    /** Sur le bouton pendant la lecture du fichier choisi, qui prend du temps pour un gros fichier. */
+    hashingModelFile: 'Lecture du fichier de modèle',
+    removeExternalModel: 'Supprimer ce modèle',
+    /** Le nom du filtre de type de fichier dans le sélecteur. */
+    ggufFile: 'Fichier de modèle GGUF',
     backToThisDevice: 'Revenir à cet appareil',
     endpointActive: (address: string) =>
       `Les protocoles sont générés sur ${address}. Le contenu des réunions quitte cet appareil.`,
