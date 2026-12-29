@@ -1,5 +1,10 @@
 <script lang="ts">
-  import type { ExternalModel, ModelTerms, ProtocolProviderStatus } from '../workflow/types';
+  import type {
+    DiscoveredModel,
+    ExternalModel,
+    ModelTerms,
+    ProtocolProviderStatus,
+  } from '../workflow/types';
   import { memoryClasses, modelLadder, withoutModel } from '../models/modelLadder';
   import { formatModelSize } from '../models/modelSize';
   import { openDialog } from '../platform/fileDialog';
@@ -21,6 +26,7 @@
   export let onChoose: (model: string) => Promise<void>;
   export let onChooseProvider: (model: string) => Promise<void>;
   export let externalModels: ExternalModel[] = [];
+  export let discoveredModels: DiscoveredModel[] = [];
   export let onAddExternalModel: (path: string) => Promise<void> = async () => undefined;
   export let onRemoveExternalModel: (id: string) => Promise<void> = async () => undefined;
 
@@ -55,9 +61,20 @@
     return terms.find((term) => term.modelId === id);
   }
 
-  /// Set while a picked file is being hashed, which for a large model takes
-  /// half a minute; the button says so rather than looking broken.
-  let addingExternal = false;
+  /// The path of the file currently being hashed, if any — picked through the
+  /// dialog or added from the discovered list. Hashing a large model takes
+  /// half a minute, so the button that started it says so rather than looking
+  /// broken, and no second add starts meanwhile.
+  let addingPath: string | null = null;
+
+  async function addExternal(path: string) {
+    addingPath = path;
+    try {
+      await onAddExternalModel(path);
+    } finally {
+      addingPath = null;
+    }
+  }
 
   async function pickExternalModel() {
     const path = await openDialog({
@@ -67,12 +84,7 @@
       filters: [{ name: strings().settings.ggufFile, extensions: ['gguf'] }],
     });
     if (!path || typeof path !== 'string') return;
-    addingExternal = true;
-    try {
-      await onAddExternalModel(path);
-    } finally {
-      addingExternal = false;
-    }
+    await addExternal(path);
   }
 </script>
 
@@ -157,7 +169,37 @@
       {/each}
     </div>
   {/if}
-  <button class="secondary-action" disabled={addingExternal} onclick={pickExternalModel}>
-    {addingExternal ? $t.settings.hashingModelFile : $t.settings.useModelFileFromDisk}
+  <button class="secondary-action" disabled={addingPath !== null} onclick={pickExternalModel}>
+    {addingPath !== null ? $t.settings.hashingModelFile : $t.settings.useModelFileFromDisk}
   </button>
+  {#if discoveredModels.length}
+    <details class="advanced-disclosure">
+      <summary>{$t.settings.foundOnThisComputer}</summary>
+      <div class="model-catalog">
+        {#each discoveredModels as candidate (candidate.path)}
+          <article class="model-card">
+            <div class="model-card-copy">
+              <div class="model-card-heading">
+                <h3>{candidate.name}</h3>
+              </div>
+              <div class="model-meta">
+                <span>{formatModelSize(candidate.byteCount)}</span>
+                <span>{candidate.path}</span>
+              </div>
+            </div>
+            <div class="model-card-action">
+              <button
+                class="secondary-action"
+                disabled={addingPath !== null}
+                onclick={() => addExternal(candidate.path)}
+                >{addingPath === candidate.path
+                  ? $t.settings.hashingModelFile
+                  : $t.settings.addThisModel}</button
+              >
+            </div>
+          </article>
+        {/each}
+      </div>
+    </details>
+  {/if}
 </section>

@@ -57,6 +57,7 @@
     SavedConnection,
     ModelTerms,
     ExternalModel,
+    DiscoveredModel,
     RecordingReview,
     SpeakerSeparationStatus,
     WorkflowSnapshot,
@@ -313,20 +314,25 @@
   /// The model files registered from disk, shown as cards beside the catalogue.
   let externalModels: ExternalModel[] = [];
 
+  /// Candidate model files discovery found in the well-known locations.
+  let discoveredModels: DiscoveredModel[] = [];
+
   async function refreshGenerationModels() {
     try {
-      const [terms, status, external, saved, fromDisk] = await Promise.all([
+      const [terms, status, external, saved, fromDisk, discovered] = await Promise.all([
         bridge.getModelTerms(),
         bridge.getGenerationRuntimeStatus(),
         bridge.getProtocolProviderStatus(),
         bridge.listProtocolConnections(),
         bridge.listExternalModels(),
+        bridge.discoverExternalModels(),
       ]);
       modelTerms = terms;
       generationStatus = status;
       providerStatus = external;
       connections = saved;
       externalModels = fromDisk;
+      discoveredModels = discovered;
       downloading = Object.fromEntries(
         Object.entries(downloading).filter(
           ([id]) => !terms.some((model) => model.modelId === id && model.installed),
@@ -1128,6 +1134,7 @@
           {activatingConnectionId}
           {modelTerms}
           {externalModels}
+          {discoveredModels}
           {generationStatus}
           onConfigureGeneration={async (model) => {
             try {

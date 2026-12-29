@@ -517,6 +517,10 @@ export const fr: Strings = {
     removeExternalModel: 'Supprimer ce modèle',
     /** Le nom du filtre de type de fichier dans le sélecteur. */
     ggufFile: 'Fichier de modèle GGUF',
+    /** La liste repliable des candidats trouvés aux emplacements habituels. */
+    foundOnThisComputer: 'Trouvé sur cet ordinateur',
+    /** Le bouton en un clic sur un candidat trouvé. */
+    addThisModel: 'Ajouter ce modèle',
     backToThisDevice: 'Revenir à cet appareil',
     endpointActive: (address: string) =>
       `Les protocoles sont générés sur ${address}. Le contenu des réunions quitte cet appareil.`,

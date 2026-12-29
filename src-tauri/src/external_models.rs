@@ -160,6 +160,160 @@ pub(crate) fn remove(
     Ok(registered)
 }
 
+/// A model file discovery found in a well-known location, offered for
+/// one-click registration.
+///
+/// No checksum here: hashing stays in `add`, so looking through directories
+/// never reads a gigabyte. The size comes from the file's metadata, which is
+/// what the interface shows until the file is actually added.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct DiscoveredModel {
+    pub path: String,
+    pub name: String,
+    pub byte_count: u64,
+}
+
+/// How deep below a candidate directory the walk still looks, and the most
+/// files it will ever offer. Both are hard limits rather than targets: a
+/// directory tree nobody curates must not turn into a search of the whole
+/// computer, and a machine holding hundreds of models must not be handed a
+/// list nobody can read.
+const MAX_DEPTH: usize = 4;
+const MAX_FILES: usize = 200;
+
+/// The well-known directories discovery looks in, as plain data so that
+/// extending the list is trivial.
+///
+/// These are best-known defaults, not a search of the whole computer: the
+/// places Atomic Chat, LM Studio and Ollama put models by default, per
+/// operating system, and nothing else. A directory that does not exist is
+/// skipped silently. Ollama needs no entry beyond `~/.ollama/models`: its
+/// `blobs/` are content-addressed and carry no .gguf name, so the extension
+/// filter never offers them, while the `.studio_links` another tool creates
+/// there are ordinary .gguf names and are found.
+fn candidate_directories() -> Vec<PathBuf> {
+    let Some(home) = std::env::home_dir() else {
+        return Vec::new();
+    };
+    #[cfg(target_os = "macos")]
+    {
+        vec![
+            home.join("Library/Application Support/Atomic Chat/data/llamacpp/models"),
+            home.join(".lmstudio/models"),
+            home.join("Library/Application Support/lmstudio/models"),
+            home.join(".ollama/models"),
+        ]
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let mut directories = vec![home.join(".lmstudio/models"), home.join(".ollama/models")];
+        // %APPDATA% is not always inside the profile, so it is asked for
+        // rather than derived from it.
+        if let Ok(appdata) = std::env::var("APPDATA") {
+            directories.push(PathBuf::from(appdata).join("Atomic Chat/data/llamacpp/models"));
+        }
+        directories
+    }
+    #[cfg(target_os = "linux")]
+    {
+        vec![
+            home.join(".lmstudio/models"),
+            home.join(".ollama/models"),
+            home.join(".config/Atomic Chat/data/llamacpp/models"),
+        ]
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    {
+        let _ = home;
+        Vec::new()
+    }
+}
+
+/// The candidate .gguf files in the well-known directories, minus the ones
+/// already registered. Only directories are read — no file is opened, let
+/// alone hashed — so this is cheap enough to run whenever Settings refreshes.
+pub(crate) fn discover(repository: &WorkspaceRepository) -> Vec<DiscoveredModel> {
+    let registered: std::collections::HashSet<PathBuf> = list(repository)
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|model| fs::canonicalize(&model.path).ok())
+        .collect();
+    discover_in(&candidate_directories(), &registered)
+}
+
+/// The walk over a given set of directories, split from `discover` so the
+/// tests can point it at a tempdir rather than at somebody's home.
+fn discover_in(
+    directories: &[PathBuf],
+    registered: &std::collections::HashSet<PathBuf>,
+) -> Vec<DiscoveredModel> {
+    let mut found = Vec::new();
+    for directory in directories {
+        walk(directory, 0, registered, &mut found);
+    }
+    found
+}
+
+fn walk(
+    directory: &Path,
+    depth: usize,
+    registered: &std::collections::HashSet<PathBuf>,
+    found: &mut Vec<DiscoveredModel>,
+) {
+    if depth > MAX_DEPTH || found.len() >= MAX_FILES {
+        return;
+    }
+    // A directory that does not exist, or cannot be read, is skipped
+    // silently: most of the well-known places are absent on most machines.
+    let Ok(entries) = fs::read_dir(directory) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        if found.len() >= MAX_FILES {
+            return;
+        }
+        let path = entry.path();
+        // `file_type` does not follow symlinks, so a symlinked directory is
+        // never recursed into — no cycles through a link back to an ancestor.
+        if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            walk(&path, depth + 1, registered, found);
+            continue;
+        }
+        let is_gguf = path
+            .extension()
+            .is_some_and(|extension| extension.to_string_lossy().eq_ignore_ascii_case("gguf"));
+        // `is_file` does follow symlinks, and must: the .gguf files Ollama
+        // exposes through .studio_links are symlinks into its blob store.
+        if !is_gguf || !path.is_file() {
+            continue;
+        }
+        let Ok(meta) = fs::metadata(&path) else {
+            continue;
+        };
+        if meta.len() == 0 {
+            continue;
+        }
+        // A file already registered is not offered again, compared on
+        // canonical paths exactly as `add` compares them, so the same file
+        // reachable by two paths is still one registration.
+        if fs::canonicalize(&path).is_ok_and(|canonical| registered.contains(&canonical)) {
+            continue;
+        }
+        let Some(name) = path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+        else {
+            continue;
+        };
+        found.push(DiscoveredModel {
+            path: path.to_string_lossy().into_owned(),
+            name,
+            byte_count: meta.len(),
+        });
+    }
+}
+
 /// Validate a path and hash it, without writing anything.
 fn inspect(path: &Path, registered: &[ExternalModel]) -> Result<ExternalModel, ExternalModelError> {
     let is_gguf = path
@@ -394,5 +548,140 @@ mod tests {
             added_at_ms: 1,
         }];
         assert_eq!(parse(&serialize(&list)), list);
+    }
+
+    /// Discovery pointed at given directories, with the given paths already
+    /// registered. Never at a real home: the tests run anywhere.
+    fn discovered(directories: &[PathBuf], registered: &[PathBuf]) -> Vec<DiscoveredModel> {
+        let registered: std::collections::HashSet<PathBuf> = registered
+            .iter()
+            .filter_map(|path| fs::canonicalize(path).ok())
+            .collect();
+        discover_in(directories, &registered)
+    }
+
+    #[test]
+    fn nested_gguf_files_are_found_with_name_and_size() {
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
+        let nested = root.join("publisher/model");
+        fs::create_dir_all(&nested).unwrap();
+        write_gguf(&nested, "model.gguf", b"weights");
+        // The extension check is case-insensitive, as it is at registration.
+        write_gguf(root, "top.GGUF", b"top");
+
+        let found = discovered(&[root.to_path_buf()], &[]);
+        assert_eq!(found.len(), 2);
+        let model = found
+            .iter()
+            .find(|model| model.name == "model.gguf")
+            .expect("the nested file is found");
+        assert_eq!(model.byte_count, 7);
+        assert!(
+            model.path.ends_with("publisher/model/model.gguf"),
+            "{}",
+            model.path
+        );
+    }
+
+    #[test]
+    fn the_depth_limit_is_respected() {
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
+        let mut directory = root.to_path_buf();
+        for level in 0..6 {
+            write_gguf(&directory, &format!("level{level}.gguf"), b"x");
+            directory = directory.join(format!("l{level}"));
+            fs::create_dir_all(&directory).unwrap();
+        }
+
+        let found = discovered(&[root.to_path_buf()], &[]);
+        let names: Vec<&str> = found.iter().map(|model| model.name.as_str()).collect();
+        // The root and the first four directories below it are read; the
+        // fifth level down is beyond the limit.
+        assert_eq!(found.len(), 5, "{names:?}");
+        assert!(!names.contains(&"level5.gguf"), "{names:?}");
+    }
+
+    #[test]
+    fn what_is_not_a_nonempty_gguf_is_ignored() {
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
+        // Atomic Chat's download descriptor is named like a model but is not
+        // one; an empty .gguf is not a model either.
+        write_gguf(
+            root,
+            "model.gguf.url",
+            b"https://example.invalid/model.gguf",
+        );
+        write_gguf(root, "notes.txt", b"x");
+        write_gguf(root, "empty.gguf", b"");
+        write_gguf(root, "real.gguf", b"x");
+
+        let found = discovered(&[root.to_path_buf()], &[]);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].name, "real.gguf");
+    }
+
+    #[test]
+    fn the_cap_is_a_hard_limit() {
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
+        for index in 0..(MAX_FILES + 10) {
+            write_gguf(root, &format!("model{index}.gguf"), b"x");
+        }
+
+        let found = discovered(&[root.to_path_buf()], &[]);
+        assert_eq!(found.len(), MAX_FILES);
+    }
+
+    #[test]
+    fn a_nonexistent_directory_yields_nothing() {
+        let temporary = tempdir().unwrap();
+        let found = discovered(&[temporary.path().join("not-here")], &[]);
+        assert!(found.is_empty());
+    }
+
+    #[test]
+    fn an_already_registered_file_is_not_offered() {
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
+        let registered = write_gguf(root, "registered.gguf", b"x");
+        write_gguf(root, "new.gguf", b"y");
+
+        let found = discovered(&[root.to_path_buf()], &[registered]);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].name, "new.gguf");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symlinked_gguf_is_offered_but_a_symlinked_directory_is_not_walked() {
+        // Ollama's .studio_links are symlinks into its blob store, so a
+        // symlinked file must be offered; a symlinked directory must not be
+        // recursed into, or a link back to an ancestor would loop the walk.
+        use std::os::unix::fs::symlink;
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
+        let real = write_gguf(root, "real.gguf", b"weights");
+        let links = root.join(".studio_links");
+        fs::create_dir_all(&links).unwrap();
+        symlink(&real, links.join("linked.gguf")).unwrap();
+        symlink(root, links.join("cycle")).unwrap();
+
+        let found = discovered(&[root.to_path_buf()], &[]);
+        let names: Vec<&str> = found.iter().map(|model| model.name.as_str()).collect();
+        assert_eq!(found.len(), 2, "{names:?}");
+        assert!(names.contains(&"real.gguf"), "{names:?}");
+        assert!(names.contains(&"linked.gguf"), "{names:?}");
+    }
+
+    #[test]
+    fn the_well_known_directories_are_absolute() {
+        // Plain data, but never relative: a relative entry would walk
+        // whatever directory the process happens to start in.
+        for directory in candidate_directories() {
+            assert!(directory.is_absolute(), "{directory:?}");
+        }
     }
 }

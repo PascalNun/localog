@@ -493,6 +493,10 @@ export const ja: Strings = {
     removeExternalModel: 'このモデルを削除',
     /** ピッカーのファイル種別フィルターの名前。 */
     ggufFile: 'GGUF モデルファイル',
+    /** 通常の場所で見つかった候補の、折りたたみ可能なリスト。 */
+    foundOnThisComputer: 'このコンピューターで見つかったモデル',
+    /** 見つかった候補に対するワンクリックのボタン。 */
+    addThisModel: 'このモデルを追加',
     backToThisDevice: 'このデバイスに戻す',
     endpointActive: (address: string) =>
       `プロトコルは ${address} で生成されます。会議の内容はこのデバイスから送信されます。`,

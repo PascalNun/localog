@@ -2321,7 +2321,11 @@ picker for a `.gguf`; the chosen file is registered, not copied, and the bundled
   digest against the registered sha256, so a file that changed since
   registration is refused with the existing `generationModelChanged` error —
   the same promise catalog models make.
-- **Discovery of the usual locations is planned, not built.** A curated list of
-  well-known per-OS model directories (Atomic Chat, LM Studio, Ollama) offered
-  as one-click additions was requested; the picker covers files anywhere,
-  including unusual locations.
+- **The usual locations are discovered, not searched for.** A curated per-OS
+  list of well-known model directories (Atomic Chat, LM Studio, Ollama) is
+  walked shallowly (depth 4, cap 200 files, `.gguf` only, never Ollama's
+  extensionless blobs); found files are offered as one-click additions beside
+  the picker, which still covers unusual locations. Symlinked files are offered
+  (LM Studio's Ollama links are symlinks into blobs); symlinked directories are
+  never walked. Windows and Linux paths are best-known defaults, unverified on
+  those systems.

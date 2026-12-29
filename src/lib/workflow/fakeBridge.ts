@@ -1602,6 +1602,27 @@ export class FakeWorkflowBridge implements WorkflowBridge {
     return this.fakeExternalModels;
   }
 
+  async discoverExternalModels(): Promise<import('./types').DiscoveredModel[]> {
+    if (this.workspaceStore) {
+      return this.workspaceStore.discoverExternalModels();
+    }
+    // Two synthetic candidates, so the preview shows the one-click add flow.
+    // Ones already added in the preview drop out, as the real list does.
+    const added = new Set(this.fakeExternalModels.map((model) => model.path));
+    return [
+      {
+        path: '/path/to/preview-alpha.gguf',
+        name: 'preview-alpha.gguf',
+        byteCount: 4_000_000_000,
+      },
+      {
+        path: '/path/to/preview-beta.gguf',
+        name: 'preview-beta.gguf',
+        byteCount: 7_000_000_000,
+      },
+    ].filter((candidate) => !added.has(candidate.path));
+  }
+
   private startJob(meetingId: string, kind: JobKind, attempt = 1): void {
     if (this.timer) clearInterval(this.timer);
     this.findMeeting(meetingId);

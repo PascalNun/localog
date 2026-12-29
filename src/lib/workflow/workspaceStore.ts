@@ -220,6 +220,7 @@ export interface WorkspaceStore {
   listExternalModels: () => Promise<import('./types').ExternalModel[]>;
   addExternalModel: (path: string) => Promise<import('./types').ExternalModel[]>;
   removeExternalModel: (id: string) => Promise<import('./types').ExternalModel[]>;
+  discoverExternalModels: () => Promise<import('./types').DiscoveredModel[]>;
 }
 
 /** A title as a filename: legible, and without anything a filesystem argues with. */
@@ -838,6 +839,10 @@ class TauriWorkspaceStore implements WorkspaceStore {
 
   removeExternalModel(id: string): Promise<import('./types').ExternalModel[]> {
     return invoke<import('./types').ExternalModel[]>('remove_external_model', { id });
+  }
+
+  discoverExternalModels(): Promise<import('./types').DiscoveredModel[]> {
+    return invoke<import('./types').DiscoveredModel[]>('discover_external_models');
   }
 }
 

@@ -544,6 +544,10 @@ export const en = {
     removeExternalModel: 'Remove this model',
     /** The file-type filter's name in the picker. */
     ggufFile: 'GGUF model file',
+    /** The collapsible list of candidates discovery found in the usual places. */
+    foundOnThisComputer: 'Found on this computer',
+    /** The one-click button on a discovered candidate. */
+    addThisModel: 'Add this model',
     backToThisDevice: 'Back to this device',
     endpointActive: (address: string) =>
       `Protocols are generated on ${address}. Meeting content leaves this device.`,

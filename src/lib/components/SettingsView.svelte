@@ -11,6 +11,7 @@
     SavedConnection,
     ModelTerms,
     ExternalModel,
+    DiscoveredModel,
     TranscriptionCapability,
     TranscriptionPreset,
     TranscriptionRuntimeStatus,
@@ -55,6 +56,7 @@
   export let providerStatus: ProtocolProviderStatus;
   export let modelTerms: ModelTerms[] = [];
   export let externalModels: ExternalModel[] = [];
+  export let discoveredModels: DiscoveredModel[] = [];
   export let generationStatus: ProtocolProviderStatus;
   export let onConfigureGeneration: (model: string) => Promise<void>;
   export let onAddExternalModel: (path: string) => Promise<void> = async () => undefined;
@@ -547,6 +549,7 @@
           onChoose={onConfigureGeneration}
           onChooseProvider={chooseProviderModel}
           {externalModels}
+          {discoveredModels}
           {onAddExternalModel}
           {onRemoveExternalModel}
         />

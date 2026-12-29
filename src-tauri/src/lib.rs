@@ -1077,6 +1077,19 @@ async fn remove_external_model(
     .await
 }
 
+/// The candidate model files discovery found in the well-known locations,
+/// minus the ones already registered. Only directories are read — no file is
+/// opened or hashed here — so this is cheap enough to run on every refresh.
+#[tauri::command]
+async fn discover_external_models(
+    storage: State<'_, StorageState>,
+) -> Result<Vec<external_models::DiscoveredModel>, String> {
+    with_repository(storage.root.clone(), move |repository| {
+        Ok(external_models::discover(repository))
+    })
+    .await
+}
+
 #[tauri::command]
 async fn load_workspace(
     state: State<'_, StorageState>,
@@ -2350,6 +2363,7 @@ pub fn run() {
             list_external_models,
             add_external_model,
             remove_external_model,
+            discover_external_models,
             load_workspace,
             create_project,
             create_meeting,

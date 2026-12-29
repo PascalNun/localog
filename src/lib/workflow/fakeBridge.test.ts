@@ -432,4 +432,42 @@ describe('FakeWorkflowBridge', () => {
       expect(after.some((preset) => preset.builtIn)).toBe(true);
     });
   });
+
+  describe('models from disk', () => {
+    it('offers discovered candidates and drops them once added', async () => {
+      const bridge = new FakeWorkflowBridge({});
+
+      const offered = await bridge.discoverExternalModels();
+      expect(offered.length).toBe(2);
+      const first = offered[0];
+      if (!first) throw new Error('expected a candidate');
+
+      // Adding a candidate registers it and takes it out of the discovered
+      // list, as the real backend does.
+      const added = await bridge.addExternalModel(first.path);
+      expect(added.some((model) => model.path === first.path)).toBe(true);
+      const remaining = await bridge.discoverExternalModels();
+      expect(remaining.length).toBe(1);
+      expect(remaining.some((candidate) => candidate.path === first.path)).toBe(false);
+
+      // Removing the registration offers the file again.
+      const registered = added.find((model) => model.path === first.path);
+      if (!registered) throw new Error('expected the added registration');
+      await bridge.removeExternalModel(registered.id);
+      expect((await bridge.discoverExternalModels()).length).toBe(2);
+    });
+
+    it('delegates discovery to the native store when there is one', async () => {
+      const candidate = { path: '/synthetic/model.gguf', name: 'model.gguf', byteCount: 1 };
+      const store = mockStore({
+        discoverExternalModels: vi
+          .fn<WorkspaceStore['discoverExternalModels']>()
+          .mockResolvedValue([candidate]),
+      });
+      const bridge = new FakeWorkflowBridge({ workspaceStore: store });
+
+      expect(await bridge.discoverExternalModels()).toEqual([candidate]);
+      expect(store.discoverExternalModels).toHaveBeenCalledOnce();
+    });
+  });
 });

@@ -527,6 +527,10 @@ export const de: Strings = {
     removeExternalModel: 'Dieses Modell entfernen',
     /** Der Name des Dateityp-Filters in der Auswahl. */
     ggufFile: 'GGUF-Modelldatei',
+    /** Die aufklappbare Liste der Kandidaten, die die Suche an den üblichen Orten gefunden hat. */
+    foundOnThisComputer: 'Auf diesem Computer gefunden',
+    /** Die Schaltfläche mit einem Klick auf einen gefundenen Kandidaten. */
+    addThisModel: 'Dieses Modell hinzufügen',
     backToThisDevice: 'Zurück zu diesem Gerät',
     endpointActive: (address: string) =>
       `Protokolle werden auf ${address} erstellt. Besprechungsinhalte verlassen dieses Gerät.`,

@@ -749,6 +749,19 @@ export interface ExternalModel {
   addedAtMs: number;
 }
 
+/**
+ * A model file discovery found in one of the well-known locations, not yet
+ * registered and offered for one-click addition.
+ *
+ * No checksum: hashing happens in `addExternalModel` when the file is
+ * actually added, so looking through directories never reads a gigabyte.
+ */
+export interface DiscoveredModel {
+  path: string;
+  name: string;
+  byteCount: number;
+}
+
 export interface ProtocolProviderStatus {
   active?: boolean;
   endpoint: string;
@@ -966,4 +979,10 @@ export interface WorkflowBridge {
    * whole list.
    */
   removeExternalModel(id: string): Promise<ExternalModel[]>;
+  /**
+   * Candidate model files found in the well-known locations (Atomic Chat,
+   * LM Studio, Ollama), minus the ones already registered. Directory reading
+   * only — nothing is hashed here.
+   */
+  discoverExternalModels(): Promise<DiscoveredModel[]>;
 }

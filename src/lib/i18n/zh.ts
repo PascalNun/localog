@@ -463,6 +463,10 @@ export const zh: Strings = {
     removeExternalModel: '移除此模型',
     /** 选择器中文件类型过滤器的名称。 */
     ggufFile: 'GGUF 模型文件',
+    /** 在常见位置找到的候选文件的可折叠列表。 */
+    foundOnThisComputer: '在此电脑上找到的模型',
+    /** 找到的候选文件上的一键按钮。 */
+    addThisModel: '添加此模型',
     backToThisDevice: '返回本设备',
     endpointActive: (address: string) => `协议将在 ${address} 上生成。会议内容会离开本设备。`,
     useAnotherModel: '使用另一个已安装的模型',

@@ -482,6 +482,10 @@ export const ko: Strings = {
     removeExternalModel: '이 모델 삭제',
     /** 선택 대화 상자의 파일 형식 필터 이름. */
     ggufFile: 'GGUF 모델 파일',
+    /** 일반적인 위치에서 찾은 후보의 접을 수 있는 목록. */
+    foundOnThisComputer: '이 컴퓨터에서 찾은 모델',
+    /** 찾은 후보에 대한 원클릭 버튼. */
+    addThisModel: '이 모델 추가',
     backToThisDevice: '이 기기로 돌아가기',
     endpointActive: (address: string) =>
       `프로토콜이 ${address}에서 생성됩니다. 회의 내용이 이 기기에서 나갑니다.`,
