@@ -701,8 +701,11 @@ struct ChatRequest<'a> {
     repeat_last_n: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     response_format: Option<ResponseFormat>,
-    /// Reasoning is requested off for the same reason Ollama is sent `think: false`:
-    /// this is extraction from a supplied transcript, not a problem to think about.
+    /// Reasoning is requested off for the bundled runtime, for the same reason
+    /// Ollama is sent `think: false`: this is extraction from a supplied
+    /// transcript, not a problem to think about. Remote servers are sent no
+    /// switch — their models may reason, and the call budget reserves room for
+    /// it (see `call_output_budget`).
     ///
     /// Measured on the 0.8B bundled model: with thinking on, a sixty-four-token
     /// request produced only `reasoning_content` and no answer at all, so every
@@ -2821,7 +2824,15 @@ impl OllamaProvider {
                     stream: true,
                     seed: body.options.seed,
                     temperature: body.options.temperature,
-                    max_tokens: body.options.num_predict,
+                    // A remote model may reason before it answers, and reasoning
+                    // tokens come out of the same budget as the answer: the
+                    // reserve lets both fit, capped by what the window has left.
+                    max_tokens: call_output_budget(
+                        self.bundled,
+                        request.context_tokens,
+                        call.prompt.len(),
+                        body.options.num_predict,
+                    ),
                     repeat_penalty: 1.2,
                     repeat_last_n: 512,
                     // Only the bundled server gets the schema; remote servers
@@ -2834,16 +2845,13 @@ impl OllamaProvider {
                     } else {
                         None
                     },
-                    // The thinking switch goes to every chat-completions
-                    // server, remote ones included: extraction from a supplied
-                    // transcript is not a problem to think about. Measured
-                    // against a remote gateway on 29 December 2026, where a
-                    // reasoning model otherwise spent its whole budget thinking
-                    // (1545 reasoning characters, no answer, finish=length);
-                    // with the switch it answered (258 reasoning characters,
-                    // finish=stop). Gateways that do not know the field ignore
-                    // it; the measured gateway honours it.
-                    chat_template_kwargs: Some(ChatTemplateKwargs {
+                    // Thinking is switched off only for the bundled runtime,
+                    // whose small models cannot afford it (measured on the 0.8B:
+                    // with thinking on, no answer was ever reached). Remote
+                    // models are left to reason, with the reserve above making
+                    // room for it; the runaway-reasoning guard stays the safety
+                    // net either way.
+                    chat_template_kwargs: self.bundled.then_some(ChatTemplateKwargs {
                         enable_thinking: false,
                     }),
                 };
@@ -3670,6 +3678,35 @@ fn synthesis_budget(request: &GenerationRequest) -> usize {
 
 /// How many tokens the model may write back, given what the prompt already occupies.
 /// Asking for more than the window allows is what cuts an answer off mid-JSON.
+/// Tokens a remote call reserves for reasoning before the answer.
+///
+/// Measured on a hosted reasoning model on 29 December 2026: left inside its
+/// own small answer budget it spent 1,545 reasoning characters and never
+/// answered (finish=length); given room on top of the answer budget it reasoned
+/// briefly and answered (finish=stop). The reserve is capped by the window, and
+/// the runaway-reasoning guard still fires if a model reasons past all of it.
+const REMOTE_REASONING_RESERVE: u32 = 8_192;
+
+/// The output budget a call actually gets: the answer's own budget, plus on
+/// remote servers the reasoning reserve, capped by what the window has left.
+/// The bundled runtime needs no reserve — thinking is switched off there.
+fn call_output_budget(
+    bundled: bool,
+    context_tokens: u32,
+    prompt_chars: usize,
+    answer_tokens: u32,
+) -> u32 {
+    if bundled {
+        answer_tokens
+    } else {
+        answer_budget(
+            context_tokens,
+            prompt_chars,
+            answer_tokens.saturating_add(REMOTE_REASONING_RESERVE),
+        )
+    }
+}
+
 fn answer_budget(context_tokens: u32, prompt_chars: usize, requested: u32) -> u32 {
     const RESERVED_FOR_SYSTEM: u32 = 256;
     let prompt_tokens = (prompt_chars / CHARS_PER_TOKEN) as u32;
@@ -6727,5 +6764,31 @@ mod reasoning_budget {
         )
         .unwrap();
         assert_eq!(content, "Antwort");
+    }
+}
+
+#[cfg(test)]
+mod call_output_budget_tests {
+    use super::{REMOTE_REASONING_RESERVE, call_output_budget};
+
+    #[test]
+    fn the_bundled_runtime_gets_no_reserve() {
+        assert_eq!(call_output_budget(true, 16_384, 3_000, 2_048), 2_048);
+    }
+
+    #[test]
+    fn a_remote_call_reserves_room_for_reasoning() {
+        // Window room: 16,384 - 1,000 prompt tokens - 256 system = 15,128,
+        // which holds the answer plus the whole reserve.
+        assert_eq!(
+            call_output_budget(false, 16_384, 3_000, 2_048),
+            2_048 + REMOTE_REASONING_RESERVE
+        );
+    }
+
+    #[test]
+    fn a_narrow_window_caps_the_reserve_instead_of_overflowing() {
+        // Room: 4,000 - 1,000 - 256 = 2,744, below answer plus reserve.
+        assert_eq!(call_output_budget(false, 4_000, 3_000, 2_048), 2_744);
     }
 }
