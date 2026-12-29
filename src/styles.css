@@ -1937,7 +1937,7 @@ textarea::placeholder {
    happens. Warmer than an error: the audio may have been mostly silence, and
    the transcript can still be read and worked with. */
 .repetition-notice {
-  margin: 12px 4px 0;
+  margin: 12px 4px 16px;
   padding: 12px 16px;
   background: var(--raised);
   border: 1px solid var(--warning);
