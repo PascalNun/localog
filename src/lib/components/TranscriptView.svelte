@@ -465,28 +465,22 @@
     }
   }
 
-  // The style the next generation uses. Synced from the meeting whenever the
-  // snapshot brings a new value (including after our own successful update).
-  let styleDraft = meeting.styleId;
+  // The style the next generation uses, shown on a button shaped exactly like
+  // the export button; the menu lists every style. The label derives from the
+  // meeting, so there is no draft state that could disagree with it.
+  let styleMenuOpen = false;
   let styleError = '';
-  let lastMeetingStyle = meeting.styleId;
-  $: if (meeting.styleId !== lastMeetingStyle) {
-    lastMeetingStyle = meeting.styleId;
-    styleDraft = lastMeetingStyle;
-  }
+  $: currentStyle = styles.find((candidate) => candidate.id === meeting.styleId) ?? null;
+  $: currentStyleLabel = currentStyle ? styleName(currentStyle) : meeting.styleId;
 
-  async function chooseStyle(event: Event) {
-    const next = (event.currentTarget as HTMLSelectElement).value;
-    // Compare against the meeting's confirmed style, not the draft: the
-    // binding may already have moved the draft to the picked value.
-    if (next === meeting.styleId) return;
+  async function pickStyle(styleId: string) {
+    styleMenuOpen = false;
+    if (styleId === meeting.styleId) return;
     styleError = '';
     try {
-      await onUpdateStyle(next);
-      styleDraft = next;
+      await onUpdateStyle(styleId);
     } catch (error) {
       styleError = errorMessage(error);
-      styleDraft = meeting.styleId;
     }
   }
 
@@ -540,10 +534,13 @@
       </p>
     </div>
     <div class="transcript-header-actions">
-      <div class="export-menu-wrap">
+      <div class="menu-wrap">
         <button
           class="secondary-action"
-          onclick={() => (exportMenuOpen = !exportMenuOpen)}
+          onclick={() => {
+            styleMenuOpen = false;
+            exportMenuOpen = !exportMenuOpen;
+          }}
           disabled={!transcript || transcript.segments.length === 0}
           aria-haspopup="menu"
           aria-expanded={exportMenuOpen}>{$t.transcript.exportTranscript}</button
@@ -555,7 +552,7 @@
             aria-hidden="true"
             onclick={() => (exportMenuOpen = false)}
           ></button>
-          <div class="export-menu" role="menu">
+          <div class="header-menu" role="menu">
             <button role="menuitem" onclick={() => void runExport('markdown')}
               >{$t.transcript.asMarkdown}</button
             >
@@ -571,17 +568,36 @@
       >
       {#if styles.length > 0}
         <div class="generate-group">
-          <select
-            class="style-select"
-            bind:value={styleDraft}
-            onchange={chooseStyle}
-            disabled={generationUnavailable}
-            aria-label={$t.protocol.style}
-          >
-            {#each styles as style (style.id)}
-              <option value={style.id}>{styleName(style)}</option>
-            {/each}
-          </select>
+          <div class="menu-wrap">
+            <button
+              class="secondary-action"
+              onclick={() => {
+                exportMenuOpen = false;
+                styleMenuOpen = !styleMenuOpen;
+              }}
+              disabled={generationUnavailable}
+              aria-haspopup="menu"
+              aria-expanded={styleMenuOpen}
+              aria-label={$t.protocol.style}>{currentStyleLabel}</button
+            >
+            {#if styleMenuOpen}
+              <button
+                class="menu-backdrop"
+                tabindex="-1"
+                aria-hidden="true"
+                onclick={() => (styleMenuOpen = false)}
+              ></button>
+              <div class="header-menu" role="menu" aria-label={$t.protocol.style}>
+                {#each styles as style (style.id)}
+                  <button
+                    role="menuitem"
+                    aria-current={style.id === meeting.styleId}
+                    onclick={() => void pickStyle(style.id)}>{styleName(style)}</button
+                  >
+                {/each}
+              </div>
+            {/if}
+          </div>
           <!-- The same action as the bar below the transcript, where the reading ends.
                A long transcript should not have to be scrolled to its foot to find the
                next step, and the stage rail above already says where the work is.

@@ -859,23 +859,9 @@ body.sidebar-resizing * {
   align-items: center;
 }
 
-/* The protocol style for the next generation, shaped like the buttons beside
-   it: same height, padding, radius and border as .secondary-action. */
-.style-select {
-  min-height: 40px;
-  padding: 9px 14px;
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  font-family: inherit;
-}
-
-/* The style select and the generate action stay side by side on one row at
-   the same height; the header row may wrap around this group, never between
-   its two controls. */
+/* The style for the next generation is a button shaped exactly like the
+   export button, opening the same kind of menu; grouped with the generate
+   action so the two always sit side by side on one row at the same height. */
 .generate-group {
   display: flex;
   align-items: center;
@@ -883,9 +869,10 @@ body.sidebar-resizing * {
   flex-wrap: nowrap;
 }
 
-/* Export asks on click: a button whose menu opens beneath it. The backdrop
-   closes the menu on any outside click without a document-level listener. */
-.export-menu-wrap {
+/* Header menus ask on click: a button whose menu opens beneath it. The
+   backdrop closes the menu on any outside click without a document-level
+   listener. */
+.menu-wrap {
   position: relative;
 }
 
@@ -898,7 +885,7 @@ body.sidebar-resizing * {
   cursor: default;
 }
 
-.export-menu {
+.header-menu {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
@@ -914,7 +901,7 @@ body.sidebar-resizing * {
   box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
 }
 
-.export-menu button {
+.header-menu button {
   padding: 8px 10px;
   color: var(--ink);
   text-align: left;
@@ -926,8 +913,12 @@ body.sidebar-resizing * {
   cursor: pointer;
 }
 
-.export-menu button:hover {
+.header-menu button:hover {
   background: var(--subtle);
+}
+
+.header-menu button[aria-current='true'] {
+  font-weight: 600;
 }
 
 /* The real path, in something a path looks right in and can be selected from. */
