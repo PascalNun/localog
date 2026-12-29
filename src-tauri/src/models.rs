@@ -755,7 +755,10 @@ fn stream_to_staged(
         // deadlines still ensure a stalled transfer fails instead of hanging forever.
         .timeout_global(None)
         .timeout_connect(Some(Duration::from_secs(30)))
-        .timeout_recv_response(Some(Duration::from_secs(60)))
+        // HuggingFace hands large files to a CDN bridge that can take minutes to
+        // prepare one before sending the first byte; 60s was measured too short
+        // and failed a 7 GB download with "timeout: receive response".
+        .timeout_recv_response(Some(Duration::from_secs(600)))
         .build()
         .into();
     let response = agent
