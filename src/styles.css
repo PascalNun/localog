@@ -871,9 +871,30 @@ body.sidebar-resizing * {
 
 /* Header menus ask on click: a button whose menu opens beneath it. The
    backdrop closes the menu on any outside click without a document-level
-   listener. */
+   listener. The wrapper is itself a flex container: as a plain block it
+   would add line-box space below an inline-flex button and lift the button
+   a few pixels off the horizontal axis of its neighbours. */
 .menu-wrap {
   position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* The style control: button and menu share one width, and the chevron on
+   the right marks the button as a dropdown. */
+.style-menu-wrap {
+  min-width: 200px;
+}
+
+.style-button {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.header-menu.style-menu {
+  left: 0;
+  right: 0;
+  min-width: 0;
 }
 
 .menu-backdrop {

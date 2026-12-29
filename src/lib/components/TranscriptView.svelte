@@ -568,9 +568,9 @@
       >
       {#if styles.length > 0}
         <div class="generate-group">
-          <div class="menu-wrap">
+          <div class="menu-wrap style-menu-wrap">
             <button
-              class="secondary-action"
+              class="secondary-action style-button"
               onclick={() => {
                 exportMenuOpen = false;
                 styleMenuOpen = !styleMenuOpen;
@@ -578,8 +578,11 @@
               disabled={generationUnavailable}
               aria-haspopup="menu"
               aria-expanded={styleMenuOpen}
-              aria-label={$t.protocol.style}>{currentStyleLabel}</button
+              aria-label={$t.protocol.style}
             >
+              <span>{currentStyleLabel}</span>
+              <Icon name="chevron-down" size={14} />
+            </button>
             {#if styleMenuOpen}
               <button
                 class="menu-backdrop"
@@ -587,7 +590,7 @@
                 aria-hidden="true"
                 onclick={() => (styleMenuOpen = false)}
               ></button>
-              <div class="header-menu" role="menu" aria-label={$t.protocol.style}>
+              <div class="header-menu style-menu" role="menu" aria-label={$t.protocol.style}>
                 {#each styles as style (style.id)}
                   <button
                     role="menuitem"
