@@ -442,6 +442,7 @@ export const fr: Strings = {
       'qwen3.5-9b':
         'Un Qwen plus grand pour les machines de 16 Go. Plus lent que le 4B ; pas encore testé.',
       'qwen3.5-27b': 'Le plus grand Qwen dense, pour les machines de 32 Go. Pas encore testé.',
+      'qwen3.8-27b': 'La dernière génération Qwen, pour les machines de 24 Go. Pas encore testé.',
       'qwen3.5-35b-a3b':
         'Un modèle à mélange d’experts rapide pour les machines de 32 Go : il demande la mémoire d’un 35B mais tourne à la vitesse d’un 3B. Pas encore testé.',
 

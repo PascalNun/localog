@@ -426,6 +426,7 @@ export const es: Strings = {
       'qwen3.5-9b':
         'Un Qwen más grande para equipos de 16 GB. Más lento que el 4B; aún no probado.',
       'qwen3.5-27b': 'El mayor Qwen denso, para equipos de 32 GB. Aún no probado.',
+      'qwen3.8-27b': 'La generación más reciente de Qwen, para equipos de 24 GB. Aún no probado.',
       'qwen3.5-35b-a3b':
         'Un modelo de mezcla de expertos rápido para equipos de 32 GB: necesita la memoria de un 35B pero va a la velocidad de un 3B. Aún no probado.',
 

@@ -453,6 +453,7 @@ export const de: Strings = {
       'qwen3.5-9b':
         'Ein größeres Qwen-Modell für 16-GB-Rechner. Langsamer als das 4B-Modell; noch nicht getestet.',
       'qwen3.5-27b': 'Das größte dichte Qwen-Modell für 32-GB-Rechner. Noch nicht getestet.',
+      'qwen3.8-27b': 'Die neueste Qwen-Generation für 24-GB-Rechner. Noch nicht getestet.',
       'qwen3.5-35b-a3b':
         'Ein schnelles Mixture-of-Experts-Modell für 32-GB-Rechner: Es braucht den Speicher eines 35B-Modells, läuft aber etwa so schnell wie ein 3B-Modell. Noch nicht getestet.',
 

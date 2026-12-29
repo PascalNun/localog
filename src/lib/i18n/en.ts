@@ -473,6 +473,7 @@ export const en = {
         'The fastest measured model, at about five minutes for an eighty-minute meeting, and the choice where memory is short. It never produced the table of next steps the formal style asks for.',
       'qwen3.5-9b': 'A larger Qwen for 16 GB machines. Slower than the 4B; not tested yet.',
       'qwen3.5-27b': 'The largest dense Qwen, for 32 GB machines. Not tested yet.',
+      'qwen3.8-27b': 'The newest Qwen generation, for 24 GB machines. Not tested yet.',
       'qwen3.5-35b-a3b':
         'A fast mixture-of-experts model for 32 GB machines: it needs the memory of a 35B model but runs at about 3B speed. Not tested yet.',
 

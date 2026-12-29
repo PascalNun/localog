@@ -35,6 +35,7 @@ export type GenerationModelId =
   | 'qwen3.5-9b'
   | 'qwen3.5-27b'
   | 'qwen3.5-35b-a3b'
+  | 'qwen3.8-27b'
   | 'gemma4-12b'
   | 'gemma4-26b'
   | 'gemma4-31b'
@@ -153,6 +154,20 @@ export const GENERATION_MODEL_CATALOG: GenerationModelEntry[] = [
     providerNames: ['qwen3.5:27b'],
     tier: 'larger',
     minimumMemoryGb: 32,
+    installedGb: null,
+    languages: ['de', 'en', 'more'],
+    testedLanguages: [],
+    origin: 'international',
+    licence: 'apache2',
+    status: 'candidate',
+  },
+  {
+    id: 'qwen3.8-27b',
+    name: 'Qwen3.8 27B',
+    family: 'Qwen3.8',
+    providerNames: ['qwen3.8:27b'],
+    tier: 'larger',
+    minimumMemoryGb: 24,
     installedGb: null,
     languages: ['de', 'en', 'more'],
     testedLanguages: [],

@@ -214,6 +214,23 @@ const MODELS: &[ModelSpec] = &[
         licence_url: "https://www.apache.org/licenses/LICENSE-2.0",
         acceptance_required: false,
     },
+    // The newest Qwen generation. Offered at unsloth's dynamic IQ4_XS rather
+    // than the family's usual Q4_K_M: the Q4_K_M file is 16.6 GB, which falls
+    // into the 32 GB class by this project's conservative mapping (the
+    // qwen3.5-27b precedent), while the 24 GB class is defined by files around
+    // 14.4 GB. Apache 2.0, like the rest of the family. Not measured on the
+    // reference meeting, so the picker shows it without a recommendation.
+    ModelSpec {
+        id: "qwen3.8-27b",
+        file_name: "Qwen3.8-27B-UD-IQ4_XS.gguf",
+        url: "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/Qwen3.8-27B-UD-IQ4_XS.gguf",
+        sha256: "4b194b34ecec99fdfb74caef84445ccd01c987de87d96ae8ca50dc434b4b0a38",
+        byte_count: 14_352_911_264,
+        kind: ModelKind::Generation,
+        licence: "apache2",
+        licence_url: "https://www.apache.org/licenses/LICENSE-2.0",
+        acceptance_required: false,
+    },
     ModelSpec {
         id: "qwen3.5-9b",
         file_name: "Qwen3.5-9B-Q4_K_M.gguf",
@@ -463,7 +480,7 @@ pub(crate) fn generation_minimum_memory_gb(model_id: &str) -> Option<u32> {
     match model_id {
         "gemma4-31b" | "gemma4:31b" | "qwen3.5-27b" | "qwen3.5:27b" | "qwen3.5-35b-a3b"
         | "qwen3.5:35b-a3b" => Some(32),
-        "gemma4-26b" | "gemma4:26b" => Some(24),
+        "gemma4-26b" | "gemma4:26b" | "qwen3.8-27b" | "qwen3.8:27b" => Some(24),
         "gemma4-12b"
         | "gemma4:12b"
         | "qwen3.5-9b"
@@ -1407,6 +1424,7 @@ mod ladder_memory_classes {
         assert_eq!(generation_minimum_memory_gb("qwen3.5-9b"), Some(16));
         assert_eq!(generation_minimum_memory_gb("ministral-3-14b"), Some(16));
         assert_eq!(generation_minimum_memory_gb("gemma4-26b"), Some(24));
+        assert_eq!(generation_minimum_memory_gb("qwen3.8-27b"), Some(24));
         assert_eq!(generation_minimum_memory_gb("gemma4-31b"), Some(32));
         assert_eq!(generation_minimum_memory_gb("qwen3.5-27b"), Some(32));
         assert_eq!(generation_minimum_memory_gb("qwen3.5-35b-a3b"), Some(32));
