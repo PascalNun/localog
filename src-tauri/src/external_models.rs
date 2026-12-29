@@ -577,8 +577,11 @@ mod tests {
             .find(|model| model.name == "model.gguf")
             .expect("the nested file is found");
         assert_eq!(model.byte_count, 7);
+        // Component-wise, so the assertion holds with either platform's
+        // separator; a string suffix would only hold on Unix.
+        let expected = Path::new("publisher").join("model").join("model.gguf");
         assert!(
-            model.path.ends_with("publisher/model/model.gguf"),
+            Path::new(&model.path).ends_with(&expected),
             "{}",
             model.path
         );
