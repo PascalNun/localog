@@ -851,12 +851,23 @@ body.sidebar-resizing * {
   line-height: 1.5;
 }
 
+/* Two rows, right-aligned: export on its own row above, then the row that
+   holds review details, the style button and the generate action. Only the
+   style button and generate must share a row — that pair is grouped
+   separately and never wraps apart. */
 .transcript-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.generate-row {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 10px;
   align-items: center;
+  gap: 10px;
 }
 
 /* The style for the next generation is a button shaped exactly like the

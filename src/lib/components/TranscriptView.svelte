@@ -562,62 +562,64 @@
           </div>
         {/if}
       </div>
-      <button
-        class="secondary-action inspector-toggle"
-        onclick={() => (inspectorOpen = !inspectorOpen)}>{$t.transcript.reviewDetails}</button
-      >
-      {#if styles.length > 0}
-        <div class="generate-group">
-          <div class="menu-wrap style-menu-wrap">
-            <button
-              class="secondary-action style-button"
-              onclick={() => {
-                exportMenuOpen = false;
-                styleMenuOpen = !styleMenuOpen;
-              }}
-              disabled={generationUnavailable}
-              aria-haspopup="menu"
-              aria-expanded={styleMenuOpen}
-              aria-label={$t.protocol.style}
-            >
-              <span>{currentStyleLabel}</span>
-              <Icon name="chevron-down" size={14} />
-            </button>
-            {#if styleMenuOpen}
+      <div class="generate-row">
+        <button
+          class="secondary-action inspector-toggle"
+          onclick={() => (inspectorOpen = !inspectorOpen)}>{$t.transcript.reviewDetails}</button
+        >
+        {#if styles.length > 0}
+          <div class="generate-group">
+            <div class="menu-wrap style-menu-wrap">
               <button
-                class="menu-backdrop"
-                tabindex="-1"
-                aria-hidden="true"
-                onclick={() => (styleMenuOpen = false)}
-              ></button>
-              <div class="header-menu style-menu" role="menu" aria-label={$t.protocol.style}>
-                {#each styles as style (style.id)}
-                  <button
-                    role="menuitem"
-                    aria-current={style.id === meeting.styleId}
-                    onclick={() => void pickStyle(style.id)}>{styleName(style)}</button
-                  >
-                {/each}
-              </div>
-            {/if}
-          </div>
-          <!-- The same action as the bar below the transcript, where the reading ends.
+                class="secondary-action style-button"
+                onclick={() => {
+                  exportMenuOpen = false;
+                  styleMenuOpen = !styleMenuOpen;
+                }}
+                disabled={generationUnavailable}
+                aria-haspopup="menu"
+                aria-expanded={styleMenuOpen}
+                aria-label={$t.protocol.style}
+              >
+                <span>{currentStyleLabel}</span>
+                <Icon name="chevron-down" size={14} />
+              </button>
+              {#if styleMenuOpen}
+                <button
+                  class="menu-backdrop"
+                  tabindex="-1"
+                  aria-hidden="true"
+                  onclick={() => (styleMenuOpen = false)}
+                ></button>
+                <div class="header-menu style-menu" role="menu" aria-label={$t.protocol.style}>
+                  {#each styles as style (style.id)}
+                    <button
+                      role="menuitem"
+                      aria-current={style.id === meeting.styleId}
+                      onclick={() => void pickStyle(style.id)}>{styleName(style)}</button
+                    >
+                  {/each}
+                </div>
+              {/if}
+            </div>
+            <!-- The same action as the bar below the transcript, where the reading ends.
                A long transcript should not have to be scrolled to its foot to find the
                next step, and the stage rail above already says where the work is.
-               Grouped with the style select so the two always sit side by side on one
+               Grouped with the style button so the two always sit side by side on one
                row, at the same height — the row wrapping must never separate them. -->
+            <button class="primary-action" onclick={onGenerate} disabled={generationUnavailable}
+              >{$t.transcript.generateProtocol} <Icon name="arrow" /></button
+            >
+          </div>
+        {:else}
+          <!-- The same action as the bar below the transcript, where the reading ends.
+             A long transcript should not have to be scrolled to its foot to find the
+             next step, and the stage rail above already says where the work is. -->
           <button class="primary-action" onclick={onGenerate} disabled={generationUnavailable}
             >{$t.transcript.generateProtocol} <Icon name="arrow" /></button
           >
-        </div>
-      {:else}
-        <!-- The same action as the bar below the transcript, where the reading ends.
-             A long transcript should not have to be scrolled to its foot to find the
-             next step, and the stage rail above already says where the work is. -->
-        <button class="primary-action" onclick={onGenerate} disabled={generationUnavailable}
-          >{$t.transcript.generateProtocol} <Icon name="arrow" /></button
-        >
-      {/if}
+        {/if}
+      </div>
     </div>
   </header>
   {#if exportError}<p class="setting-error" role="alert">{exportError}</p>{/if}
