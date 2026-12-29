@@ -3676,16 +3676,15 @@ fn synthesis_budget(request: &GenerationRequest) -> usize {
     budget_chars.saturating_sub(overhead)
 }
 
-/// How many tokens the model may write back, given what the prompt already occupies.
-/// Asking for more than the window allows is what cuts an answer off mid-JSON.
 /// Tokens a remote call reserves for reasoning before the answer.
 ///
-/// Measured on a hosted reasoning model on 29 December 2026: left inside its
-/// own small answer budget it spent 1,545 reasoning characters and never
-/// answered (finish=length); given room on top of the answer budget it reasoned
-/// briefly and answered (finish=stop). The reserve is capped by the window, and
-/// the runaway-reasoning guard still fires if a model reasons past all of it.
-const REMOTE_REASONING_RESERVE: u32 = 8_192;
+/// Measured on a hosted reasoning model on 29 December 2026: inside a small
+/// answer budget it spent 1,545 reasoning characters and never answered; with
+/// an 8,192 reserve it reasoned ~48,000 characters and still never answered —
+/// the model wanted ~16k tokens of reasoning, so the reserve ceiling is
+/// 32,768. The window's room caps it downward on narrow windows, and the
+/// runaway-reasoning guard still fires if a model reasons past all of it.
+const REMOTE_REASONING_RESERVE: u32 = 32_768;
 
 /// The output budget a call actually gets: the answer's own budget, plus on
 /// remote servers the reasoning reserve, capped by what the window has left.
@@ -3707,6 +3706,8 @@ fn call_output_budget(
     }
 }
 
+/// How many tokens the model may write back, given what the prompt already occupies.
+/// Asking for more than the window allows is what cuts an answer off mid-JSON.
 fn answer_budget(context_tokens: u32, prompt_chars: usize, requested: u32) -> u32 {
     const RESERVED_FOR_SYSTEM: u32 = 256;
     let prompt_tokens = (prompt_chars / CHARS_PER_TOKEN) as u32;
@@ -6778,17 +6779,19 @@ mod call_output_budget_tests {
 
     #[test]
     fn a_remote_call_reserves_room_for_reasoning() {
-        // Window room: 16,384 - 1,000 prompt tokens - 256 system = 15,128,
+        // Window room: 65,536 - 1,000 prompt tokens - 256 system = 64,280,
         // which holds the answer plus the whole reserve.
         assert_eq!(
-            call_output_budget(false, 16_384, 3_000, 2_048),
+            call_output_budget(false, 65_536, 3_000, 2_048),
             2_048 + REMOTE_REASONING_RESERVE
         );
     }
 
     #[test]
     fn a_narrow_window_caps_the_reserve_instead_of_overflowing() {
-        // Room: 4,000 - 1,000 - 256 = 2,744, below answer plus reserve.
+        // Room: 16,384 - 1,000 - 256 = 15,128, below answer plus reserve.
+        assert_eq!(call_output_budget(false, 16_384, 3_000, 2_048), 15_128);
+        // Room: 4,000 - 1,000 - 256 = 2,744.
         assert_eq!(call_output_budget(false, 4_000, 3_000, 2_048), 2_744);
     }
 }
