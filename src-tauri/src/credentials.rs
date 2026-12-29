@@ -2,12 +2,13 @@
 //! credential store (accepted design: DECISIONS.md, 27 December 2026).
 //!
 //! LocaLog creates and reads its own item — service "localog", account derived
-//! from the endpoint host. On macOS the item lives in the login keychain with
-//! a user-presence rule, so every read asks for Touch ID or the device
-//! passcode through the OS's own biometric sheet; Windows and Linux use the
-//! keyring crate's native stores (Credential Manager, Secret Service),
-//! protected at session level. The key is never written to settings,
-//! artifacts, logs, or job provenance, and no error message ever contains it.
+//! from the endpoint host — through the keyring crate's native store on every
+//! platform (Keychain Services on macOS, Credential Manager on Windows, Secret
+//! Service on Linux), protected at session level. Biometric-gated items (Touch
+//! ID on every read) were measured impossible in ad-hoc-signed dev builds and
+//! need a signed, entitled release bundle — see PLAN.md. The key is never
+//! written to settings, artifacts, logs, or job provenance, and no error
+//! message ever contains it.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
@@ -16,12 +17,12 @@ use std::sync::{Mutex, OnceLock};
 const SERVICE: &str = "localog";
 
 /// Keys read so far this run, by account. Every read from the OS store can
-/// raise an OS prompt — on macOS a biometric sheet, and again whenever the
-/// accessing binary changed, which dev builds do constantly — and the key
-/// lives in process memory while the app uses it anyway. Reading at most once
-/// per endpoint per run keeps the prompts to one per app launch at most; save
-/// and delete update the cache so a changed key is never stale. At rest the
-/// OS store remains the only copy.
+/// raise an OS prompt — on macOS a keychain authorization dialog, and again
+/// whenever the accessing binary changed, which dev builds do constantly —
+/// and the key lives in process memory while the app uses it anyway. Reading
+/// at most once per endpoint per run keeps the prompts to one per app launch
+/// at most; save and delete update the cache so a changed key is never stale.
+/// At rest the OS store remains the only copy.
 fn cache() -> &'static Mutex<HashMap<String, Option<String>>> {
     static CACHE: OnceLock<Mutex<HashMap<String, Option<String>>>> = OnceLock::new();
     CACHE.get_or_init(|| Mutex::new(HashMap::new()))
@@ -40,64 +41,38 @@ fn account_for(endpoint: &str) -> &str {
 
 #[cfg(target_os = "macos")]
 mod platform {
-    //! macOS: the login keychain, written through Security.framework directly
-    //! so items carry a user-presence rule — each read asks for Touch ID or
-    //! the device passcode (biometry or password, both work), shown in the
-    //! OS's own sheet rather than a password dialog.
+    //! macOS: the keyring crate's Keychain Services store. Biometric-gated
+    //! items (Touch ID on every read) were measured impossible here: both the
+    //! login keychain and the data-protection keychain refuse access-control
+    //! items from an ad-hoc-signed build ("a required entitlement is not
+    //! present"). They need a signed, entitled release bundle — see PLAN.md.
 
-    use security_framework::access_control::{ProtectionMode, SecAccessControl};
-    use security_framework::passwords::{
-        delete_generic_password_options, generic_password, set_generic_password_options,
-    };
-    use security_framework::passwords_options::{AccessControlOptions, PasswordOptions};
+    use keyring::Entry;
 
     use super::{SERVICE, account_for};
 
-    /// errSecItemNotFound.
-    const ITEM_NOT_FOUND: i32 = -25300;
-
-    fn options(endpoint: &str) -> PasswordOptions {
-        PasswordOptions::new_generic_password(SERVICE, account_for(endpoint))
-    }
-
-    /// Unlock while the device is unlocked, this device only (the key never
-    /// syncs to other devices), and require user presence on every read.
-    fn user_presence() -> Result<SecAccessControl, String> {
-        SecAccessControl::create_with_protection(
-            Some(ProtectionMode::AccessibleWhenUnlockedThisDeviceOnly),
-            AccessControlOptions::USER_PRESENCE.bits(),
-        )
-        .map_err(|error| error.to_string())
+    fn entry(endpoint: &str) -> Result<Entry, String> {
+        Entry::new(SERVICE, account_for(endpoint)).map_err(|error| error.to_string())
     }
 
     pub fn save(endpoint: &str, key: &str) -> Result<(), String> {
-        // SecItemAdd refuses a duplicate, so replace: delete first (a missing
-        // item is not an error), then add with the user-presence rule.
-        let _ = delete_generic_password_options(options(endpoint));
-        let mut opts = options(endpoint);
-        opts.set_access_control(user_presence()?);
-        set_generic_password_options(key.as_bytes(), opts).map_err(|error| error.to_string())
+        entry(endpoint)?
+            .set_password(key)
+            .map_err(|error| error.to_string())
     }
 
     pub fn load(endpoint: &str) -> Result<Option<String>, String> {
-        match generic_password(options(endpoint)) {
-            Ok(bytes) => {
-                let key = String::from_utf8(bytes).map_err(|error| error.to_string())?;
-                // Re-save so items created before the user-presence rule
-                // existed gain the biometric prompt; re-adding is silent and
-                // keeps the key in the same login keychain.
-                save(endpoint, &key)?;
-                Ok(Some(key))
-            }
-            Err(error) if error.code() == ITEM_NOT_FOUND => Ok(None),
+        match entry(endpoint)?.get_password() {
+            Ok(key) => Ok(Some(key)),
+            Err(keyring::Error::NoEntry) => Ok(None),
             Err(error) => Err(error.to_string()),
         }
     }
 
     pub fn delete(endpoint: &str) -> Result<(), String> {
-        match delete_generic_password_options(options(endpoint)) {
+        match entry(endpoint)?.delete_credential() {
             Ok(()) => Ok(()),
-            Err(error) if error.code() == ITEM_NOT_FOUND => Ok(()),
+            Err(keyring::Error::NoEntry) => Ok(()),
             Err(error) => Err(error.to_string()),
         }
     }
@@ -205,8 +180,7 @@ mod tests {
     }
 
     /// Roundtrip through the real OS store with a dummy value; ignored because
-    /// it writes a real (dummy) keychain item — and on macOS each read asks
-    /// for Touch ID or the passcode. Run:
+    /// it writes a real (dummy) keychain item and may raise an OS prompt. Run:
     /// cargo test --lib credentials -- --ignored --nocapture
     #[test]
     #[ignore]

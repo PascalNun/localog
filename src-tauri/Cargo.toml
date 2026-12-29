@@ -39,8 +39,3 @@ keyring = "4.2.0"
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18.2"
 webkit2gtk = "2.0.2"
-
-[target.'cfg(target_os = "macos")'.dependencies]
-# Login-keychain items with a user-presence rule (Touch ID or passcode on
-# every read); OSX_10_15 gates the passwords options API.
-security-framework = { version = "3.7", features = ["OSX_10_15"] }
