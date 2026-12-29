@@ -513,6 +513,7 @@ export const de: Strings = {
     connectServer: 'Verbinden',
     savedConnections: 'Gespeicherte Verbindungen',
     useConnection: 'Diese Verbindung verwenden',
+    activatingConnection: 'Wird aktiviert…',
     connectionInUse: 'In Verwendung',
     noModelChosen: 'Noch kein Modell ausgewählt',
     removeConnection: 'Diese Verbindung entfernen',

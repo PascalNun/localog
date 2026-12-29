@@ -503,6 +503,7 @@ export const fr: Strings = {
     connectServer: 'Connecter',
     savedConnections: 'Connexions enregistrées',
     useConnection: 'Utiliser cette connexion',
+    activatingConnection: 'Activation…',
     connectionInUse: 'En cours d’utilisation',
     noModelChosen: 'Aucun modèle choisi pour le moment',
     removeConnection: 'Supprimer cette connexion',

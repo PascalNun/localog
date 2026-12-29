@@ -530,6 +530,7 @@ export const en = {
     connectServer: 'Connect',
     savedConnections: 'Saved connections',
     useConnection: 'Use this connection',
+    activatingConnection: 'Activating…',
     connectionInUse: 'In use',
     noModelChosen: 'No model chosen yet',
     removeConnection: 'Remove this connection',

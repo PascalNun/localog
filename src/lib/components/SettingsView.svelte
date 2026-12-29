@@ -106,6 +106,8 @@
   ) => Promise<void> = async () => undefined;
   export let onClearEndpointKey: () => Promise<void> = async () => undefined;
   export let connections: SavedConnection[] = [];
+  /** The connection being activated; its card marks itself at once. */
+  export let activatingConnectionId: string | null = null;
   export let onUseConnection: (connection: SavedConnection) => Promise<void> = async () =>
     undefined;
   export let onDeleteConnection: (id: string) => Promise<void> = async () => undefined;
@@ -556,7 +558,9 @@
                 providerStatus.customEndpoint &&
                 providerStatus.endpoint === connection.address &&
                 (providerStatus.selectedModel ?? '') === connection.model}
-              <article class="model-card" class:active={inUse}>
+              {@const activating = activatingConnectionId === connection.id}
+              {@const pending = activatingConnectionId !== null}
+              <article class="model-card" class:active={inUse || activating}>
                 <div class="model-card-copy">
                   <div class="model-card-heading">
                     <h3>{connectionHost(connection.address)}</h3>
@@ -570,9 +574,13 @@
                   {#if inUse}<span class="model-status">{$t.settings.connectionInUse}</span>{/if}
                   <button
                     class="secondary-action"
-                    disabled={inUse}
+                    disabled={inUse || pending}
                     onclick={() => onUseConnection(connection)}
-                    >{inUse ? $t.settings.modelSelected : $t.settings.useConnection}</button
+                    >{activating
+                      ? $t.settings.activatingConnection
+                      : inUse
+                        ? $t.settings.modelSelected
+                        : $t.settings.useConnection}</button
                   >
                   <button
                     class="quiet-action"

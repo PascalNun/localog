@@ -468,6 +468,7 @@ export const ko: Strings = {
     connectServer: '연결',
     savedConnections: '저장된 연결',
     useConnection: '이 연결 사용',
+    activatingConnection: '활성화 중…',
     connectionInUse: '사용 중',
     noModelChosen: '아직 모델을 선택하지 않았습니다',
     removeConnection: '이 연결 삭제',

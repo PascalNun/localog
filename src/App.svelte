@@ -236,6 +236,9 @@
   // Keep a download failure beside the model that failed.
   let downloadErrors: Record<string, string> = {};
   let providerError: string | null = null;
+  // The connection being activated, while the server roundtrips run. The card
+  // marks itself immediately and springs back if the activation fails.
+  let activatingConnectionId: string | null = null;
 
   function presetDisplayName(preset: TranscriptionPreset) {
     return $t.settings.transcriptionPreset[preset]?.name ?? $t.shell.notSelected;
@@ -1122,6 +1125,7 @@
           {speakerError}
           {providerStatus}
           {connections}
+          {activatingConnectionId}
           {modelTerms}
           {externalModels}
           {generationStatus}
@@ -1298,6 +1302,9 @@
             }
           }}
           onUseConnection={async (connection) => {
+            // Marked at once; the roundtrips below confirm or roll back.
+            activatingConnectionId = connection.id;
+            providerError = null;
             try {
               providerStatus = await bridge.configureProtocolEndpoint(
                 connection.address,
@@ -1310,9 +1317,10 @@
                 providerStatus = await bridge.configureProtocolProvider(connection.model);
               }
               generationStatus = await bridge.getGenerationRuntimeStatus();
-              providerError = null;
             } catch (error) {
               providerError = errorMessage(error);
+            } finally {
+              activatingConnectionId = null;
             }
           }}
           onDeleteConnection={async (id) => {

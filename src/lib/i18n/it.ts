@@ -496,6 +496,7 @@ export const it: Strings = {
     connectServer: 'Connetti',
     savedConnections: 'Connessioni salvate',
     useConnection: 'Usa questa connessione',
+    activatingConnection: 'Attivazione…',
     connectionInUse: 'In uso',
     noModelChosen: 'Nessun modello ancora scelto',
     removeConnection: 'Rimuovi questa connessione',

@@ -449,6 +449,7 @@ export const zh: Strings = {
     connectServer: '连接',
     savedConnections: '已保存的连接',
     useConnection: '使用此连接',
+    activatingConnection: '正在启用…',
     connectionInUse: '使用中',
     noModelChosen: '尚未选择模型',
     removeConnection: '移除此连接',

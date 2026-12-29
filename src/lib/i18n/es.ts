@@ -486,6 +486,7 @@ export const es: Strings = {
     connectServer: 'Conectar',
     savedConnections: 'Conexiones guardadas',
     useConnection: 'Usar esta conexión',
+    activatingConnection: 'Activando…',
     connectionInUse: 'En uso',
     noModelChosen: 'Aún no se ha elegido ningún modelo',
     removeConnection: 'Eliminar esta conexión',

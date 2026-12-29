@@ -479,6 +479,7 @@ export const ja: Strings = {
     connectServer: '接続',
     savedConnections: '保存済みの接続',
     useConnection: 'この接続を使用',
+    activatingConnection: '有効化中…',
     connectionInUse: '使用中',
     noModelChosen: 'モデルがまだ選択されていません',
     removeConnection: 'この接続を削除',
