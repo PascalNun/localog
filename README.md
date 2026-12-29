@@ -17,7 +17,7 @@ _The current shell uses synthetic project data. These screenshots show the visua
 
 ## Download
 
-The current alpha (0.0.2) is on the [releases page](../../releases/latest), for
+The current alpha (0.0.3) is on the [releases page](../../releases/latest), for
 macOS, Windows and Linux. It is unsigned, so each system will warn you before
 opening it; the release notes say what to click and why. Read the untested list
 there before you rely on the output.
