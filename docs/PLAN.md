@@ -2274,4 +2274,28 @@ local models, each holding its address, detected API flavor and chosen model:
   alike, so the feature cannot be built or tested in `tauri dev`; it needs a
   signed, entitled release bundle. All platforms use the keyring crate's
   native stores again, and the once-per-run read cache above is what reduces
-  the prompts. Preparing entitlements for signed release builds is open.
+  the prompts.
+
+  **Prepared as a signing template; signed behavior is not verified.**
+  `src-tauri/entitlements.plist` now contains only the app identifier and its
+  private keychain access group, with `$(AppIdentifierPrefix)` placeholders;
+  `bundle.macOS.entitlements` points to that file. The `biometric-keychain`
+  Cargo feature is off by default and adds the macOS Security.framework path.
+  Loading is read-only: it tries the protected item, then reads the login item
+  only when the protected item is absent. Saving backs up the old protected
+  value before replacement and never deletes the legacy item; no automatic
+  migration was reintroduced.
+
+  For a release, run `cargo build --features biometric-keychain` in `src-tauri`
+  (add `--release` for a distribution build), then use the same feature with
+  `npm run tauri -- build --features biometric-keychain`, or with
+  `npm run tauri -- bundle --features biometric-keychain` after that build.
+  Before signing, replace the placeholders locally with the Developer ID team
+  prefix and embed the matching Developer ID provisioning profile. Tauri passes
+  the plist verbatim to `codesign`; do not commit the expanded file, profile,
+  or signing identity. Apple documents that the file-based login keychain needs
+  no special entitlement, while Touch ID requires the data-protection keychain
+  and an App ID entitlement authorized by a profile ([TN3137](https://developer.apple.com/documentation/technotes/tn3137-on-mac-keychains),
+  [TN3125](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles)).
+  **Touch ID behavior remains UNVERIFIED until a real Developer-ID-signed,
+  profile-embedded release build exists.**

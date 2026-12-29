@@ -2168,10 +2168,13 @@ checksum = "11d3d7f243d5c5a8b9bb5d6dd2b1602c0cb0b9db1621bafc7ed66e35ff9fe092"
 name = "localog"
 version = "0.0.2"
 dependencies = [
+ "core-foundation",
  "gtk",
  "keyring",
  "libc",
  "rusqlite",
+ "security-framework",
+ "security-framework-sys",
  "serde",
  "serde_json",
  "sha2 0.10.9",

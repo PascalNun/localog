@@ -12,6 +12,14 @@ rust-version = "1.97.1"
 [profile.release.build-override]
 strip = "none"
 
+[features]
+default = []
+biometric-keychain = [
+    "dep:core-foundation",
+    "dep:security-framework",
+    "dep:security-framework-sys",
+]
+
 [lib]
 name = "localog_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
@@ -39,3 +47,11 @@ keyring = "4.2.0"
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18.2"
 webkit2gtk = "2.0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# The opt-in module uses the CF/FFI layer to distinguish duplicate-item
+# errors and restore a backup during replacement. Dev builds enable none of
+# these dependencies.
+core-foundation = { version = "0.10", optional = true }
+security-framework = { version = "3.7", features = ["OSX_10_15"], optional = true }
+security-framework-sys = { version = "2.17", features = ["OSX_10_15"], optional = true }
