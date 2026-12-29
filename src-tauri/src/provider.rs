@@ -2824,8 +2824,8 @@ impl OllamaProvider {
                     max_tokens: body.options.num_predict,
                     repeat_penalty: 1.2,
                     repeat_last_n: 512,
-                    // Only the bundled server gets the schema and the thinking
-                    // switch; remote servers get prose, which parses fine.
+                    // Only the bundled server gets the schema; remote servers
+                    // get prose, which parses fine.
                     response_format: if self.bundled {
                         schema.map(|schema| ResponseFormat {
                             kind: "json_schema",
@@ -2834,7 +2834,16 @@ impl OllamaProvider {
                     } else {
                         None
                     },
-                    chat_template_kwargs: self.bundled.then_some(ChatTemplateKwargs {
+                    // The thinking switch goes to every chat-completions
+                    // server, remote ones included: extraction from a supplied
+                    // transcript is not a problem to think about. Measured
+                    // against a remote gateway on 29 December 2026, where a
+                    // reasoning model otherwise spent its whole budget thinking
+                    // (1545 reasoning characters, no answer, finish=length);
+                    // with the switch it answered (258 reasoning characters,
+                    // finish=stop). Gateways that do not know the field ignore
+                    // it; the measured gateway honours it.
+                    chat_template_kwargs: Some(ChatTemplateKwargs {
                         enable_thinking: false,
                     }),
                 };
