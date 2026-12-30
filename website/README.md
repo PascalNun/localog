@@ -17,9 +17,11 @@ All meetings, people, and projects shown are fictional, seeded by
 - `screenshots/` — 15 PNGs, dark theme, captured from the running app.
 - `screenshots/light/` — the same views in light theme (a subset: start,
   projects, transcript, protocol editor), for a website theme switch.
-- `videos/` — two captioned walkthroughs in light theme: `first-setup.mp4`
+- `videos/` — local only, not committed (the repo gitignores all media
+  binaries). Two captioned walkthroughs in light theme: `first-setup.mp4`
   (16 s) and `recording-to-protocol.mp4` (35 s). No narration; the captions
-  carry the explanation, so they work muted.
+  carry the explanation, so they work muted. Upload them to the website host
+  from this folder.
 - `demo/seed.py` — builds the fictional demo workspace (projects, meetings,
   recordings, transcripts, protocols, vocabulary) inside a data directory.
 - `demo/capture.sh` — relaunches the app per view and captures its window.
@@ -73,7 +75,7 @@ real app on the same machine):
 LOCALOG_THEME=light website/demo/capture.sh website/screenshots/light 07-transcript
 ```
 
-## Videos
+## Videos (local only, not committed)
 
 The videos are annotated cuts, not live click-throughs: each view is recorded
 separately, then cut together with highlight rings and captions.
