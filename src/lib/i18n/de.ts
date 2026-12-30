@@ -1345,14 +1345,14 @@ export const de: Strings = {
     whichTermsHelp:
       'Am meisten helfen Namen, Firmen und Abkürzungen. Übliche Fachbegriffe werden meist auch ohne Eintrag richtig transkribiert.',
     termsLeadLong:
-      'Tragen Sie die Namen, Firmen und Abkürzungen dieser Arbeit ein, damit sie richtig transkribiert werden. In einer echten achtzigminütigen Besprechung wurde der Projektname damit von nie richtig geschrieben zu immer.',
+      'Tragen Sie die Namen, Firmen und Abkürzungen ein, die in dieser Arbeit vorkommen, damit sie richtig transkribiert werden. Sie gelten für jede Besprechung des Projekts und lassen sich jederzeit ändern oder entfernen.',
     eyebrow: 'Bibliothek',
     protocolStyles: 'Protokollstile',
     namesAndTerms: 'Namen & Begriffe',
     stylesLead:
       'Was ein Protokoll sagt, und in welcher Reihenfolge. Nicht, wie es gesetzt ist — das ist das Erscheinungsbild, und das steht im Protokolleditor neben dem Dokument, das es beschreibt.',
     termsLead:
-      'Die Namen, die eine Transkription nicht erraten kann: Ihr Projekt, die Firmen, die Personen. An einer echten Besprechung gemessen sind sie mehr wert als jede andere Einstellung hier.',
+      'Die Namen, die eine Transkription nicht erraten kann: Ihr Projekt, die Firmen, die Personen. Die Liste eines Projekts gilt für alle seine Besprechungen, daher wird jeder Name nur einmal eingetragen.',
     addTerm: 'Begriff hinzufügen',
     saveTerm: 'Begriff speichern',
     stylesUnreadable: 'Stile können hier nicht gelesen werden.',

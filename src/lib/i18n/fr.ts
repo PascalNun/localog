@@ -1327,14 +1327,14 @@ export const fr: Strings = {
     whichTermsHelp:
       'Les noms, les entreprises et les sigles aident le plus. La terminologie professionnelle courante est en général transcrite correctement sans être listée.',
     termsLeadLong:
-      'Ajoutez les noms, entreprises et sigles employés dans ce travail pour qu’ils soient transcrits correctement. Sur une vraie réunion de quatre-vingts minutes, cela a fait passer le nom du projet de jamais correct à toujours correct.',
+      'Ajoutez les noms, entreprises et abréviations utilisés dans ce travail pour qu’ils soient transcrits correctement. Ils s’appliquent à toutes les réunions du projet et peuvent être modifiés ou supprimés à tout moment.',
     eyebrow: 'Bibliothèque',
     protocolStyles: 'Styles de compte rendu',
     namesAndTerms: 'Noms et termes',
     stylesLead:
       'Ce que dit un compte rendu, et dans quel ordre. Pas sa mise en forme — cela, c’est l’apparence, et elle vit dans l’éditeur à côté du document qu’elle décrit.',
     termsLead:
-      'Les noms qu’une transcription ne peut pas deviner : votre projet, les entreprises, les personnes. Mesuré sur une vraie réunion, ils valent plus que tout autre réglage ici.',
+      'Les noms qu’une transcription ne peut pas deviner : votre projet, les entreprises, les personnes. La liste d’un projet s’applique à toutes ses réunions, donc chaque nom n’est saisi qu’une fois.',
     addTerm: 'Ajouter un terme',
     saveTerm: 'Enregistrer le terme',
     stylesUnreadable: 'Les styles ne peuvent pas être lus ici.',

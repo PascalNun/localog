@@ -1301,14 +1301,14 @@ export const es: Strings = {
     whichTermsHelp:
       'Los nombres, las empresas y las siglas son lo que más ayuda. La terminología profesional corriente suele transcribirse bien sin necesidad de listarla.',
     termsLeadLong:
-      'Añada los nombres, empresas y siglas que usa este trabajo para que se transcriban bien. En una reunión real de ochenta minutos, esto llevó el nombre del propio proyecto de no escribirse nunca bien a escribirse siempre bien.',
+      'Añada los nombres, empresas y abreviaturas que usa este trabajo para que se transcriban correctamente. Se aplican a todas las reuniones del proyecto y puede editarlos o eliminarlos en cualquier momento.',
     eyebrow: 'Biblioteca',
     protocolStyles: 'Estilos de acta',
     namesAndTerms: 'Nombres y términos',
     stylesLead:
       'Qué dice un acta, y en qué orden. No cómo se compone: eso es la presentación, y vive en el editor junto al documento que describe.',
     termsLead:
-      'Los nombres que una transcripción no puede adivinar: su proyecto, las empresas, las personas. Medido en una reunión real, valen más que cualquier otro ajuste de aquí.',
+      'Los nombres que una transcripción no puede adivinar: su proyecto, las empresas, las personas. La lista de un proyecto se aplica a todas sus reuniones, así que cada nombre se introduce una sola vez.',
     addTerm: 'Añadir un término',
     saveTerm: 'Guardar el término',
     stylesUnreadable: 'Aquí no se pueden leer los estilos.',

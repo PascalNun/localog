@@ -1427,14 +1427,14 @@ export const en = {
     whichTermsHelp:
       'Names, firms and abbreviations help most. Ordinary professional terminology is usually transcribed correctly without being listed.',
     termsLeadLong:
-      'Add the names, firms and abbreviations this work uses so they are transcribed correctly. On a real eighty-minute meeting this took the project’s own name from never spelled correctly to always.',
+      'Add the names, firms and abbreviations this work uses so they are transcribed correctly. They apply to every meeting in the project, and you can edit or remove them at any time.',
     eyebrow: 'Library',
     protocolStyles: 'Protocol styles',
     namesAndTerms: 'Names & terms',
     stylesLead:
       'What a protocol says, and in what order. Not how it is set — that is the appearance, and it lives in the protocol editor beside the document it describes.',
     termsLead:
-      'The names transcription cannot guess: your project, the firms, the people. Measured on a real meeting, these are worth more than any other setting here.',
+      'The names transcription cannot guess: your project, the firms, the people. A project’s list applies to all of its meetings, so each name is entered once.',
     addTerm: 'Add term',
     saveTerm: 'Save term',
     stylesUnreadable: 'Styles cannot be read here.',

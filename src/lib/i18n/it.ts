@@ -1320,14 +1320,14 @@ export const it: Strings = {
     whichTermsHelp:
       'I nomi, le imprese e le sigle sono ciò che aiuta di più. La terminologia professionale corrente di solito viene trascritta bene senza essere elencata.',
     termsLeadLong:
-      'Aggiunga i nomi, le imprese e le sigle che questo lavoro usa, così saranno trascritti bene. Su una riunione reale di ottanta minuti questo ha portato il nome del progetto stesso da mai scritto correttamente a sempre corretto.',
+      'Aggiunga i nomi, le imprese e le abbreviazioni usati in questo lavoro perché vengano trascritti correttamente. Valgono per ogni riunione del progetto e può modificarli o rimuoverli in qualsiasi momento.',
     eyebrow: 'Libreria',
     protocolStyles: 'Stili di verbale',
     namesAndTerms: 'Nomi e termini',
     stylesLead:
       'Che cosa dice un verbale, e in quale ordine. Non come è impaginato: quello è l’aspetto, e vive nell’editor accanto al documento che descrive.',
     termsLead:
-      'I nomi che una trascrizione non può indovinare: il suo progetto, le imprese, le persone. Misurati su una riunione reale, valgono più di qualsiasi altra impostazione qui.',
+      'I nomi che una trascrizione non può indovinare: il suo progetto, le imprese, le persone. L’elenco di un progetto vale per tutte le sue riunioni, quindi ogni nome viene inserito una sola volta.',
     addTerm: 'Aggiungi un termine',
     saveTerm: 'Salva il termine',
     stylesUnreadable: 'Qui non si possono leggere gli stili.',
