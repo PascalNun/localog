@@ -418,6 +418,16 @@
 
     sidebarWidth = parseStoredSidebarWidth(localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY));
 
+    // Demo and screenshot runs open straight at a view (LOCALOG_START_VIEW,
+    // read through the backend because the webview cannot see the environment).
+    invoke<string | null>('demo_start_view')
+      .then((view) => {
+        if (view) applyDemoView(view);
+      })
+      .catch(() => {
+        /* Outside the app shell there is no demo view to apply. */
+      });
+
     // Before anything is drawn, so nothing appears in English and then changes.
     startLanguage();
     const savedExport = localStorage.getItem('localog-default-export');
@@ -520,6 +530,59 @@
       stopWorkspace();
     };
   });
+
+  // Demo and screenshot runs can open at any view, including a settings
+  // section, which is otherwise only reachable by clicking. The view comes
+  // from LOCALOG_START_VIEW via the demo_start_view command.
+  let demoSettingsSection = 'General';
+
+  function applyDemoView(view: string) {
+    const [name, argument = ''] = view.split(':');
+    switch (name) {
+      case 'start':
+        route = { name: 'start' };
+        break;
+      case 'projects':
+        route = { name: 'projects' };
+        break;
+      case 'project':
+        route = { name: 'project', projectId: argument };
+        break;
+      case 'new-project':
+        route = { name: 'new-project', returnToImport: false };
+        break;
+      case 'new-meeting':
+        route = { name: 'new-meeting', projectId: argument || null };
+        break;
+      case 'meeting':
+        route = { name: 'meeting', meetingId: argument };
+        break;
+      case 'recording':
+        route = { name: 'recording', meetingId: argument };
+        break;
+      case 'recording-review':
+        route = { name: 'recording-review', meetingId: argument };
+        break;
+      case 'transcript':
+        route = { name: 'transcript', meetingId: argument };
+        break;
+      case 'protocol':
+        route = { name: 'protocol', meetingId: argument };
+        break;
+      case 'styles':
+        route = { name: 'styles' };
+        break;
+      case 'vocabulary':
+        route = { name: 'vocabulary' };
+        break;
+      case 'settings':
+        demoSettingsSection = argument || 'General';
+        route = { name: 'settings' };
+        break;
+    }
+    // Keep the workspace restore from overriding the requested view.
+    locationRestored = true;
+  }
 
   function withOptimisticCancels(next: WorkflowSnapshot): WorkflowSnapshot {
     if (optimisticCancels.length === 0) return next;
@@ -1172,6 +1235,7 @@
         />
       {:else if route.name === 'settings'}
         <SettingsView
+          initialSection={demoSettingsSection}
           {windowControlsChoice}
           windowControlsAvailable={windowChrome === 'linux-integrated' ||
             windowChrome === 'linux-borderless'}

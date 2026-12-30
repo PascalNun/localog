@@ -131,7 +131,10 @@
     { id: 'text', label: $t.settings.formatPlainText },
   ];
 
-  let section = 'General';
+  // Demo and screenshot runs can open a section directly (LOCALOG_START_VIEW).
+  export let initialSection = 'General';
+
+  let section = initialSection;
   /// Privacy is gone from here, and Advanced only exists where it has anything in
   /// it.
   ///

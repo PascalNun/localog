@@ -78,6 +78,14 @@ fn window_environment() -> bool {
     desktop::current_session_is_tiled()
 }
 
+/// The view a demo or screenshot run should open at, from LOCALOG_START_VIEW
+/// (for example "settings:Models", "projects", "protocol:<meeting id>").
+/// Absent in normal runs; the interface applies it once at startup.
+#[tauri::command]
+fn demo_start_view() -> Option<String> {
+    std::env::var("LOCALOG_START_VIEW").ok()
+}
+
 /// The recording in progress, if there is one.
 ///
 /// One at a time and held here rather than in the database, because a recorder is a
@@ -2421,6 +2429,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_identity,
             window_environment,
+            demo_start_view,
             native_dialog::native_open_path,
             native_dialog::native_save_path,
             transcription_runtime_status,
