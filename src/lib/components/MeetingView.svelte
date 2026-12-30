@@ -108,6 +108,17 @@
       cancelError = errorMessage(error);
     }
   }
+
+  let retryError = '';
+
+  async function retry() {
+    retryError = '';
+    try {
+      await onRetry();
+    } catch (error) {
+      retryError = errorMessage(error);
+    }
+  }
 </script>
 
 <main class="workspace stage-workspace" id="main-content">
@@ -163,11 +174,12 @@
   {#if relevantJob && relevantJob.state !== 'completed'}<ProgressPanel
       job={relevantJob}
       onCancel={cancel}
-      {onRetry}
+      onRetry={retry}
       {onConfirmDuplicate}
       {onReselectSource}
     />{/if}
   {#if cancelError}<p class="form-error" role="alert">{cancelError}</p>{/if}
+  {#if retryError}<p class="form-error" role="alert">{retryError}</p>{/if}
 
   <section class="meeting-stage">
     {#if meeting.lifecycle === 'draft' && !meeting.sourceName}

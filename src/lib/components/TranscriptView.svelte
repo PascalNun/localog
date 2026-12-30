@@ -117,6 +117,17 @@
     }
   }
 
+  let retryError = '';
+
+  async function retry() {
+    retryError = '';
+    try {
+      await onRetry();
+    } catch (cause) {
+      retryError = errorMessage(cause);
+    }
+  }
+
   let exportMenuOpen = false;
 
   async function runExport(format: 'markdown' | 'text') {
@@ -649,13 +660,14 @@
   {#if exportError}<p class="setting-error" role="alert">{exportError}</p>{/if}
   {#if generationError}<p class="setting-error" role="alert">{generationError}</p>{/if}
   {#if cancelError}<p class="setting-error" role="alert">{cancelError}</p>{/if}
+  {#if retryError}<p class="setting-error" role="alert">{retryError}</p>{/if}
   {#if styleError}<p class="setting-error" role="alert">{styleError}</p>{/if}
 
   <StageRail meetingId={meeting.id} lifecycle={meeting.lifecycle} {onNavigate} />
   {#if relevantJob && relevantJob.state !== 'completed'}<ProgressPanel
       job={relevantJob}
       onCancel={cancel}
-      {onRetry}
+      onRetry={retry}
     />{/if}
 
   <div class:without-inspector={!inspectorOpen} class="context-layout">

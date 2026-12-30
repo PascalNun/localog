@@ -1137,7 +1137,9 @@ async fn start_transcription(
         (true, None) => processing::Speakers::Separate,
     };
     let root = storage.root.clone();
-    let (job, snapshot) = with_repository_root(root.clone(), {
+    let heavy_key = format!("job:{meeting_id}");
+    coordinator.claim_heavy(&heavy_key, "Another meeting is being processed")?;
+    let queued = with_repository_root(root.clone(), {
         let meeting_id = meeting_id.clone();
         move |root| {
             processing::queue_transcription_with_expected(
@@ -1148,7 +1150,14 @@ async fn start_transcription(
             )
         }
     })
-    .await?;
+    .await;
+    let (job, snapshot) = match queued {
+        Ok(pair) => pair,
+        Err(error) => {
+            coordinator.release_heavy(&heavy_key);
+            return Err(error);
+        }
+    };
     let _ = app.emit("workspace://changed", snapshot);
     launch_processing(app, root, coordinator.inner().clone(), job)
 }
@@ -1166,11 +1175,22 @@ async fn start_generation(
     document_notes: provider::DocumentNotes,
 ) -> Result<(), String> {
     let root = storage.root.clone();
-    let (job, snapshot) = with_repository_root(root.clone(), {
+    // Claim the single heavy slot before the job row exists: a refusal must
+    // leave nothing behind, not a queued job that can never start.
+    let heavy_key = format!("job:{meeting_id}");
+    coordinator.claim_heavy(&heavy_key, "Another meeting is being processed")?;
+    let queued = with_repository_root(root.clone(), {
         let meeting_id = meeting_id.clone();
         move |root| processing::queue_generation(root, &meeting_id, fail_requested, &document_notes)
     })
-    .await?;
+    .await;
+    let (job, snapshot) = match queued {
+        Ok(pair) => pair,
+        Err(error) => {
+            coordinator.release_heavy(&heavy_key);
+            return Err(error);
+        }
+    };
     let _ = app.emit("workspace://changed", snapshot);
     launch_processing(app, root, coordinator.inner().clone(), job)
 }
@@ -1214,11 +1234,20 @@ async fn retry_processing(
     meeting_id: String,
 ) -> Result<(), String> {
     let root = storage.root.clone();
-    let (job, snapshot) = with_repository_root(root.clone(), {
+    let heavy_key = format!("job:{meeting_id}");
+    coordinator.claim_heavy(&heavy_key, "Another meeting is being processed")?;
+    let queued = with_repository_root(root.clone(), {
         let meeting_id = meeting_id.clone();
         move |root| processing::retry_job(root, &meeting_id)
     })
-    .await?;
+    .await;
+    let (job, snapshot) = match queued {
+        Ok(pair) => pair,
+        Err(error) => {
+            coordinator.release_heavy(&heavy_key);
+            return Err(error);
+        }
+    };
     let _ = app.emit("workspace://changed", snapshot);
     launch_processing(app, root, coordinator.inner().clone(), job)
 }
