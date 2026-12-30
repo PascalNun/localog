@@ -80,7 +80,7 @@ const failures = {
   providerNeededForPassage: '箇所を書き直す前に、お使いのOllamaを起動してください。',
   providerNeededForOpening: '自己紹介を読み取る前に、お使いのOllamaを起動してください。',
   providerNeededForCorrections: 'これらの表記を確かめる前に、お使いの Ollama を起動してください。',
-  providerModelRequired: '設定 → 議事録の生成で、インストール済みのOllamaモデルを選んでください。',
+  providerModelRequired: '設定 → モデルで、インストール済みのOllamaモデルを選んでください。',
 
   styleNotMigrated: 'スタイルを移行できませんでした。',
   termMissing: 'その用語はもう存在しません。',
@@ -541,7 +541,7 @@ export const ja: Strings = {
     backUpNow: '今すぐバックアップ',
     working: '処理中…',
     backupContents:
-      'すべてのプロジェクト、会議、文字起こし、議事録、そして録音そのものが含まれます。2つだけ意図して除いてあります。どちらもあなたの作業ではなく、必要になれば作り直せるものだからです。ダウンロードしたモデルと、各録音の準備済みの複製です。実際の作業領域で測ったところ、その準備済み音声だけでバックアップの4分の3を占めていました。',
+      'すべてのプロジェクト、会議、文字起こし、議事録、そして録音そのものが含まれます。2つだけ意図して除いてあります。どちらもあなたの作業ではなく、必要になれば作り直せるものだからです。ダウンロードしたモデルと、各録音の準備済みの複製です。',
     restore: '復元',
     storageUsage: '使用容量',
     storageUsageLead:
@@ -759,7 +759,7 @@ export const ja: Strings = {
     provider_model_missing: {
       title: '選択されたモデルが利用できません',
       detail:
-        '選択されたモデルは設定されたサーバーで利用できません。設定 → 議事録の生成で利用可能なモデルを選び、やり直してください。',
+        '選択されたモデルは設定されたサーバーで利用できません。設定 → モデルで利用可能なモデルを選び、やり直してください。',
     },
     provider_model_changed: {
       title: 'ローカルモデルが変わりました',

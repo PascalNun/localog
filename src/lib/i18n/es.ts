@@ -74,7 +74,7 @@ const failures = {
   providerNeededForPassage: 'Inicie su instalación de Ollama antes de reformular un pasaje.',
   providerNeededForOpening: 'Inicie su instalación de Ollama antes de leer las presentaciones.',
   providerNeededForCorrections: 'Inicie su instalación de Ollama antes de comprobar estas grafías.',
-  providerModelRequired: 'Elija un modelo de Ollama instalado en Ajustes → Generación del acta.',
+  providerModelRequired: 'Elija un modelo de Ollama instalado en Ajustes → Modelos.',
 
   styleNotMigrated: 'No se ha podido migrar un estilo.',
   termMissing: 'Ese término ya no existe.',
@@ -548,7 +548,7 @@ export const es: Strings = {
     backUpNow: 'Hacer una copia ahora',
     working: 'En curso…',
     backupContents:
-      'Contiene todos los proyectos, reuniones, transcripciones y actas, y las grabaciones mismas. Dos cosas se dejan fuera a propósito, porque no son su trabajo y ambas se reconstruyen cuando hacen falta: los modelos descargados y la copia preparada de cada grabación. Medido en un espacio de trabajo real, ese audio preparado era por sí solo tres cuartas partes de la copia.',
+      'Contiene todos los proyectos, reuniones, transcripciones y actas, y las grabaciones mismas. Dos cosas se dejan fuera a propósito, porque no son su trabajo y ambas se reconstruyen cuando hacen falta: los modelos descargados y la copia preparada de cada grabación.',
     restore: 'Restaurar',
     storageUsage: 'Espacio utilizado',
     storageUsageLead:
@@ -770,7 +770,7 @@ export const es: Strings = {
     provider_model_missing: {
       title: 'El modelo seleccionado no está disponible',
       detail:
-        'El modelo seleccionado no está disponible en el servidor configurado. Elija un modelo disponible en Ajustes → Generación del acta y vuelva a intentarlo.',
+        'El modelo seleccionado no está disponible en el servidor configurado. Elija un modelo disponible en Ajustes → Modelos y vuelva a intentarlo.',
     },
     provider_model_changed: {
       title: 'El modelo local ha cambiado',

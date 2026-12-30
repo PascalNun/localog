@@ -84,7 +84,7 @@ const failures = {
   providerNeededForCorrections:
     'Starten Sie Ihre vorhandene Ollama-Installation, bevor Sie diese Schreibweisen prüfen.',
   providerModelRequired:
-    'Wählen Sie in den Einstellungen unter „Protokollerzeugung“ ein installiertes Ollama-Modell.',
+    'Wählen Sie in den Einstellungen unter „Modelle“ ein installiertes Ollama-Modell.',
 
   // Validierung und Speicherung.
   styleNotMigrated: 'Ein Stil konnte nicht übernommen werden.',
@@ -98,8 +98,7 @@ const failures = {
   appearanceNotSaved: 'Das Erscheinungsbild konnte nicht gespeichert werden.',
   furnitureNotSaved: 'Kopf- und Fußzeile konnten nicht gespeichert werden.',
   documentOperationFailed: 'Der Vorgang am Dokument konnte nicht abgeschlossen werden.',
-  providerConfigNotSaved:
-    'Die Einstellungen zur Protokollerzeugung konnten nicht gespeichert werden.',
+  providerConfigNotSaved: 'Die Einstellungen unter „Modelle“ konnten nicht gespeichert werden.',
   runtimeConfigNotSaved: 'Die Einstellungen zur Transkription konnten nicht gespeichert werden.',
   recorderNotStarted: 'Die Aufnahme konnte nicht gestartet werden.',
   tracksNotCombined: 'Die Spuren der Aufnahme konnten nicht zusammengeführt werden.',
@@ -576,7 +575,7 @@ export const de: Strings = {
     backUpNow: 'Jetzt sichern',
     working: 'Wird ausgeführt …',
     backupContents:
-      'Enthält jedes Projekt, jede Besprechung, jedes Transkript und Protokoll sowie die Aufnahmen selbst. Zwei Dinge fehlen mit Absicht, weil beide nicht Ihre Arbeit sind und bei Bedarf neu entstehen: geladene Modelle und die aufbereitete Kopie jeder Aufnahme. An einem echten Arbeitsbereich gemessen war allein dieses aufbereitete Audio drei Viertel der Sicherung.',
+      'Enthält jedes Projekt, jede Besprechung, jedes Transkript und Protokoll sowie die Aufnahmen selbst. Zwei Dinge fehlen mit Absicht, weil beide nicht Ihre Arbeit sind und bei Bedarf neu entstehen: geladene Modelle und die aufbereitete Kopie jeder Aufnahme.',
     restore: 'Zurückspielen',
     storageUsage: 'Belegter Speicher',
     storageUsageLead:
@@ -800,7 +799,7 @@ export const de: Strings = {
     provider_model_missing: {
       title: 'Das gewählte Modell ist nicht verfügbar',
       detail:
-        'Das gewählte Modell ist auf dem konfigurierten Server nicht verfügbar. Wählen Sie in den Einstellungen unter Protokollerzeugung ein verfügbares Modell und versuchen Sie es erneut.',
+        'Das gewählte Modell ist auf dem konfigurierten Server nicht verfügbar. Wählen Sie in den Einstellungen unter Modelle ein verfügbares Modell und versuchen Sie es erneut.',
     },
     provider_model_changed: {
       title: 'Das lokale Modell hat sich geändert',

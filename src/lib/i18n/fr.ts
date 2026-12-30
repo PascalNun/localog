@@ -83,8 +83,7 @@ const failures = {
   providerNeededForOpening: 'Démarrez votre installation Ollama avant de lire les présentations.',
   providerNeededForCorrections:
     'Démarrez votre installation Ollama avant de vérifier ces orthographes.',
-  providerModelRequired:
-    'Choisissez un modèle Ollama installé dans Réglages → Génération du compte rendu.',
+  providerModelRequired: 'Choisissez un modèle Ollama installé dans Réglages → Modèles.',
 
   styleNotMigrated: 'Un style n’a pas pu être migré.',
   termMissing: 'Ce terme n’existe plus.',
@@ -564,7 +563,7 @@ export const fr: Strings = {
     backUpNow: 'Sauvegarder maintenant',
     working: 'En cours…',
     backupContents:
-      'Contient chaque projet, réunion, transcription et compte rendu, ainsi que les enregistrements eux-mêmes. Deux choses sont volontairement laissées de côté, car ce n’est pas votre travail et l’une comme l’autre se reconstruisent : les modèles téléchargés, et la copie préparée de chaque enregistrement. Mesuré sur un espace de travail réel, cet audio préparé représentait à lui seul les trois quarts de la sauvegarde.',
+      'Contient chaque projet, réunion, transcription et compte rendu, ainsi que les enregistrements eux-mêmes. Deux choses sont volontairement laissées de côté, car ce n’est pas votre travail et l’une comme l’autre se reconstruisent : les modèles téléchargés, et la copie préparée de chaque enregistrement.',
     restore: 'Restaurer',
     storageUsage: 'Espace utilisé',
     storageUsageLead:
@@ -786,7 +785,7 @@ export const fr: Strings = {
     provider_model_missing: {
       title: 'Le modèle sélectionné n’est pas disponible',
       detail:
-        'Le modèle sélectionné n’est pas disponible sur le serveur configuré. Choisissez un modèle disponible dans Réglages → Génération du compte rendu, puis réessayez.',
+        'Le modèle sélectionné n’est pas disponible sur le serveur configuré. Choisissez un modèle disponible dans Réglages → Modèles, puis réessayez.',
     },
     provider_model_changed: {
       title: 'Le modèle local a changé',

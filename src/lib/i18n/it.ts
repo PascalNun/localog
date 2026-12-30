@@ -77,8 +77,7 @@ const failures = {
     'Avvii la sua installazione di Ollama prima di leggere le presentazioni.',
   providerNeededForCorrections:
     'Avvii la sua installazione di Ollama prima di verificare queste grafie.',
-  providerModelRequired:
-    'Scelga un modello Ollama installato in Impostazioni → Generazione del verbale.',
+  providerModelRequired: 'Scelga un modello Ollama installato in Impostazioni → Modelli.',
 
   styleNotMigrated: 'Non è stato possibile migrare uno stile.',
   termMissing: 'Questo termine non esiste più.',
@@ -557,7 +556,7 @@ export const it: Strings = {
     backUpNow: 'Fai una copia adesso',
     working: 'In corso…',
     backupContents:
-      'Contiene ogni progetto, riunione, trascrizione e verbale, e le registrazioni stesse. Due cose sono escluse di proposito, perché non sono il suo lavoro ed entrambe si ricostruiscono all’occorrenza: i modelli scaricati e la copia preparata di ogni registrazione. Misurato su uno spazio di lavoro reale, quell’audio preparato era da solo tre quarti della copia.',
+      'Contiene ogni progetto, riunione, trascrizione e verbale, e le registrazioni stesse. Due cose sono escluse di proposito, perché non sono il suo lavoro ed entrambe si ricostruiscono all’occorrenza: i modelli scaricati e la copia preparata di ogni registrazione.',
     restore: 'Ripristina',
     storageUsage: 'Spazio utilizzato',
     storageUsageLead:
@@ -779,7 +778,7 @@ export const it: Strings = {
     provider_model_missing: {
       title: 'Il modello selezionato non è disponibile',
       detail:
-        'Il modello selezionato non è disponibile sul server configurato. Ne scelga uno disponibile in Impostazioni → Generazione del verbale, poi riprovi.',
+        'Il modello selezionato non è disponibile sul server configurato. Ne scelga uno disponibile in Impostazioni → Modelli, poi riprovi.',
     },
     provider_model_changed: {
       title: 'Il modello locale è cambiato',

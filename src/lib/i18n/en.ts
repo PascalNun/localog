@@ -88,7 +88,7 @@ const failures = {
     'Start your existing Ollama installation before reading the introductions.',
   providerNeededForCorrections:
     'Start your existing Ollama installation before checking these spellings.',
-  providerModelRequired: 'Choose an installed Ollama model in Settings → Protocol generation.',
+  providerModelRequired: 'Choose an installed Ollama model in Settings → Models.',
 
   // Validation and storage failures found while writing the codes down.
   styleNotMigrated: 'A style could not be migrated.',
@@ -592,7 +592,7 @@ export const en = {
     backUpNow: 'Back up now',
     working: 'Working…',
     backupContents:
-      'Holds every project, meeting, transcript and protocol, and the recordings themselves. Two things are left out on purpose, because neither is your work and both are rebuilt when they are needed: downloaded models, and the prepared copy of each recording. Measured on a real workspace, that prepared audio alone was three quarters of the backup.',
+      'Holds every project, meeting, transcript and protocol, and the recordings themselves. Two things are left out on purpose, because neither is your work and both are rebuilt when they are needed: downloaded models, and the prepared copy of each recording.',
     storageUsage: 'Space used',
     storageUsageLead:
       'What this workspace takes on this device, and what it is made of. Prepared audio is the only part that can be removed without losing work.',
@@ -857,7 +857,7 @@ export const en = {
     provider_model_missing: {
       title: 'The selected model is unavailable',
       detail:
-        'The selected model is not available on the configured server. Choose an available model in Settings → Protocol generation, then retry.',
+        'The selected model is not available on the configured server. Choose an available model in Settings → Models, then retry.',
     },
     provider_model_changed: {
       title: 'The local model changed',

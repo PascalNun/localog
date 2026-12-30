@@ -76,7 +76,7 @@ const failures = {
   providerNeededForPassage: '대목을 고쳐 쓰기 전에 사용 중인 Ollama를 실행하십시오.',
   providerNeededForOpening: '자기소개를 읽기 전에 사용 중인 Ollama를 실행하십시오.',
   providerNeededForCorrections: '이 표기를 확인하기 전에 사용 중인 Ollama를 실행하십시오.',
-  providerModelRequired: '설정 → 회의록 생성에서 설치된 Ollama 모델을 선택하십시오.',
+  providerModelRequired: '설정 → 모델에서 설치된 Ollama 모델을 선택하십시오.',
 
   styleNotMigrated: '스타일을 이전하지 못했습니다.',
   termMissing: '해당 용어가 더 이상 존재하지 않습니다.',
@@ -527,7 +527,7 @@ export const ko: Strings = {
     backUpNow: '지금 백업',
     working: '진행 중…',
     backupContents:
-      '모든 프로젝트, 회의, 전사본, 회의록과 녹음 자체가 들어갑니다. 두 가지는 일부러 뺐습니다. 사용자의 작업이 아니고 필요할 때 다시 만들 수 있기 때문입니다. 내려받은 모델과 각 녹음의 준비된 사본입니다. 실제 작업 공간에서 재어 보니 그 준비된 오디오만으로 백업의 4분의 3이었습니다.',
+      '모든 프로젝트, 회의, 전사본, 회의록과 녹음 자체가 들어갑니다. 두 가지는 일부러 뺐습니다. 사용자의 작업이 아니고 필요할 때 다시 만들 수 있기 때문입니다. 내려받은 모델과 각 녹음의 준비된 사본입니다.',
     restore: '복원',
     storageUsage: '사용 공간',
     storageUsageLead:
@@ -746,7 +746,7 @@ export const ko: Strings = {
     provider_model_missing: {
       title: '선택한 모델을 사용할 수 없습니다',
       detail:
-        '선택한 모델은 구성된 서버에서 사용할 수 없습니다. 설정 → 회의록 생성에서 사용 가능한 모델을 선택하고 다시 시도하십시오.',
+        '선택한 모델은 구성된 서버에서 사용할 수 없습니다. 설정 → 모델에서 사용 가능한 모델을 선택하고 다시 시도하십시오.',
     },
     provider_model_changed: {
       title: '로컬 모델이 바뀌었습니다',

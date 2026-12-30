@@ -78,7 +78,7 @@ const failures = {
   providerNeededForPassage: '改写段落前，请先启动您已安装的 Ollama。',
   providerNeededForOpening: '读取自我介绍前，请先启动您已安装的 Ollama。',
   providerNeededForCorrections: '核对这些写法前，请先启动您已安装的 Ollama。',
-  providerModelRequired: '请在“设置 → 纪要生成”中选择已安装的 Ollama 模型。',
+  providerModelRequired: '请在“设置 → 模型”中选择已安装的 Ollama 模型。',
 
   styleNotMigrated: '某个样式未能迁移。',
   termMissing: '该术语已不存在。',
@@ -507,7 +507,7 @@ export const zh: Strings = {
     backUpNow: '立即备份',
     working: '进行中…',
     backupContents:
-      '其中含有每个项目、会议、转写稿和纪要，以及录音本身。有两样是有意不放进去的，因为它们都不是您的工作，且需要时都能重新生成：已下载的模型，以及每段录音的已准备副本。在真实工作区中量过，仅那份已准备音频就占了备份的四分之三。',
+      '其中含有每个项目、会议、转写稿和纪要，以及录音本身。有两样是有意不放进去的，因为它们都不是您的工作，且需要时都能重新生成：已下载的模型，以及每段录音的已准备副本。',
     restore: '还原',
     storageUsage: '已用空间',
     storageUsageLead:
@@ -709,8 +709,7 @@ export const zh: Strings = {
     },
     provider_model_missing: {
       title: '所选模型不可用',
-      detail:
-        '所选模型在已配置的服务器上不可用。请在“设置 → 纪要生成”中选择一个可用的模型，然后重试。',
+      detail: '所选模型在已配置的服务器上不可用。请在“设置 → 模型”中选择一个可用的模型，然后重试。',
     },
     provider_model_changed: {
       title: '本地模型发生了变化',
