@@ -71,6 +71,7 @@
   export let onDownloadModel: (modelId: string) => Promise<void>;
   export let onCancelDownload: (modelId: string) => Promise<void>;
   export let onRemoveModel: (modelId: string) => Promise<void>;
+  export let onRemoveGenerationModel: (modelId: string) => Promise<void> = async () => undefined;
   export let onConfigureRuntime: (executablePath: string) => Promise<void>;
   export let defaultExport: ExportFormat;
   export let onChooseDefaultExport: (format: ExportFormat) => void;
@@ -549,6 +550,7 @@
           {onCancelDownload}
           onChoose={onConfigureGeneration}
           onChooseProvider={chooseProviderModel}
+          onRemoveModel={onRemoveGenerationModel}
           {externalModels}
           {discoveredModels}
           {hashProgress}

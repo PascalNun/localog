@@ -25,6 +25,7 @@
   export let onCancelDownload: (model: string) => Promise<void>;
   export let onChoose: (model: string) => Promise<void>;
   export let onChooseProvider: (model: string) => Promise<void>;
+  export let onRemoveModel: (modelId: string) => Promise<void> = async () => undefined;
   export let externalModels: ExternalModel[] = [];
   export let discoveredModels: DiscoveredModel[] = [];
   export let onAddExternalModel: (path: string) => Promise<void> = async () => undefined;
@@ -52,6 +53,7 @@
     onCancelDownload,
     onChoose,
     onChooseProvider,
+    onRemoveModel,
     downloadErrors,
   };
 

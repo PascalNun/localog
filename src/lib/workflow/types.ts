@@ -923,6 +923,7 @@ export interface WorkflowBridge {
   downloadTranscriptionModel(modelId: string): Promise<void>;
   cancelTranscriptionDownload(modelId: string): Promise<void>;
   removeTranscriptionModel(modelId: string): Promise<TranscriptionCapability>;
+  removeGenerationModel(modelId: string): Promise<void>;
   /** Live download progress, completion, and failure. Returns an unsubscribe function. */
   subscribeModelEvents(handlers: {
     onProgress: (progress: ModelDownloadProgress) => void;

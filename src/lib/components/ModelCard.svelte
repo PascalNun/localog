@@ -14,6 +14,7 @@
   export let onCancelDownload: (model: string) => Promise<void>;
   export let onChoose: (model: string) => Promise<void>;
   export let onChooseProvider: (model: string) => Promise<void>;
+  export let onRemoveModel: (modelId: string) => Promise<void> = async () => undefined;
 
   $: bundled = option.bundled;
   $: provider = option.provider;
@@ -105,6 +106,12 @@
         disabled={selected(option) || !option.fits || !status.serverReachable}
         onclick={() => onChoose(bundled.modelId)}
         >{selected(option) ? $t.settings.modelSelected : $t.settings.useThisModel}</button
+      >
+      <button
+        class="quiet-action"
+        aria-label={$t.settings.remove}
+        title={$t.settings.remove}
+        onclick={() => onRemoveModel(bundled.modelId)}>{$t.settings.remove}</button
       >
     {:else if provider}
       <button

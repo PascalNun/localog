@@ -309,6 +309,36 @@ async fn remove_transcription_model(
     .await?
 }
 
+/// Remove an installed generation model to reclaim space. When it was the
+/// selected one, the selection is cleared rather than left pointing at a file
+/// that no longer exists; the next generation falls back to the first
+/// installed model that fits this machine.
+#[tauri::command]
+async fn remove_generation_model(
+    storage: State<'_, StorageState>,
+    model_id: String,
+) -> Result<(), String> {
+    let root = storage.root.clone();
+    off_thread(move || {
+        models::remove_model(&root, &model_id).map_err(|error| error.to_string())?;
+        let repository = WorkspaceRepository::open(&root).map_err(|error| error.code())?;
+        let selected = repository
+            .read_setting("generation.model")
+            .map_err(|error| error.code())?
+            .filter(|value| !value.is_empty());
+        if selected.as_deref() == Some(model_id.as_str()) {
+            repository
+                .write_setting("generation.model", "")
+                .map_err(|error| error.code())?;
+            repository
+                .write_setting("generation.backend", "")
+                .map_err(|error| error.code())?;
+        }
+        Ok(())
+    })
+    .await?
+}
+
 /// Download a model in the background: progress and completion arrive as events so
 /// the UI never blocks. The download is cancellable and never installs unverified bytes.
 #[tauri::command]
@@ -2396,6 +2426,7 @@ pub fn run() {
             download_transcription_model,
             cancel_transcription_download,
             remove_transcription_model,
+            remove_generation_model,
             speaker_separation_status,
             configure_speaker_runtime,
             download_speaker_models,

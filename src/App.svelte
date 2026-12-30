@@ -1248,6 +1248,15 @@
               modelError = errorMessage(error);
             }
           }}
+          onRemoveGenerationModel={async (modelId: string) => {
+            try {
+              await bridge.removeGenerationModel(modelId);
+              await refreshGenerationModels();
+              modelError = null;
+            } catch (error) {
+              modelError = errorMessage(error);
+            }
+          }}
           {defaultExport}
           onChooseDefaultExport={(format: ExportFormat) => {
             defaultExport = format;

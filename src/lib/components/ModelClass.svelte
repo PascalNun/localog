@@ -14,6 +14,7 @@
   export let onCancelDownload: (model: string) => Promise<void>;
   export let onChoose: (model: string) => Promise<void>;
   export let onChooseProvider: (model: string) => Promise<void>;
+  export let onRemoveModel: (modelId: string) => Promise<void> = async () => undefined;
 </script>
 
 <div class="model-class">
@@ -31,6 +32,7 @@
         {onCancelDownload}
         {onChoose}
         {onChooseProvider}
+        {onRemoveModel}
       />
     {/each}
   </div>

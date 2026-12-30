@@ -1163,6 +1163,14 @@ export class FakeWorkflowBridge implements WorkflowBridge {
     return this.getTranscriptionCapability();
   }
 
+  async removeGenerationModel(modelId: string): Promise<void> {
+    if (this.workspaceStore) {
+      return this.workspaceStore.removeGenerationModel(modelId);
+    }
+    // The preview cannot delete a real file; it drops the card from its lists.
+    this.fakeTerms = this.fakeTerms.filter((term) => term.modelId !== modelId);
+  }
+
   subscribeModelEvents(handlers: {
     onProgress: (progress: import('./types').ModelDownloadProgress) => void;
     onChanged: (capability: import('./types').TranscriptionCapability) => void;

@@ -179,6 +179,7 @@ export interface WorkspaceStore {
   downloadTranscriptionModel: (modelId: string) => Promise<void>;
   cancelTranscriptionDownload: (modelId: string) => Promise<void>;
   removeTranscriptionModel: (modelId: string) => Promise<TranscriptionCapability>;
+  removeGenerationModel: (modelId: string) => Promise<void>;
   subscribeModelEvents: (handlers: {
     onProgress: (progress: ModelDownloadProgress) => void;
     onChanged: (capability: TranscriptionCapability) => void;
@@ -691,6 +692,10 @@ class TauriWorkspaceStore implements WorkspaceStore {
 
   removeTranscriptionModel(modelId: string): Promise<TranscriptionCapability> {
     return invoke<TranscriptionCapability>('remove_transcription_model', { modelId });
+  }
+
+  removeGenerationModel(modelId: string): Promise<void> {
+    return invoke<void>('remove_generation_model', { modelId });
   }
 
   subscribeModelEvents(handlers: {
