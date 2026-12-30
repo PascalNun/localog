@@ -428,6 +428,20 @@
         /* Outside the app shell there is no demo view to apply. */
       });
 
+    // A screenshot run can ask for a theme. Applied to this window only,
+    // never written to localStorage, so the capture leaves the person's own
+    // choice untouched.
+    invoke<string | null>('demo_theme')
+      .then((choice) => {
+        if (choice === 'light' || choice === 'dark') {
+          theme = choice;
+          applyTheme();
+        }
+      })
+      .catch(() => {
+        /* Outside the app shell there is no demo theme to apply. */
+      });
+
     // Before anything is drawn, so nothing appears in English and then changes.
     startLanguage();
     const savedExport = localStorage.getItem('localog-default-export');

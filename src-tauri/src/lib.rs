@@ -86,6 +86,15 @@ fn demo_start_view() -> Option<String> {
     std::env::var("LOCALOG_START_VIEW").ok()
 }
 
+/// The theme a demo or screenshot run should render in, from LOCALOG_THEME
+/// ("light" or "dark"). Absent in normal runs; the interface applies it to
+/// the window without persisting it, so a capture never overwrites the
+/// choice of the person whose machine it runs on.
+#[tauri::command]
+fn demo_theme() -> Option<String> {
+    std::env::var("LOCALOG_THEME").ok()
+}
+
 /// The recording in progress, if there is one.
 ///
 /// One at a time and held here rather than in the database, because a recorder is a
@@ -2430,6 +2439,7 @@ pub fn run() {
             app_identity,
             window_environment,
             demo_start_view,
+            demo_theme,
             native_dialog::native_open_path,
             native_dialog::native_save_path,
             transcription_runtime_status,
