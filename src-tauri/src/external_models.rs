@@ -133,6 +133,7 @@ pub(crate) fn registered_file(model: &ExternalModel) -> Option<PathBuf> {
 /// part — a 14 GB file takes half a minute — so the caller runs this on a
 /// background thread; done here rather than in the command so that every
 /// caller gets the same validation.
+#[cfg(test)]
 pub(crate) fn add(
     repository: &WorkspaceRepository,
     path: &Path,

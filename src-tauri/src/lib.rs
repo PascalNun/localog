@@ -2400,7 +2400,11 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             // Resolving the OS-owned location is cheap; all filesystem and SQLite work stays off-thread.
-            let root = app.path().app_data_dir()?;
+            // LOCALOG_DATA_DIR overrides it for demos and screenshot runs, so a
+            // seeded workspace can be shown without touching the real one.
+            let root = std::env::var_os("LOCALOG_DATA_DIR")
+                .map(PathBuf::from)
+                .unwrap_or(app.path().app_data_dir()?);
             // Before anything else touches audio. A recorder that survived a crash is
             // still holding a tap, and on macOS that is the machine's sound gone until
             // somebody finds the process by hand — which happened during this
