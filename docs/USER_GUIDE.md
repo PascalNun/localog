@@ -27,8 +27,7 @@ stays until you remove it on the same page.
 
 ![Model settings](../website/screenshots/12-settings-models.png)
 
-Settings → Models shows how much memory this computer has and recommends a
-size class. Each card says what the model is, who makes it, its download size,
+Settings → Models shows how much memory this computer has and recommends a model size. Each card says what the model is, who makes it, its download size,
 and whether it is installed; installed models can be removed from their card.
 
 The app ships its own protocol runtime, so nothing else needs installing. The
@@ -62,10 +61,8 @@ and protocols together.
 file (audio or video) or recorded live in the app. Live recording captures the
 microphone and, with the operating system's permission granted, the system
 audio. On macOS that is the _Screen & System Audio Recording_ permission;
-without it, a call records as silence rather than as an error. Windows uses
-WASAPI loopback, Linux the sound server's monitor source. The Linux recorder
-has been checked with synthetic sources; a real recorded meeting on Linux is
-still unvalidated. An imported file is copied into the workspace and never
+without it, a call records as silence rather than as an error. Windows and Linux record the system sound the same way. Live recording
+on Linux is still being validated. An imported file is copied into the workspace and never
 modified.
 
 ![New meeting](../website/screenshots/04-new-meeting.png)
@@ -112,8 +109,8 @@ the document contains, not how it looks.
 
 Off until you enable it in Settings → Transcription. When on, the transcript
 labels who spoke, turn by turn. Two model files download once; the recording
-never leaves the device. The labels are provisional — rename them when you
-know who is speaking. It never blocks a transcript: without it, transcription
+never leaves the device. The labels are the app's guess — rename them when you know who is
+speaking. It never blocks a transcript: without it, transcription
 continues with generic, editable labels.
 
 ## Names & terms
@@ -158,8 +155,8 @@ per-user application-data folder. Settings → Storage shows the exact path and
 opens it in your file manager. It holds projects, meetings, recordings,
 transcripts, protocols, and downloaded models.
 
-_Free up space_ removes only the prepared audio — the mono working copies
-transcription is built from. The app rebuilds them when needed; recordings,
+_Free up space_ removes only the prepared audio — working copies the app
+rebuilds when needed. The app rebuilds them when needed; recordings,
 transcripts, and protocols are untouched. _Back up now_ writes the workspace
 as an ordinary folder you can put on a drive. Downloaded models and prepared
 audio are left out on purpose: both are rebuilt when needed.

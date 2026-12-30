@@ -10,7 +10,7 @@ refuses to do, in under a minute of reading.
 
 ## Headline
 
-Meeting protocols that never leave your Mac.
+Meeting protocols that never leave your computer.
 
 ## Sub-line
 
@@ -20,8 +20,8 @@ writes the protocol with a local model. No account, no cloud, no audio upload.
 ## Body
 
 LocaLog is a desktop app for people who run meetings and owe someone a record
-of them: project leads, team coordinators, club boards, freelancers who bill
-by the decision.
+of them: project leads, team coordinators, club boards, freelancers who need a record
+for their clients.
 
 The workflow is short. You record the meeting as it happens, or import an
 existing audio file. LocaLog transcribes it locally and separates the
