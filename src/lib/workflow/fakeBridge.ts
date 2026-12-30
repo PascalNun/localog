@@ -1171,6 +1171,12 @@ export class FakeWorkflowBridge implements WorkflowBridge {
     return this.workspaceStore?.subscribeModelEvents(handlers) ?? (() => {});
   }
 
+  subscribeExternalModelProgress(
+    onProgress: (progress: import('./types').ExternalModelHashProgress) => void,
+  ): () => void {
+    return this.workspaceStore?.subscribeExternalModelProgress(onProgress) ?? (() => {});
+  }
+
   async exportProtocol(
     meetingId: string,
     format: 'markdown' | 'text',

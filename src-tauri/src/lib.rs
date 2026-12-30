@@ -1043,11 +1043,23 @@ async fn list_external_models(
 /// registration records the path, the size and the checksum as they are now.
 #[tauri::command]
 async fn add_external_model(
+    app: tauri::AppHandle,
     storage: State<'_, StorageState>,
     path: String,
 ) -> Result<Vec<external_models::ExternalModel>, String> {
     with_repository(storage.root.clone(), move |repository| {
-        external_models::add(repository, std::path::Path::new(&path))?;
+        let progress_app = app.clone();
+        let progress_path = path.clone();
+        external_models::add_with_progress(
+            repository,
+            std::path::Path::new(&path),
+            move |percent| {
+                let _ = progress_app.emit(
+                    "external-model://progress",
+                    serde_json::json!({ "path": progress_path, "percent": percent }),
+                );
+            },
+        )?;
         Ok(external_models::list(repository)?)
     })
     .await

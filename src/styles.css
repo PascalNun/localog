@@ -1654,6 +1654,12 @@ textarea::placeholder {
   border-top: 1px solid var(--line);
 }
 
+/* The from-disk picker button sits directly above this one, so it needs
+   more air than the disclosures that follow a paragraph. */
+.advanced-disclosure.found-on-this-computer {
+  margin-top: 40px;
+}
+
 .advanced-disclosure summary {
   width: fit-content;
   color: var(--muted);

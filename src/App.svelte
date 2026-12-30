@@ -233,6 +233,8 @@
   let capability: TranscriptionCapability = { selectedPreset: 'balanced', presets: [] };
   // modelId → percent, present only while a download is in flight.
   let downloading: Record<string, number> = {};
+  // Checksum progress of the from-disk registration currently in flight.
+  let externalHashProgress: { path: string; percent: number } | null = null;
   let modelError: string | null = null;
   // Keep a download failure beside the model that failed.
   let downloadErrors: Record<string, string> = {};
@@ -460,6 +462,9 @@
         downloadErrors = { ...downloadErrors, [modelId]: errorMessage(message) };
       },
     });
+    const stopExternalHashProgress = bridge.subscribeExternalModelProgress(
+      (progress) => (externalHashProgress = progress),
+    );
     const stopSpeakerEvents = bridge.subscribeSpeakerEvents((status) => {
       speakerStatus = status;
       downloading = withoutModel(downloading, 'speaker-separation');
@@ -496,6 +501,7 @@
 
     return () => {
       stopModelEvents();
+      stopExternalHashProgress();
       stopSpeakerEvents();
       stopWorkspace();
     };
@@ -1137,6 +1143,7 @@
           {modelTerms}
           {externalModels}
           {discoveredModels}
+          hashProgress={externalHashProgress}
           {generationStatus}
           onConfigureGeneration={async (model) => {
             try {
@@ -1154,6 +1161,8 @@
               modelError = null;
             } catch (error) {
               modelError = errorMessage(error);
+            } finally {
+              externalHashProgress = null;
             }
           }}
           onRemoveExternalModel={async (id) => {

@@ -137,8 +137,18 @@ pub(crate) fn add(
     repository: &WorkspaceRepository,
     path: &Path,
 ) -> Result<ExternalModel, ExternalModelError> {
+    add_with_progress(repository, path, |_| {})
+}
+
+/// The same registration, reporting hash progress as a percentage so the
+/// interface can show the wait instead of looking stuck.
+pub(crate) fn add_with_progress(
+    repository: &WorkspaceRepository,
+    path: &Path,
+    progress: impl Fn(u32),
+) -> Result<ExternalModel, ExternalModelError> {
     let mut registered = list(repository)?;
-    let model = inspect(path, &registered)?;
+    let model = inspect(path, &registered, &progress)?;
     registered.push(model.clone());
     repository.write_setting(SETTING_KEY, &serialize(&registered))?;
     Ok(model)
@@ -315,7 +325,11 @@ fn walk(
 }
 
 /// Validate a path and hash it, without writing anything.
-fn inspect(path: &Path, registered: &[ExternalModel]) -> Result<ExternalModel, ExternalModelError> {
+fn inspect(
+    path: &Path,
+    registered: &[ExternalModel],
+    progress: &dyn Fn(u32),
+) -> Result<ExternalModel, ExternalModelError> {
     let is_gguf = path
         .extension()
         .is_some_and(|extension| extension.to_string_lossy().eq_ignore_ascii_case("gguf"));
@@ -350,23 +364,36 @@ fn inspect(path: &Path, registered: &[ExternalModel]) -> Result<ExternalModel, E
         name,
         path: path.to_string_lossy().into_owned(),
         byte_count: meta.len(),
-        sha256: sha256_of(path).map_err(|_| ExternalModelError::Unreadable)?,
+        sha256: sha256_of(path, progress).map_err(|_| ExternalModelError::Unreadable)?,
         added_at_ms: crate::storage::unix_time_millis().max(0) as u64,
     })
 }
 
 /// The checksum of a file, streamed a megabyte at a time so that a
-/// model-sized file never sits in memory whole.
-fn sha256_of(path: &Path) -> std::io::Result<String> {
+/// model-sized file never sits in memory whole. Progress is reported as a
+/// whole percentage, only when it changes — a hundred events at most for any
+/// file, however large.
+fn sha256_of(path: &Path, progress: &dyn Fn(u32)) -> std::io::Result<String> {
+    let total = fs::metadata(path)?.len();
     let mut file = File::open(path)?;
     let mut hasher = Sha256::new();
     let mut buffer = vec![0u8; 1024 * 1024];
+    let mut done = 0u64;
+    let mut reported = 0u32;
     loop {
         let read = file.read(&mut buffer)?;
         if read == 0 {
             break;
         }
         hasher.update(&buffer[..read]);
+        done += read as u64;
+        if total > 0 {
+            let percent = ((u128::from(done) * 100) / u128::from(total)) as u32;
+            if percent > reported {
+                reported = percent;
+                progress(percent);
+            }
+        }
     }
     Ok(format!("{:x}", hasher.finalize()))
 }

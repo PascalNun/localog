@@ -29,6 +29,7 @@
   export let discoveredModels: DiscoveredModel[] = [];
   export let onAddExternalModel: (path: string) => Promise<void> = async () => undefined;
   export let onRemoveExternalModel: (id: string) => Promise<void> = async () => undefined;
+  export let hashProgress: { path: string; percent: number } | null = null;
 
   $: ladder = modelLadder(terms, providerStatus.models, memoryGb);
   $: groups = memoryClasses(ladder);
@@ -75,6 +76,15 @@
       addingPath = null;
     }
   }
+
+  /// The busy label carries the live percentage once the backend reports it:
+  /// half a minute of a motionless "reading" label looks broken.
+  $: addingText =
+    addingPath === null
+      ? ''
+      : `${$t.settings.hashingModelFile}${
+          hashProgress?.path === addingPath ? ` — ${Math.round(hashProgress.percent)}%` : ''
+        }`;
 
   async function pickExternalModel() {
     const path = await openDialog({
@@ -170,10 +180,10 @@
     </div>
   {/if}
   <button class="secondary-action" disabled={addingPath !== null} onclick={pickExternalModel}>
-    {addingPath !== null ? $t.settings.hashingModelFile : $t.settings.useModelFileFromDisk}
+    {addingPath !== null ? addingText : $t.settings.useModelFileFromDisk}
   </button>
   {#if discoveredModels.length}
-    <details class="advanced-disclosure">
+    <details class="advanced-disclosure found-on-this-computer">
       <summary>{$t.settings.foundOnThisComputer}</summary>
       <div class="model-catalog">
         {#each discoveredModels as candidate (candidate.path)}
@@ -192,9 +202,7 @@
                 class="secondary-action"
                 disabled={addingPath !== null}
                 onclick={() => addExternal(candidate.path)}
-                >{addingPath === candidate.path
-                  ? $t.settings.hashingModelFile
-                  : $t.settings.addThisModel}</button
+                >{addingPath === candidate.path ? addingText : $t.settings.addThisModel}</button
               >
             </div>
           </article>

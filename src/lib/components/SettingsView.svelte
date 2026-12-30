@@ -61,6 +61,7 @@
   export let onConfigureGeneration: (model: string) => Promise<void>;
   export let onAddExternalModel: (path: string) => Promise<void> = async () => undefined;
   export let onRemoveExternalModel: (id: string) => Promise<void> = async () => undefined;
+  export let hashProgress: { path: string; percent: number } | null = null;
   export let onAcceptLicence: (modelId: string) => Promise<void>;
   export let capability: TranscriptionCapability;
   export let downloading: Record<string, number> = {};
@@ -550,6 +551,7 @@
           onChooseProvider={chooseProviderModel}
           {externalModels}
           {discoveredModels}
+          {hashProgress}
           {onAddExternalModel}
           {onRemoveExternalModel}
         />

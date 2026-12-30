@@ -26,6 +26,7 @@ import type {
   SpeakerSeparationStatus,
   ModelDownloadError,
   ModelDownloadProgress,
+  ExternalModelHashProgress,
   VocabularyDraft,
   VocabularyEntry,
   FileDropEvent,
@@ -183,6 +184,9 @@ export interface WorkspaceStore {
     onChanged: (capability: TranscriptionCapability) => void;
     onError: (error: ModelDownloadError) => void;
   }) => () => void;
+  subscribeExternalModelProgress: (
+    onProgress: (progress: ExternalModelHashProgress) => void,
+  ) => () => void;
   exportProtocol: (
     meetingId: string,
     format: 'markdown' | 'text',
@@ -715,6 +719,25 @@ class TauriWorkspaceStore implements WorkspaceStore {
     return () => {
       stopped = true;
       for (const unlisten of unlisteners) unlisten();
+    };
+  }
+
+  subscribeExternalModelProgress(
+    onProgress: (progress: ExternalModelHashProgress) => void,
+  ): () => void {
+    const pending = listen<ExternalModelHashProgress>('external-model://progress', (event) =>
+      onProgress(event.payload),
+    );
+    let stopped = false;
+    let unlistener: UnlistenFn | undefined;
+    void pending.then((unlisten) => {
+      // Listeners resolve asynchronously; honour an unsubscribe that arrived first.
+      if (stopped) unlisten();
+      else unlistener = unlisten;
+    });
+    return () => {
+      stopped = true;
+      unlistener?.();
     };
   }
 

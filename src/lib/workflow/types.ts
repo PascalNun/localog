@@ -657,6 +657,11 @@ export interface ModelDownloadProgress {
   percent: number;
 }
 
+export interface ExternalModelHashProgress {
+  path: string;
+  percent: number;
+}
+
 export interface ModelDownloadError {
   modelId: string;
   message: string;
@@ -924,6 +929,10 @@ export interface WorkflowBridge {
     onChanged: (capability: TranscriptionCapability) => void;
     onError: (error: ModelDownloadError) => void;
   }): () => void;
+  /** Live checksum progress while a model file from disk is registered. */
+  subscribeExternalModelProgress(
+    onProgress: (progress: ExternalModelHashProgress) => void,
+  ): () => void;
   exportProtocol(meetingId: string, format: 'markdown' | 'text', title: string): Promise<boolean>;
   /** The platform's own print panel, where the webview's does nothing. */
   nativePrint(): (() => Promise<void>) | undefined;
