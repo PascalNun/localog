@@ -252,7 +252,8 @@ const failures = {
     'Die lokale Laufzeit startete, war aber nie bereit. Ein sehr großes Modell auf einer langsamen Festplatte braucht Zeit; passiert es wieder, wählen Sie ein kleineres.',
   generationRuntimeStopped:
     'Die lokale Laufzeit hat sich beim Starten beendet. Die Modelldatei ist womöglich unvollständig — entfernen Sie sie und laden Sie sie erneut.',
-  generationRuntimeCancelled: 'Die lokale Laufzeit wurde abgebrochen, während das Modell noch geladen wurde.',
+  generationRuntimeCancelled:
+    'Die lokale Laufzeit wurde abgebrochen, während das Modell noch geladen wurde.',
   recorderMissing:
     'Es ist keine Aufnahmekomponente installiert. LocaLog liefert eine mit, dieser Build findet sie nicht.',
   recorderSilentAboutPermissions: 'Die Aufnahmekomponente hat nicht mitgeteilt, was sie darf.',

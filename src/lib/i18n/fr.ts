@@ -243,7 +243,8 @@ const failures = {
     'Le moteur local a démarré sans jamais devenir prêt. Un très grand modèle sur un disque lent peut être long ; si cela se reproduit, choisissez-en un plus petit.',
   generationRuntimeStopped:
     'Le moteur local s’est arrêté pendant son démarrage. Le fichier du modèle est peut-être incomplet — supprimez-le et téléchargez-le à nouveau.',
-  generationRuntimeCancelled: 'Le moteur local a été annulé pendant que le modèle se chargeait encore.',
+  generationRuntimeCancelled:
+    'Le moteur local a été annulé pendant que le modèle se chargeait encore.',
   recorderMissing:
     'Aucun enregistreur n’est installé. LocaLog en fournit un ; cette version ne le trouve pas.',
   recorderSilentAboutPermissions: 'L’enregistreur n’a pas indiqué ce qu’il est autorisé à faire.',
