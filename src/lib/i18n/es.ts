@@ -428,20 +428,19 @@ export const es: Strings = {
     /** Véase la nota en en.ts. */
     modelDescription: {
       'qwen3.5-4b':
-        'El modelo medido más rápido, unos cinco minutos para una reunión de ochenta minutos, y la elección cuando la memoria escasea. Nunca produjo la tabla de próximos pasos que pide el estilo formal.',
-      'qwen3.5-9b':
-        'Un Qwen más grande para equipos de 16 GB. Más lento que el 4B; aún no probado.',
-      'qwen3.5-27b': 'El mayor Qwen denso, para equipos de 32 GB. Aún no probado.',
-      'qwen3.8-27b': 'La generación más reciente de Qwen, para equipos de 24 GB. Aún no probado.',
+        'La opción pequeña y rápida para equipos de 8 GB — un Qwen de Alibaba. Los modelos pequeños pueden perder detalles en reuniones largas.',
+      'qwen3.5-9b': 'Un Qwen mediano de Alibaba para equipos de 16 GB.',
+      'qwen3.5-27b': 'Un Qwen grande y denso de Alibaba para equipos de 32 GB.',
+      'qwen3.8-27b': 'La generación más reciente de Qwen, de Alibaba, para equipos de 24 GB.',
       'qwen3.5-35b-a3b':
-        'Un modelo de mezcla de expertos rápido para equipos de 32 GB: necesita la memoria de un 35B pero va a la velocidad de un 3B. Aún no probado.',
+        'Un Qwen de mezcla de expertos de Alibaba para equipos de 32 GB: un archivo de 35B con solo 3B de parámetros activos por token, así que sigue siendo rápido.',
 
       'gemma4-12b':
-        'El más exacto y el más constante de los modelos medidos: en tres ejecuciones conservó de 27 a 31 de las 35 cifras de una reunión, donde el siguiente bajó hasta 6. Más lento: unos catorce minutos para una reunión de ochenta minutos.',
+        'Un Gemma de Google para equipos de 16 GB — en la compilación propia de Google a 4 bits, entrenada para ello desde el principio en lugar de comprimida después.',
       'gemma4-26b':
-        'Un modelo de mezcla de expertos rápido para equipos de 24 GB: necesita la memoria de un 26B pero va a la velocidad de un 4B. Aún no probado.',
-      'gemma4-31b': 'El mayor Gemma denso, para equipos de 32 GB. Aún no probado.',
-      'ministral-3-14b': 'Un modelo europeo más grande para equipos de 16 GB. Aún no probado.',
+        'Un Gemma de mezcla de expertos de Google para equipos de 24 GB: un archivo de 26B con 4B de parámetros activos por token.',
+      'gemma4-31b': 'El Gemma denso más grande de Google, para equipos de 32 GB.',
+      'ministral-3-14b': 'Un modelo instruct de Mistral para equipos de 16 GB.',
     },
     modelOrigin: {
       international: 'Modelo abierto internacional',

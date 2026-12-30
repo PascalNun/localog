@@ -474,19 +474,19 @@ export const en = {
      */
     modelDescription: {
       'qwen3.5-4b':
-        'The fastest measured model, at about five minutes for an eighty-minute meeting, and the choice where memory is short. It never produced the table of next steps the formal style asks for.',
-      'qwen3.5-9b': 'A larger Qwen for 16 GB machines. Slower than the 4B; not tested yet.',
-      'qwen3.5-27b': 'The largest dense Qwen, for 32 GB machines. Not tested yet.',
-      'qwen3.8-27b': 'The newest Qwen generation, for 24 GB machines. Not tested yet.',
+        'The small, quick option for 8 GB machines — a Qwen from Alibaba. Small models can miss detail in long meetings.',
+      'qwen3.5-9b': 'A mid-size Qwen from Alibaba for 16 GB machines.',
+      'qwen3.5-27b': 'A large, dense Qwen from Alibaba for 32 GB machines.',
+      'qwen3.8-27b': 'The newest Qwen generation from Alibaba, for 24 GB machines.',
       'qwen3.5-35b-a3b':
-        'A fast mixture-of-experts model for 32 GB machines: it needs the memory of a 35B model but runs at about 3B speed. Not tested yet.',
+        'A mixture-of-experts Qwen from Alibaba for 32 GB machines: a 35B file with only 3B parameters active per token, so it stays quick.',
 
       'gemma4-12b':
-        'The most accurate and the steadiest of the measured models: it kept 27 to 31 of a meeting’s 35 figures across three runs, where the next best kept as few as 6. Slower — about fourteen minutes for an eighty-minute meeting.',
+        'A Gemma from Google for 16 GB machines — in Google’s own 4-bit build, trained for it from the start rather than compressed afterwards.',
       'gemma4-26b':
-        'A fast mixture-of-experts model for 24 GB machines: it needs the memory of a 26B model but runs at about 4B speed. Not tested yet.',
-      'gemma4-31b': 'The largest dense Gemma, for 32 GB machines. Not tested yet.',
-      'ministral-3-14b': 'A larger European model for 16 GB machines. Not tested yet.',
+        'A mixture-of-experts Gemma from Google for 24 GB machines: a 26B file with 4B parameters active per token.',
+      'gemma4-31b': 'The largest dense Gemma from Google, for 32 GB machines.',
+      'ministral-3-14b': 'An instruct model from Mistral for 16 GB machines.',
     },
     modelOrigin: {
       international: 'International open model',

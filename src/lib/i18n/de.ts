@@ -455,20 +455,19 @@ export const de: Strings = {
     /** Siehe die Anmerkung in en.ts. */
     modelDescription: {
       'qwen3.5-4b':
-        'Das schnellste gemessene Modell, etwa fünf Minuten für eine achtzigminütige Besprechung, und die Wahl, wenn der Speicher knapp ist. Die Tabelle der nächsten Schritte, die der formale Stil verlangt, hat es nie erzeugt.',
-      'qwen3.5-9b':
-        'Ein größeres Qwen-Modell für 16-GB-Rechner. Langsamer als das 4B-Modell; noch nicht getestet.',
-      'qwen3.5-27b': 'Das größte dichte Qwen-Modell für 32-GB-Rechner. Noch nicht getestet.',
-      'qwen3.8-27b': 'Die neueste Qwen-Generation für 24-GB-Rechner. Noch nicht getestet.',
+        'Die kleine, schnelle Option für 8-GB-Rechner — ein Qwen von Alibaba. Kleine Modelle können in langen Besprechungen Details verlieren.',
+      'qwen3.5-9b': 'Ein mittelgroßes Qwen von Alibaba für 16-GB-Rechner.',
+      'qwen3.5-27b': 'Ein großes, dichtes Qwen von Alibaba für 32-GB-Rechner.',
+      'qwen3.8-27b': 'Die neueste Qwen-Generation von Alibaba, für 24-GB-Rechner.',
       'qwen3.5-35b-a3b':
-        'Ein schnelles Mixture-of-Experts-Modell für 32-GB-Rechner: Es braucht den Speicher eines 35B-Modells, läuft aber etwa so schnell wie ein 3B-Modell. Noch nicht getestet.',
+        'Ein Mixture-of-Experts-Qwen von Alibaba für 32-GB-Rechner: eine 35B-Datei, in der pro Token nur 3B Parameter aktiv sind — deshalb bleibt es schnell.',
 
       'gemma4-12b':
-        'Das genaueste und beständigste der gemessenen Modelle: Über drei Läufe hat es 27 bis 31 der 35 Zahlen einer Besprechung erhalten, wo das nächstbeste auf nur 6 kam. Langsamer — etwa vierzehn Minuten für eine achtzigminütige Besprechung.',
+        'Ein Gemma von Google für 16-GB-Rechner — in Googles eigener 4-Bit-Fassung, von Grund auf dafür trainiert statt nachträglich komprimiert.',
       'gemma4-26b':
-        'Ein schnelles Mixture-of-Experts-Modell für 24-GB-Rechner: Es braucht den Speicher eines 26B-Modells, läuft aber etwa so schnell wie ein 4B-Modell. Noch nicht getestet.',
-      'gemma4-31b': 'Das größte dichte Gemma-Modell für 32-GB-Rechner. Noch nicht getestet.',
-      'ministral-3-14b': 'Ein größeres europäisches Modell für 16-GB-Rechner. Noch nicht getestet.',
+        'Ein Mixture-of-Experts-Gemma von Google für 24-GB-Rechner: eine 26B-Datei mit 4B aktiven Parametern pro Token.',
+      'gemma4-31b': 'Das größte dichte Gemma von Google, für 32-GB-Rechner.',
+      'ministral-3-14b': 'Ein Instruct-Modell von Mistral für 16-GB-Rechner.',
     },
     modelOrigin: {
       international: 'Internationales offenes Modell',

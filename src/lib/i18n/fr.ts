@@ -444,21 +444,19 @@ export const fr: Strings = {
     /** Voir la note dans en.ts. */
     modelDescription: {
       'qwen3.5-4b':
-        'Le modèle mesuré le plus rapide — environ cinq minutes pour une réunion de quatre-vingts minutes — et le choix quand la mémoire est limitée. Il n’a jamais produit le tableau des prochaines étapes que le style formel demande.',
-      'qwen3.5-9b':
-        'Un Qwen plus grand pour les machines de 16 Go. Plus lent que le 4B ; pas encore testé.',
-      'qwen3.5-27b': 'Le plus grand Qwen dense, pour les machines de 32 Go. Pas encore testé.',
-      'qwen3.8-27b': 'La dernière génération Qwen, pour les machines de 24 Go. Pas encore testé.',
+        'L’option petite et rapide pour les machines de 8 Go — un Qwen d’Alibaba. Les petits modèles peuvent perdre des détails dans les longues réunions.',
+      'qwen3.5-9b': 'Un Qwen de taille moyenne d’Alibaba pour les machines de 16 Go.',
+      'qwen3.5-27b': 'Un grand Qwen dense d’Alibaba pour les machines de 32 Go.',
+      'qwen3.8-27b': 'La dernière génération de Qwen, d’Alibaba, pour les machines de 24 Go.',
       'qwen3.5-35b-a3b':
-        'Un modèle à mélange d’experts rapide pour les machines de 32 Go : il demande la mémoire d’un 35B mais tourne à la vitesse d’un 3B. Pas encore testé.',
+        'Un Qwen à mélange d’experts d’Alibaba pour les machines de 32 Go : un fichier de 35B dont seulement 3B de paramètres sont actifs par token, donc il reste rapide.',
 
       'gemma4-12b':
-        'Le plus exact et le plus régulier des modèles mesurés : sur trois exécutions, il a conservé 27 à 31 des 35 chiffres d’une réunion, là où le suivant est descendu à 6. Plus lent — environ quatorze minutes pour une réunion de quatre-vingts minutes.',
+        'Un Gemma de Google pour les machines de 16 Go — dans la version 4 bits de Google, entraînée pour dès le départ plutôt que compressée ensuite.',
       'gemma4-26b':
-        'Un modèle à mélange d’experts rapide pour les machines de 24 Go : il demande la mémoire d’un 26B mais tourne à la vitesse d’un 4B. Pas encore testé.',
-      'gemma4-31b': 'Le plus grand Gemma dense, pour les machines de 32 Go. Pas encore testé.',
-      'ministral-3-14b':
-        'Un modèle européen plus grand pour les machines de 16 Go. Pas encore testé.',
+        'Un Gemma à mélange d’experts de Google pour les machines de 24 Go : un fichier de 26B avec 4B de paramètres actifs par token.',
+      'gemma4-31b': 'Le plus grand Gemma dense de Google, pour les machines de 32 Go.',
+      'ministral-3-14b': 'Un modèle instruct de Mistral pour les machines de 16 Go.',
     },
     modelOrigin: {
       international: 'Modèle ouvert international',
