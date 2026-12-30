@@ -526,7 +526,7 @@
           </p>
         </div>
         {#if modelError}<p class="setting-error" role="alert">{modelError}</p>{/if}
-        {#if providerStatus.customEndpoint && providerStatus.selectedModel}
+        {#if providerStatus.active && providerStatus.customEndpoint && providerStatus.selectedModel}
           {#if endpointSavedModelListed}
             <p class="setting-hint" role="status">
               {$t.settings.protocolModelOnServer(providerStatus.selectedModel)}
@@ -560,6 +560,7 @@
           <div class="model-catalog">
             {#each connections as connection (connection.id)}
               {@const inUse =
+                providerStatus.active &&
                 providerStatus.customEndpoint &&
                 providerStatus.endpoint === connection.address &&
                 (providerStatus.selectedModel ?? '') === connection.model}
@@ -648,7 +649,7 @@
             {$t.settings.catalogueNote}
           </div>
         </details>
-        {#if providerStatus.customEndpoint}
+        {#if providerStatus.active && providerStatus.customEndpoint}
           <p class="setting-hint" role="status">
             {$t.settings.endpointActive(providerStatus.endpoint)}
           </p>
@@ -726,7 +727,7 @@
               </select>
             </div>
           {/if}
-          {#if providerStatus.customEndpoint && providerStatus.selectedModel}
+          {#if providerStatus.active && providerStatus.customEndpoint && providerStatus.selectedModel}
             {#if endpointSavedModelListed}
               <p class="setting-hint" role="status">
                 {$t.settings.protocolModelOnServer(providerStatus.selectedModel)}
