@@ -3757,6 +3757,39 @@ mod tests {
         (project.id, meeting.id)
     }
 
+    /// The review screen's save and reload: what a person trims and removes
+    /// is stored on the meeting row and read back unchanged, and the kept
+    /// length the screen shows is the trim window minus what was removed.
+    #[test]
+    fn recording_edits_survive_a_save_and_reload() {
+        let temporary = tempdir().unwrap();
+        let root = temporary.path();
+        let mut repository = WorkspaceRepository::open(root).unwrap();
+        let (_project, meeting) = project_with_meeting(&mut repository, root);
+
+        // Untouched edits store nothing, so an unedited meeting is
+        // indistinguishable from one made before edits existed.
+        repository
+            .set_recording_edits(&meeting, &crate::edits::Edits::default())
+            .unwrap();
+        assert!(repository.recording_edits(&meeting).unwrap().is_untouched());
+
+        let edits = crate::edits::Edits {
+            start_ms: 60_000,
+            end_ms: Some(600_000),
+            removed: vec![crate::edits::Span {
+                from_ms: 120_000,
+                to_ms: 180_000,
+            }],
+        };
+        repository.set_recording_edits(&meeting, &edits).unwrap();
+        assert_eq!(repository.recording_edits(&meeting).unwrap(), edits);
+
+        // Ten minutes trimmed to nine, with a minute dropped from the
+        // middle: eight minutes kept.
+        assert_eq!(crate::edits::kept_duration_ms(600_000, &edits), 480_000);
+    }
+
     #[test]
     fn archiving_hides_work_without_losing_it_and_it_comes_back() {
         let temporary = tempdir().unwrap();
