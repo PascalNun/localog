@@ -1,7 +1,9 @@
 # Protocol styles page copy
 
 Audience: someone wondering whether the app's output will match how their
-organization writes things down. Screenshot: `screenshots/09-styles.png`.
+organization writes things down.
+
+![Protocol styles](../screenshots/09-styles.png)
 
 ---
 
@@ -33,8 +35,8 @@ A style is text, not code: name, description, the sections it requires, and
 free instructions for the model. The styles page edits them directly, and a
 project can default to a different style than the app-wide one.
 
-## What to avoid on this page
+## Notes for the page builder
 
 - Do not rank the styles or call one "best". They answer different questions.
 - Do not promise the model follows instructions perfectly. The draft is a
-  draft; the review step is where fidelity is enforced.
+  draft; review is where fidelity happens.
