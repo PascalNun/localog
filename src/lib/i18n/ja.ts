@@ -355,7 +355,7 @@ export const ja: Strings = {
     interfaceLanguageDetail: 'LocaLog自体の言語です。各会議の言語とは別のものです。',
     application: 'アプリケーション',
     title: '設定',
-    lead: 'まず実務上の選択を。技術的な詳細は畳んだままにしてあります。',
+    lead: 'この端末でのLocaLogの動作を設定します。',
     sectionsLabel: '設定の項目',
     sectionGeneral: '一般',
     sectionModels: 'モデル',

@@ -396,7 +396,7 @@ export const en = {
       'What LocaLog itself is written in. Separate from the language of each meeting.',
     application: 'Application',
     title: 'Settings',
-    lead: 'Professional defaults first. Runtime details stay progressively disclosed.',
+    lead: 'How LocaLog works on this device.',
     sectionsLabel: 'Settings sections',
     sectionGeneral: 'General',
     sectionModels: 'Models',

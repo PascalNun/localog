@@ -359,7 +359,7 @@ export const es: Strings = {
       'El idioma de LocaLog en sí. Independiente del idioma de cada reunión.',
     application: 'Aplicación',
     title: 'Ajustes',
-    lead: 'Primero lo profesional. Los detalles técnicos siguen plegados.',
+    lead: 'Cómo funciona LocaLog en este dispositivo.',
     sectionsLabel: 'Secciones de los ajustes',
     sectionGeneral: 'General',
     sectionModels: 'Modelos',

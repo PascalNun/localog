@@ -343,7 +343,7 @@ export const ko: Strings = {
     interfaceLanguageDetail: 'LocaLog 자체의 언어입니다. 각 회의의 언어와는 별개입니다.',
     application: '응용 프로그램',
     title: '설정',
-    lead: '실무에 필요한 것을 먼저. 기술적인 세부 사항은 접어 두었습니다.',
+    lead: '이 기기에서 LocaLog가 작동하는 방식을 설정합니다.',
     sectionsLabel: '설정 항목',
     sectionGeneral: '일반',
     sectionModels: '모델',

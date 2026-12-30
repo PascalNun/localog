@@ -331,7 +331,7 @@ export const zh: Strings = {
     interfaceLanguageDetail: 'LocaLog 自身使用的语言。与每场会议的语言互不相干。',
     application: '应用程序',
     title: '设置',
-    lead: '先是实务上的取舍。技术细节仍然收起。',
+    lead: '设置 LocaLog 在此设备上的工作方式。',
     sectionsLabel: '设置分区',
     sectionGeneral: '通用',
     sectionModels: '模型',

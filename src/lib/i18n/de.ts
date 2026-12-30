@@ -385,7 +385,7 @@ export const de: Strings = {
       'In welcher Sprache LocaLog selbst geschrieben ist. Unabhängig von der Sprache der einzelnen Besprechung.',
     application: 'Anwendung',
     title: 'Einstellungen',
-    lead: 'Zuerst die fachlichen Vorgaben. Technische Details bleiben schrittweise ausgeblendet.',
+    lead: 'Wie LocaLog auf diesem Gerät funktioniert.',
     sectionsLabel: 'Bereiche der Einstellungen',
     sectionGeneral: 'Allgemein',
     sectionModels: 'Modelle',

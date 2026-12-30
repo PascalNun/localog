@@ -375,7 +375,7 @@ export const fr: Strings = {
       'La langue de LocaLog lui-même. Indépendante de la langue de chaque réunion.',
     application: 'Application',
     title: 'Réglages',
-    lead: 'D’abord les choix professionnels. Les détails techniques restent repliés.',
+    lead: 'Comment LocaLog fonctionne sur cet appareil.',
     sectionsLabel: 'Sections des réglages',
     sectionGeneral: 'Général',
     sectionModels: 'Modèles',
