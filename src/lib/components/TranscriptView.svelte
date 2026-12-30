@@ -858,8 +858,7 @@
               <button
                 class="secondary-action"
                 onclick={saveLanguage}
-                disabled={Boolean(relevantJob && relevantJob.state !== 'completed')}
-                >{$t.transcript.saveLanguage}</button
+                disabled={generationUnavailable}>{$t.transcript.saveLanguage}</button
               >
               <button class="quiet-action" onclick={() => (editingLanguage = false)}
                 >{$t.transcript.cancel}</button
@@ -867,7 +866,7 @@
             </div>{:else}<p>{meeting.language}</p>
             <button
               class="quiet-action"
-              disabled={Boolean(relevantJob && relevantJob.state !== 'completed')}
+              disabled={generationUnavailable}
               onclick={() => {
                 languageDraft = meeting.language;
                 editingLanguage = true;
@@ -877,7 +876,7 @@
           <button
             class="secondary-action rerun-transcription"
             onclick={rerunTranscription}
-            disabled={rerunning || Boolean(relevantJob && relevantJob.state !== 'completed')}
+            disabled={rerunning || generationUnavailable}
             >{rerunning ? $t.transcript.rerunPreparing : $t.transcript.rerun}</button
           >
           <small class="inspector-note">{$t.transcript.rerunNote}</small>
