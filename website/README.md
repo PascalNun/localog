@@ -79,7 +79,7 @@ The videos are annotated cuts, not live click-throughs: each view is recorded
 separately, then cut together with highlight rings and captions.
 
 1. Record scenes with `website/demo/record-scene.sh <out-dir> <name> <view>
-   [seconds]` (ffmpeg screen capture, cropped to the app window; refuses to
+[seconds]` (ffmpeg screen capture, cropped to the app window; refuses to
    record if the app window never appears).
 2. Draw the highlight rings with `website/demo/make-rings.py <out-dir>`
    (Pillow; coordinates in `RINGS` are frame pixels measured from a still).
