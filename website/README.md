@@ -17,6 +17,9 @@ All meetings, people, and projects shown are fictional, seeded by
 - `screenshots/` — 15 PNGs, dark theme, captured from the running app.
 - `screenshots/light/` — the same views in light theme (a subset: start,
   projects, transcript, protocol editor), for a website theme switch.
+- `videos/` — two captioned walkthroughs in light theme: `first-setup.mp4`
+  (16 s) and `recording-to-protocol.mp4` (35 s). No narration; the captions
+  carry the explanation, so they work muted.
 - `demo/seed.py` — builds the fictional demo workspace (projects, meetings,
   recordings, transcripts, protocols, vocabulary) inside a data directory.
 - `demo/capture.sh` — relaunches the app per view and captures its window.
@@ -69,3 +72,19 @@ real app on the same machine):
 ```sh
 LOCALOG_THEME=light website/demo/capture.sh website/screenshots/light 07-transcript
 ```
+
+## Videos
+
+The videos are annotated cuts, not live click-throughs: each view is recorded
+separately, then cut together with highlight rings and captions.
+
+1. Record scenes with `website/demo/record-scene.sh <out-dir> <name> <view>
+   [seconds]` (ffmpeg screen capture, cropped to the app window; refuses to
+   record if the app window never appears).
+2. Draw the highlight rings with `website/demo/make-rings.py <out-dir>`
+   (Pillow; coordinates in `RINGS` are frame pixels measured from a still).
+3. Assemble in FilmCraft headless (`filmcraft-cli run script.jsonl`): one
+   1440x940@30 sequence, scenes on V1 back to back, ring PNGs on V2 for the
+   scene's duration, caption tracks C1 (card text, centered) and C2 (step
+   text, bottom), then `file.exportMedia` with `burnCaptions: true` as h264.
+   The CLI binary is not part of this repository.
