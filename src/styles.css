@@ -1660,6 +1660,16 @@ textarea::placeholder {
   margin-top: 40px;
 }
 
+/* Collapsed, the disclosure is a single line with nothing under it; the next
+   section needs the air the open content provides on its own. */
+.advanced-disclosure.found-on-this-computer:not([open]) {
+  margin-bottom: 32px;
+}
+
+.found-on-this-computer .picker-row {
+  margin: 16px 0 0;
+}
+
 .advanced-disclosure summary {
   width: fit-content;
   color: var(--muted);

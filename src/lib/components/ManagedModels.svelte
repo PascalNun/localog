@@ -179,12 +179,9 @@
       {/each}
     </div>
   {/if}
-  <button class="secondary-action" disabled={addingPath !== null} onclick={pickExternalModel}>
-    {addingPath !== null ? addingText : $t.settings.useModelFileFromDisk}
-  </button>
-  {#if discoveredModels.length}
-    <details class="advanced-disclosure found-on-this-computer">
-      <summary>{$t.settings.foundOnThisComputer}</summary>
+  <details class="advanced-disclosure found-on-this-computer">
+    <summary>{$t.settings.foundOnThisComputer}</summary>
+    {#if discoveredModels.length}
       <div class="model-catalog">
         {#each discoveredModels as candidate (candidate.path)}
           <article class="model-card">
@@ -208,6 +205,11 @@
           </article>
         {/each}
       </div>
-    </details>
-  {/if}
+    {/if}
+    <p class="picker-row">
+      <button class="secondary-action" disabled={addingPath !== null} onclick={pickExternalModel}>
+        {addingPath !== null ? addingText : $t.settings.useModelFileFromDisk}
+      </button>
+    </p>
+  </details>
 </section>
