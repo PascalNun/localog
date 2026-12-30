@@ -94,6 +94,13 @@
   const workspaceStore = createNativeWorkspaceStore();
   const bridge = new FakeWorkflowBridge({ workspaceStore });
   let snapshot: WorkflowSnapshot | null = null;
+  // A cancel click should feel instant: the interface shows the job as
+  // cancelled at once while the backend stops within seconds. The override
+  // applies only while the real state is still active, so a job that finished
+  // before the cancel landed still shows its real outcome.
+  let optimisticCancels: string[] = [];
+  let lastRealSnapshot: WorkflowSnapshot | null = null;
+  const ACTIVE_JOB_STATES = ['queued', 'running', 'cancelling'];
   let route: AppRoute = { name: 'start' };
   /// What the person chose, which is not the same as what is on screen.
   ///
@@ -472,7 +479,14 @@
 
     const stopWorkspace = bridge.subscribe(
       (nextSnapshot) => {
-        snapshot = nextSnapshot;
+        lastRealSnapshot = nextSnapshot;
+        // Drop overrides whose real state has moved on; until then the
+        // interface keeps showing the cancel the person already clicked.
+        optimisticCancels = optimisticCancels.filter((id) => {
+          const job = nextSnapshot.jobs.find((candidate) => candidate.id === id);
+          return job ? ACTIVE_JOB_STATES.includes(job.state) : false;
+        });
+        snapshot = withOptimisticCancels(nextSnapshot);
         if (!locationRestored && nextSnapshot.activeMeetingId && nextSnapshot.activeRoute) {
           const restoredMeeting = nextSnapshot.meetings.find(
             (candidate) => candidate.id === nextSnapshot.activeMeetingId,
@@ -506,6 +520,37 @@
       stopWorkspace();
     };
   });
+
+  function withOptimisticCancels(next: WorkflowSnapshot): WorkflowSnapshot {
+    if (optimisticCancels.length === 0) return next;
+    const apply = (job: WorkflowSnapshot['jobs'][number]) =>
+      optimisticCancels.includes(job.id) && ACTIVE_JOB_STATES.includes(job.state)
+        ? { ...job, state: 'cancelled' as const, stage: 'cancelled' }
+        : job;
+    return {
+      ...next,
+      jobs: next.jobs.map(apply),
+      activeJob: next.activeJob ? apply(next.activeJob) : next.activeJob,
+    };
+  }
+
+  async function cancelActiveJob(meetingId: string): Promise<void> {
+    const current = snapshot;
+    const job = current?.jobs.find(
+      (candidate) =>
+        candidate.meetingId === meetingId && ACTIVE_JOB_STATES.includes(candidate.state),
+    );
+    if (!job) return;
+    optimisticCancels = [...optimisticCancels, job.id];
+    snapshot = withOptimisticCancels(current as WorkflowSnapshot);
+    try {
+      await bridge.cancelActiveJob(meetingId);
+    } catch (error) {
+      optimisticCancels = optimisticCancels.filter((id) => id !== job.id);
+      if (lastRealSnapshot) snapshot = withOptimisticCancels(lastRealSnapshot);
+      throw error;
+    }
+  }
 
   function handleCompletedJob(nextSnapshot: WorkflowSnapshot) {
     const job = nextSnapshot.activeJob;
@@ -975,7 +1020,7 @@
               speakerError = errorMessage(error);
             }
           }}
-          onCancel={() => bridge.cancelActiveJob(meeting.id)}
+          onCancel={() => cancelActiveJob(meeting.id)}
           onRetry={() => bridge.retryActiveJob(meeting.id)}
           onUpdateLanguage={(language) => bridge.updateMeetingLanguage(meeting.id, language)}
           onConfirmDuplicate={() => bridge.confirmDuplicateImport(meeting.id)}
@@ -1056,7 +1101,7 @@
           job={snapshot.jobs.find((job) => job.meetingId === meeting.id) ?? snapshot.activeJob}
           onNavigate={navigate}
           onGenerate={() => bridge.startGeneration(meeting.id)}
-          onCancel={() => bridge.cancelActiveJob(meeting.id)}
+          onCancel={() => cancelActiveJob(meeting.id)}
           onRetry={() => bridge.retryActiveJob(meeting.id)}
           onRerunTranscription={(speakers) => bridge.startTranscription(meeting.id, speakers)}
           onUpdateLanguage={(language) => bridge.updateMeetingLanguage(meeting.id, language)}

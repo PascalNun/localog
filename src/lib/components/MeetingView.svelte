@@ -97,6 +97,17 @@
       languageError = errorMessage(error);
     }
   }
+
+  let cancelError = '';
+
+  async function cancel() {
+    cancelError = '';
+    try {
+      await onCancel();
+    } catch (error) {
+      cancelError = errorMessage(error);
+    }
+  }
 </script>
 
 <main class="workspace stage-workspace" id="main-content">
@@ -151,11 +162,12 @@
   <StageRail meetingId={meeting.id} lifecycle={meeting.lifecycle} {onNavigate} />
   {#if relevantJob && relevantJob.state !== 'completed'}<ProgressPanel
       job={relevantJob}
-      {onCancel}
+      onCancel={cancel}
       {onRetry}
       {onConfirmDuplicate}
       {onReselectSource}
     />{/if}
+  {#if cancelError}<p class="form-error" role="alert">{cancelError}</p>{/if}
 
   <section class="meeting-stage">
     {#if meeting.lifecycle === 'draft' && !meeting.sourceName}

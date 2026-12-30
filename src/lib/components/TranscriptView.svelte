@@ -106,6 +106,17 @@
     }
   }
 
+  let cancelError = '';
+
+  async function cancel() {
+    cancelError = '';
+    try {
+      await onCancel();
+    } catch (cause) {
+      cancelError = errorMessage(cause);
+    }
+  }
+
   let exportMenuOpen = false;
 
   async function runExport(format: 'markdown' | 'text') {
@@ -637,12 +648,13 @@
   </header>
   {#if exportError}<p class="setting-error" role="alert">{exportError}</p>{/if}
   {#if generationError}<p class="setting-error" role="alert">{generationError}</p>{/if}
+  {#if cancelError}<p class="setting-error" role="alert">{cancelError}</p>{/if}
   {#if styleError}<p class="setting-error" role="alert">{styleError}</p>{/if}
 
   <StageRail meetingId={meeting.id} lifecycle={meeting.lifecycle} {onNavigate} />
   {#if relevantJob && relevantJob.state !== 'completed'}<ProgressPanel
       job={relevantJob}
-      {onCancel}
+      onCancel={cancel}
       {onRetry}
     />{/if}
 
