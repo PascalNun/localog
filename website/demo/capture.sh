@@ -8,7 +8,7 @@
 # The data directory must live inside the app's own application-data folder so
 # the audio player can reach the recordings (the asset protocol only serves
 # from there). One exception: the storage page prints the workspace path, so
-# shot 15 runs against NEUTRAL_DATA, a copy of the seeded directory at a path
+# the storage shot runs against NEUTRAL_DATA, a copy of the seeded directory at a path
 # that does not name the person capturing. Copy the seeded directory there
 # first: cp -R "$DATA" "$NEUTRAL_DATA"
 #
@@ -26,7 +26,6 @@ mkdir -p "$OUT"
 
 M1=$(sqlite3 "$DB" "SELECT id FROM meetings WHERE title LIKE 'Board meeting%'")
 M3=$(sqlite3 "$DB" "SELECT id FROM meetings WHERE title LIKE 'Spring fair%'")
-M4=$(sqlite3 "$DB" "SELECT id FROM meetings WHERE title LIKE 'Repair Café%'")
 P1=$(sqlite3 "$DB" "SELECT id FROM projects WHERE name='Riverside Community Center'")
 
 # name|view|data directory override (empty means the default DATA)
@@ -39,14 +38,13 @@ SHOTS=(
   "06-recording-review|recording-review:$M3|"
   "07-transcript|transcript:$M1|"
   "08-protocol-formal|protocol:$M1|"
-  "09-protocol-working-note|protocol:$M4|"
-  "10-styles|styles|"
-  "11-vocabulary|vocabulary|"
-  "12-settings-general|settings:General|"
-  "13-settings-models|settings:Models|"
-  "14-settings-transcription|settings:Transcription|"
-  "15-settings-storage|settings:Storage|$NEUTRAL_DATA"
-  "16-settings-appearance|settings:Appearance|"
+  "09-styles|styles|"
+  "10-vocabulary|vocabulary|"
+  "11-settings-general|settings:General|"
+  "12-settings-models|settings:Models|"
+  "13-settings-transcription|settings:Transcription|"
+  "14-settings-storage|settings:Storage|$NEUTRAL_DATA"
+  "15-settings-appearance|settings:Appearance|"
 )
 
 for shot in "${SHOTS[@]}"; do

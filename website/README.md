@@ -11,7 +11,9 @@ All meetings, people, and projects shown are fictional, seeded by
 - `copy/workflow.md` — the six workflow steps, each naming its screenshot.
 - `copy/styles.md` — the three protocol styles and custom styles.
 - `copy/settings.md` — the five settings sections, one screenshot each.
-- `screenshots/` — 16 PNGs, dark theme, captured from the running app.
+- `screenshots/` — 15 PNGs, dark theme, captured from the running app.
+- `screenshots/light/` — the same views in light theme (a subset: start,
+  projects, transcript, protocol editor), for a website theme switch.
 - `demo/seed.py` — builds the fictional demo workspace (projects, meetings,
   recordings, transcripts, protocols, vocabulary) inside a data directory.
 - `demo/capture.sh` — relaunches the app per view and captures its window.
@@ -45,17 +47,22 @@ waveforms and players look alive without containing real voices.
 
 ## Re-capturing
 
-`website/demo/capture.sh [output-dir] [name-filter]` captures all 16 views,
+`website/demo/capture.sh [output-dir] [name-filter]` captures all 15 views,
 or only those whose name contains the filter. It needs the debug binary at
 `src-tauri/target/debug/localog` and a running frontend dev server.
 
-The storage screenshot (`15-settings-storage`) shows the workspace path, so
+The storage screenshot (`14-settings-storage`) shows the workspace path, so
 it runs against a copy of the demo directory at a neutral path
 (`/Users/Shared/localog-demo` by default, override with
 `LOCALOG_NEUTRAL_DATA_DIR`). Copy the seeded directory there before
 capturing: `cp -R <demo-dir> /Users/Shared/localog-demo`. A path containing
 the capturing person's home directory must never be committed.
 
-The theme follows the system appearance; the current set was captured in dark
-mode. Capturing a light set means switching the system appearance first —
-the choice is stored per webview origin and shared between app instances.
+Without `LOCALOG_THEME` the theme follows the system appearance; the main set
+was captured in dark mode. A capture run can force a theme for its own window
+only, without writing the choice to localStorage (which is shared with the
+real app on the same machine):
+
+```sh
+LOCALOG_THEME=light website/demo/capture.sh website/screenshots/light 07-transcript
+```

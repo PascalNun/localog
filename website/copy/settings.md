@@ -9,13 +9,13 @@ Settings has five sections. The honest summary: almost everything has a
 working default, and the two things worth your attention are the protocol
 model (Models) and where your data lives (Storage).
 
-## General — `screenshots/12-settings-general.png`
+## General — `screenshots/11-settings-general.png`
 
 The language the app itself is written in (eight are shipped), separate from
 the language of each meeting, and the export format the protocol editor
 offers first. Both are preferences, not workflow decisions.
 
-## Models — `screenshots/13-settings-models.png`
+## Models — `screenshots/12-settings-models.png`
 
 The model that writes protocol drafts. LocaLog reports how much memory this
 computer has and recommends a size class; the list says what each model is,
@@ -30,7 +30,7 @@ this computer and offers them. Instead of a local model, an OpenAI-compatible
 endpoint can be connected; its API key is stored in the system keychain, not
 in the workspace.
 
-## Transcription — `screenshots/14-settings-transcription.png`
+## Transcription — `screenshots/13-settings-transcription.png`
 
 Three quality presets — Fast, Balanced, Accurate — trading speed and memory
 against accuracy. The chosen model downloads on first use and stays. Speaker
@@ -38,7 +38,7 @@ differentiation is optional: when on, the transcript labels who spoke; it
 never blocks a transcript, and labels stay editable during review. Advanced
 details holds the runtime configuration for people who need it.
 
-## Storage — `screenshots/15-settings-storage.png`
+## Storage — `screenshots/14-settings-storage.png`
 
 Where the workspace lives: an ordinary folder inside the app's data directory,
 openable in the Finder, with a breakdown of what takes the space. "Free up
@@ -47,7 +47,7 @@ is built from — which the app rebuilds whenever needed; recordings,
 transcripts and protocols are untouched. Backup writes the whole workspace as
 an ordinary folder you can put on a drive.
 
-## Appearance — `screenshots/16-settings-appearance.png`
+## Appearance — `screenshots/15-settings-appearance.png`
 
 Theme: automatic (follows the Mac), light, or dark.
 

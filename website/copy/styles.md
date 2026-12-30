@@ -1,7 +1,7 @@
 # Protocol styles page copy
 
 Audience: someone wondering whether the app's output will match how their
-organization writes things down. Screenshot: `screenshots/10-styles.png`.
+organization writes things down. Screenshot: `screenshots/09-styles.png`.
 
 ---
 

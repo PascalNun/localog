@@ -47,11 +47,11 @@ and a player that jumps to any passage.
 
 Passages the model was unsure about are marked — "Show unclear passages"
 lists them. Names are the classic failure: the transcript offers the names it
-heard, and your project's Names & terms list (`screenshots/11-vocabulary.png`)
+heard, and your project's Names & terms list (`screenshots/10-vocabulary.png`)
 tells it how to spell them. Speakers can be renamed once and stay renamed.
 Every segment is editable; nothing is locked because a model produced it.
 
-## 5. The protocol is a draft you finish — `screenshots/08-protocol-formal.png`, `screenshots/09-protocol-working-note.png`
+## 5. The protocol is a draft you finish — `screenshots/08-protocol-formal.png`
 
 With the transcript settled, you pick a protocol style and generate. A local
 language model reads the transcript and writes the draft in seconds to a
