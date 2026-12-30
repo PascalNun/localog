@@ -72,6 +72,8 @@ function mockStore(overrides: Partial<WorkspaceStore> = {}): WorkspaceStore {
     markProtocolReviewed: vi.fn<WorkspaceStore['markProtocolReviewed']>(),
     restoreProtocolRevision: vi.fn<WorkspaceStore['restoreProtocolRevision']>(),
     saveWorkspaceLocation: vi.fn<WorkspaceStore['saveWorkspaceLocation']>(),
+    getRecordingReview: vi.fn<WorkspaceStore['getRecordingReview']>().mockResolvedValue(null),
+    setRecordingEdits: vi.fn<WorkspaceStore['setRecordingEdits']>(),
     subscribe: vi.fn<WorkspaceStore['subscribe']>().mockResolvedValue(() => undefined),
     ...overrides,
   } as WorkspaceStore;

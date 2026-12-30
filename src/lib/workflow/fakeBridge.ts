@@ -1090,9 +1090,11 @@ export class FakeWorkflowBridge implements WorkflowBridge {
     return this.workspaceStore?.subscribeSpeakerEvents(handler) ?? (() => {});
   }
 
-  // A recording's shape, invented for the preview: a quiet start, speech in the
-  // middle with the pauses a meeting really has, and a quiet end.
+  // The desktop shell reads the real recording. Only the browser preview invents
+  // a shape: a quiet start, speech in the middle with the pauses a meeting really
+  // has, and a quiet end.
   async getRecordingReview(meetingId: string): Promise<RecordingReview | null> {
+    if (this.workspaceStore) return this.workspaceStore.getRecordingReview(meetingId);
     const durationMs = 74 * 60 * 1000;
     const buckets = 1200;
     const waveform = Array.from({ length: buckets }, (_, index) => {
@@ -1113,6 +1115,7 @@ export class FakeWorkflowBridge implements WorkflowBridge {
   }
 
   async setRecordingEdits(meetingId: string, edits: RecordingEdits): Promise<void> {
+    if (await this.durable((store) => store.setRecordingEdits(meetingId, edits))) return;
     this.recordingEdits.set(meetingId, edits);
   }
 

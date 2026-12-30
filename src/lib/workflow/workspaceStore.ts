@@ -174,6 +174,8 @@ export interface WorkspaceStore {
   downloadSpeakerModels: () => Promise<void>;
   subscribeSpeakerEvents: (handler: (status: SpeakerSeparationStatus) => void) => () => void;
   getMeetingAudio: (meetingId: string) => Promise<MeetingAudio | null>;
+  getRecordingReview: (meetingId: string) => Promise<RecordingReview | null>;
+  setRecordingEdits: (meetingId: string, edits: RecordingEdits) => Promise<void>;
   getTranscriptionCapability: () => Promise<TranscriptionCapability>;
   setTranscriptionPreset: (preset: TranscriptionPreset) => Promise<TranscriptionCapability>;
   downloadTranscriptionModel: (modelId: string) => Promise<void>;
