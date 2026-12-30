@@ -38,9 +38,8 @@ folder you can open in the Finder, back up, or move to another computer.
 
 ## Status
 
-Early alpha, version 0.0.3. I use the macOS build every day; the Linux and
-Windows builds exist but have barely been tested outside CI. Free and open
-source under the GNU GPL v3 — the source is on GitHub.
+Early alpha, version 0.0.3. Free and open source under the GNU GPL v3 — the
+source is on GitHub.
 
 ## Notes for the page builder
 

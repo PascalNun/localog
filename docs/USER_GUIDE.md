@@ -5,10 +5,7 @@ and knowing what happens to your data. For what LocaLog is for, read the
 [README](../README.md); for how it is built, the [documentation index](README.md)
 lists the deeper documents.
 
-LocaLog is an early alpha (0.0.3). I use the macOS build every day. The Linux
-and Windows builds exist, but they have had little testing outside CI. The
-[release notes](releases/v0.0.3-alpha.md) list what is still untested — read
-them before you rely on the output.
+LocaLog is an early alpha (0.0.3).
 
 ## First setup
 

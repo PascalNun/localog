@@ -27,11 +27,11 @@ who makes it, what it costs in download and memory, and whether it is
 installed. Downloads happen once and stay on this device; installed models
 can be removed again from the same card.
 
-Two things the page also says, and means: a model that fits your memory can
-still write a weak protocol, so review the first draft; and a model can be a
-file you already have — the Models page finds GGUF files on this computer and
-offers them. Instead of a local model, an OpenAI-compatible endpoint can be
-connected; its API key is stored in the system keychain, not in the workspace.
+A model that fits your memory can still write a weak protocol, so review the
+first draft before sharing it. A model can also be a file you already have —
+the Models page finds GGUF files on this computer and offers them. Instead of
+a local model, an OpenAI-compatible endpoint can be connected; its API key is
+stored in the system keychain, not in the workspace.
 
 ## Transcription
 
