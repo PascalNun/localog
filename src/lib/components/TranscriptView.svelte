@@ -93,6 +93,19 @@
     }
   }
 
+  // A refusal before the job exists — no model, not enough memory — never
+  // reaches the job error panel, so it is shown here rather than swallowed.
+  let generationError = '';
+
+  async function generate() {
+    generationError = '';
+    try {
+      await onGenerate();
+    } catch (cause) {
+      generationError = errorMessage(cause);
+    }
+  }
+
   let exportMenuOpen = false;
 
   async function runExport(format: 'markdown' | 'text') {
@@ -607,7 +620,7 @@
                next step, and the stage rail above already says where the work is.
                Grouped with the style button so the two always sit side by side on one
                row, at the same height — the row wrapping must never separate them. -->
-            <button class="primary-action" onclick={onGenerate} disabled={generationUnavailable}
+            <button class="primary-action" onclick={generate} disabled={generationUnavailable}
               >{$t.transcript.generateProtocol} <Icon name="arrow" /></button
             >
           </div>
@@ -615,7 +628,7 @@
           <!-- The same action as the bar below the transcript, where the reading ends.
              A long transcript should not have to be scrolled to its foot to find the
              next step, and the stage rail above already says where the work is. -->
-          <button class="primary-action" onclick={onGenerate} disabled={generationUnavailable}
+          <button class="primary-action" onclick={generate} disabled={generationUnavailable}
             >{$t.transcript.generateProtocol} <Icon name="arrow" /></button
           >
         {/if}
@@ -623,6 +636,7 @@
     </div>
   </header>
   {#if exportError}<p class="setting-error" role="alert">{exportError}</p>{/if}
+  {#if generationError}<p class="setting-error" role="alert">{generationError}</p>{/if}
   {#if styleError}<p class="setting-error" role="alert">{styleError}</p>{/if}
 
   <StageRail meetingId={meeting.id} lifecycle={meeting.lifecycle} {onNavigate} />
@@ -773,7 +787,7 @@
                   : $t.transcript.revisionSaved}</strong
           ><small>{$t.transcript.speakerHint}</small>
         </div>
-        <button class="primary-action" onclick={onGenerate} disabled={generationUnavailable}
+        <button class="primary-action" onclick={generate} disabled={generationUnavailable}
           >{$t.transcript.generateProtocol} <Icon name="arrow" /></button
         >
       </footer>
