@@ -231,6 +231,7 @@ const failures = {
     'El motor local se ha iniciado pero nunca ha estado listo. Un modelo muy grande en un disco lento puede tardar; si vuelve a ocurrir, elija uno más pequeño.',
   generationRuntimeStopped:
     'El motor local se ha detenido durante el arranque. Puede que el archivo del modelo esté incompleto: quítelo y descárguelo de nuevo.',
+  generationRuntimeCancelled: 'El motor local se canceló mientras el modelo aún se estaba cargando.',
   recorderMissing:
     'No hay ningún grabador instalado. LocaLog incluye uno; esta versión no lo encuentra.',
   recorderSilentAboutPermissions: 'El grabador no ha dicho qué tiene permitido hacer.',

@@ -240,6 +240,7 @@ const failures = {
     'Il motore locale è partito ma non è mai stato pronto. Un modello molto grande su un disco lento può richiedere tempo; se accade di nuovo, ne scelga uno più piccolo.',
   generationRuntimeStopped:
     'Il motore locale si è fermato durante l’avvio. Il file del modello potrebbe essere incompleto: lo rimuova e lo scarichi di nuovo.',
+  generationRuntimeCancelled: 'Il motore locale è stato annullato mentre il modello si stava ancora caricando.',
   recorderMissing:
     'Non è installato alcun registratore. LocaLog ne fornisce uno; questa build non lo trova.',
   recorderSilentAboutPermissions: 'Il registratore non ha detto che cosa gli è consentito fare.',

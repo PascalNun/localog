@@ -1501,14 +1501,20 @@ fn execute_generation(
                 // machine's memory and this model's size. It is a launch flag
                 // rather than a request option, so a server that starts at all
                 // is a server that fits.
-                let server = crate::llama::start(&crate::llama::ServerRequest {
-                    model,
-                    context_tokens: request.context_tokens,
-                    gpu_layers: None,
-                })
-                .map_err(|failure| ProcessingError::Runtime {
-                    code: "provider_unavailable",
-                    message: failure.code(),
+                let server = crate::llama::start(
+                    &crate::llama::ServerRequest {
+                        model,
+                        context_tokens: request.context_tokens,
+                        gpu_layers: None,
+                    },
+                    cancellation,
+                )
+                .map_err(|failure| match failure {
+                    crate::llama::StartFailure::Cancelled => ProcessingError::Cancelled,
+                    other => ProcessingError::Runtime {
+                        code: "provider_unavailable",
+                        message: other.code(),
+                    },
                 })?;
                 provider::OllamaProvider::llama_at(server.base_url().to_string())
                     .generate(&request, cancellation, &mut provider_progress)

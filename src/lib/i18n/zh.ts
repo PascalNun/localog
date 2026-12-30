@@ -217,6 +217,7 @@ const failures = {
   generationRuntimeNeverReady:
     '本地运行环境已启动，但始终未就绪。超大模型在较慢的磁盘上加载会很久；若再次出现，请改选较小的模型。',
   generationRuntimeStopped: '本地运行环境在启动过程中停止。模型文件可能不完整——请删除后重新下载。',
+  generationRuntimeCancelled: '模型加载期间本地运行环境已取消。',
   recorderMissing: '未安装录音器。LocaLog 自带一个，但此版本找不到它。',
   recorderSilentAboutPermissions: '录音器未说明自己被允许做什么。',
   recorderCannotReportPermissions: '此录音器无法报告自己被允许做什么。',

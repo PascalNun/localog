@@ -223,6 +223,7 @@ const failures = {
     '로컬 실행 환경이 시작되었지만 준비 상태가 되지 않았습니다. 아주 큰 모델을 느린 디스크에서 읽으면 오래 걸릴 수 있습니다. 다시 발생하면 더 작은 모델을 선택하십시오.',
   generationRuntimeStopped:
     '로컬 실행 환경이 시작 도중 멈췄습니다. 모델 파일이 불완전할 수 있습니다. 삭제한 뒤 다시 내려받으십시오.',
+  generationRuntimeCancelled: '모델을 로드하는 도중 로컬 실행 환경이 취소되었습니다.',
   recorderMissing: '설치된 녹음기가 없습니다. LocaLog에 포함되어 있으나 이 빌드가 찾지 못했습니다.',
   recorderSilentAboutPermissions: '녹음기가 무엇이 허용되었는지 밝히지 않았습니다.',
   recorderCannotReportPermissions: '이 녹음기는 무엇이 허용되었는지 알릴 수 없습니다.',

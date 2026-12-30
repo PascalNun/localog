@@ -6398,11 +6398,14 @@ mod against_a_chat_completions_server {
     #[ignore = "requires a local GGUF model and bundled llama-server"]
     fn generates_a_protocol_with_the_real_bundled_engine() {
         let model = std::env::var_os("LOCALOG_SMOKE_GGUF").expect("set LOCALOG_SMOKE_GGUF");
-        let server = crate::llama::start(&crate::llama::ServerRequest {
-            model: model.into(),
-            context_tokens: 16384,
-            gpu_layers: Some(0),
-        })
+        let server = crate::llama::start(
+            &crate::llama::ServerRequest {
+                model: model.into(),
+                context_tokens: 16384,
+                gpu_layers: Some(0),
+            },
+            &std::sync::atomic::AtomicBool::new(false),
+        )
         .expect("the bundled server starts");
         let provider = OllamaProvider::llama_at(server.base_url().to_string());
         let mut request = super::tests::synthetic_request(1, 1);

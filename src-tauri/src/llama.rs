@@ -21,6 +21,7 @@ use std::io::ErrorKind;
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 /// What the generation runtime is called, most preferred first.
@@ -68,6 +69,8 @@ pub(crate) enum StartFailure {
     NeverReady,
     /// It started and then stopped on its own.
     Stopped(Option<i32>),
+    /// The person cancelled while the model was still loading.
+    Cancelled,
 }
 
 impl StartFailure {
@@ -80,6 +83,7 @@ impl StartFailure {
             Self::LaunchFailed(_) => "generationRuntimeNotStarted".into(),
             Self::NeverReady => "generationRuntimeNeverReady".into(),
             Self::Stopped(_) => "generationRuntimeStopped".into(),
+            Self::Cancelled => "generationRuntimeCancelled".into(),
         }
     }
 }
@@ -97,6 +101,7 @@ impl std::fmt::Display for StartFailure {
                 formatter,
                 "generation runtime stopped with status {status:?}"
             ),
+            Self::Cancelled => write!(formatter, "generation runtime start was cancelled"),
         }
     }
 }
@@ -142,14 +147,22 @@ fn free_port() -> Option<u16> {
 }
 
 /// Start a server for one model and wait until it will answer.
-pub(crate) fn start(request: &ServerRequest) -> Result<Server, StartFailure> {
+///
+/// The cancellation flag is honoured while the model loads: loading a large
+/// model can take a minute, and a cancel that only takes effect afterwards
+/// feels like the button did nothing. Dropping the server kills the child.
+pub(crate) fn start(
+    request: &ServerRequest,
+    cancellation: &AtomicBool,
+) -> Result<Server, StartFailure> {
     let executable = server_path().ok_or(StartFailure::Missing)?;
-    start_with(&executable, request)
+    start_with(&executable, request, cancellation)
 }
 
 pub(crate) fn start_with(
     executable: &Path,
     request: &ServerRequest,
+    cancellation: &AtomicBool,
 ) -> Result<Server, StartFailure> {
     let port = free_port().ok_or(StartFailure::NoPort)?;
     let mut command = crate::process::command(executable);
@@ -181,12 +194,12 @@ pub(crate) fn start_with(
 
     let base_url = format!("http://127.0.0.1:{port}");
     let mut server = Server { child, base_url };
-    wait_until_ready(&mut server)?;
+    wait_until_ready(&mut server, cancellation)?;
     Ok(server)
 }
 
-/// Ask until it answers, it dies, or the deadline passes.
-fn wait_until_ready(server: &mut Server) -> Result<(), StartFailure> {
+/// Ask until it answers, it dies, the person cancels, or the deadline passes.
+fn wait_until_ready(server: &mut Server, cancellation: &AtomicBool) -> Result<(), StartFailure> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(2)))
         .build()
@@ -194,6 +207,9 @@ fn wait_until_ready(server: &mut Server) -> Result<(), StartFailure> {
     let health = format!("{}/health", server.base_url);
     let deadline = Instant::now() + READY_WITHIN;
     while Instant::now() < deadline {
+        if cancellation.load(Ordering::Acquire) {
+            return Err(StartFailure::Cancelled);
+        }
         // A server that stopped will never become ready, and waiting the full
         // three minutes to say so helps nobody.
         if let Ok(Some(status)) = server.child.try_wait() {
@@ -229,10 +245,33 @@ mod tests {
             context_tokens: 16_384,
             gpu_layers: None,
         };
-        let Err(failure) = start_with(absent, &request) else {
+        let Err(failure) = start_with(absent, &request, &AtomicBool::new(false)) else {
             panic!("there is nothing at that path to start");
         };
         assert_eq!(failure.code(), "generationRuntimeMissing");
+    }
+
+    /// A cancel that arrives while the model is still loading stops the wait
+    /// rather than running out the three-minute deadline. The stand-in server
+    /// is one that stays alive but never answers health.
+    #[test]
+    fn a_cancel_during_start_is_honoured() {
+        let stand_in = Path::new("/usr/bin/yes");
+        if !stand_in.exists() {
+            return;
+        }
+        let request = ServerRequest {
+            model: PathBuf::from("/nonexistent/model.gguf"),
+            context_tokens: 16_384,
+            gpu_layers: None,
+        };
+        let cancellation = AtomicBool::new(true);
+        let began = Instant::now();
+        let Err(failure) = start_with(stand_in, &request, &cancellation) else {
+            panic!("a pre-set cancellation should stop the wait");
+        };
+        assert!(matches!(failure, StartFailure::Cancelled), "{failure:?}");
+        assert!(began.elapsed() < Duration::from_secs(5));
     }
 
     /// Every failure carries a code the interface can render. A new variant
@@ -245,6 +284,7 @@ mod tests {
             StartFailure::LaunchFailed("x".into()),
             StartFailure::NeverReady,
             StartFailure::Stopped(Some(1)),
+            StartFailure::Cancelled,
         ] {
             let code = failure.code();
             assert!(!code.is_empty(), "{failure:?}");
@@ -275,7 +315,7 @@ mod against_the_real_runtime {
             context_tokens: 16_384,
             gpu_layers: None,
         };
-        let Err(failure) = start_with(&executable, &request) else {
+        let Err(failure) = start_with(&executable, &request, &AtomicBool::new(false)) else {
             panic!("a server with no model should not become ready");
         };
         assert_eq!(failure.code(), "generationRuntimeStopped", "{failure:?}");
