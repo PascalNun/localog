@@ -6,7 +6,7 @@
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::fmt::{Display, Formatter};
-use std::fs::{self, File};
+use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -777,21 +777,6 @@ pub(crate) fn remove_model(root: &Path, model_id: &str) -> Result<(), ModelError
     }
 }
 
-/// Drop staged downloads abandoned by a crash or force quit. A `.part` file is never
-/// resumable, so keeping it would only consume space invisibly.
-pub(crate) fn discard_staged_downloads(root: &Path) {
-    let directory = models_dir(root);
-    let Ok(entries) = fs::read_dir(&directory) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if path.extension().is_some_and(|value| value == "part") {
-            let _ = fs::remove_file(path);
-        }
-    }
-}
-
 fn require_licence_acceptance(root: &Path, model: &ModelSpec) -> Result<(), ModelError> {
     if model.acceptance_required && !accepted_licences(root).iter().any(|(id, _)| id == model.id) {
         return Err(ModelError::LicenceNotAccepted);
@@ -802,8 +787,8 @@ fn require_licence_acceptance(root: &Path, model: &ModelSpec) -> Result<(), Mode
 /// Download a model into app-managed storage: stream to a staged file, hash while
 /// writing, verify size + digest, then atomically install. Reports 0..=100 percent
 /// and observes cancellation between chunks. An interrupted download leaves no
-/// visible model — the staged file is removed and the final path is never written
-/// until the bytes are verified.
+/// visible model — its partial bytes stay in the staged file so the next attempt
+/// resumes them, and the final path is never written until the bytes are verified.
 pub(crate) fn download_model(
     root: &Path,
     model_id: &str,
@@ -829,21 +814,25 @@ pub(crate) fn download_model(
         return Ok(());
     }
 
+    let staged = directory.join(format!("{}.part", model.file_name));
+    let already = fs::metadata(&staged).map(|meta| meta.len()).unwrap_or(0);
     if let Some(available) = available_bytes(&directory)
-        && available < model.byte_count
+        && available < model.byte_count.saturating_sub(already)
     {
         return Err(ModelError::NotEnoughSpace {
-            needed: model.byte_count,
+            needed: model.byte_count.saturating_sub(already),
             available,
         });
     }
 
-    let staged = directory.join(format!("{}.part", model.file_name));
-    let _ = fs::remove_file(&staged);
     let result = stream_to_staged(model, &staged, cancellation, &mut progress);
-    if result.is_err() {
-        let _ = fs::remove_file(&staged);
-        return result;
+    if let Err(error) = result {
+        // The partial file is kept so the next attempt resumes it; only bytes
+        // that failed verification are corrupt and must not poison a retry.
+        if matches!(error, ModelError::VerifyFailed) {
+            let _ = fs::remove_file(&staged);
+        }
+        return Err(error);
     }
 
     // The staged file is already verified and flushed to disk by the writer, which
@@ -875,18 +864,66 @@ fn stream_to_staged(
         .timeout_recv_response(Some(Duration::from_secs(600)))
         .build()
         .into();
-    let response = agent
-        .get(model.url)
+
+    // Bytes an earlier attempt already fetched are kept: the request asks only
+    // for what is missing, so a dropped connection costs seconds rather than
+    // the whole download. A part holding more bytes than the model has cannot
+    // be a prefix of it and is discarded.
+    let mut existing = fs::metadata(staged).map(|meta| meta.len()).unwrap_or(0);
+    if model.byte_count > 0 && existing > model.byte_count {
+        let _ = fs::remove_file(staged);
+        existing = 0;
+    }
+
+    // The checksum must cover the whole file, so the kept bytes are hashed
+    // before the new tail is appended to them.
+    let mut hasher = Sha256::new();
+    if existing > 0 {
+        hash_file_into(staged, &mut hasher)?;
+        if model.byte_count > 0 && existing == model.byte_count {
+            // An earlier attempt fetched every byte but never installed them.
+            if format!("{:x}", hasher.clone().finalize()) == model.sha256 {
+                return Ok(());
+            }
+            let _ = fs::remove_file(staged);
+            existing = 0;
+            hasher = Sha256::new();
+        }
+    }
+
+    let mut request = agent.get(model.url);
+    if existing > 0 {
+        request = request.header("Range", format!("bytes={existing}-"));
+    }
+    let response = request
         .call()
         .map_err(|error| ModelError::Network(truncate(&error.to_string(), 200)))?;
-    let mut reader = response.into_parts().1.into_reader();
 
-    let mut file = File::create(staged)?;
-    let mut hasher = Sha256::new();
+    // A server that ignores the Range header answers 200 with the whole file;
+    // appending that to the kept bytes would corrupt the file, so start over.
+    let resuming = existing > 0 && response.status().as_u16() == 206;
+    if existing > 0 && !resuming {
+        let _ = fs::remove_file(staged);
+        existing = 0;
+        hasher = Sha256::new();
+    }
+    let expected_body = response
+        .headers()
+        .get("content-length")
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.parse::<u64>().ok());
+
+    let mut reader = response.into_parts().1.into_reader();
+    let mut file = if resuming {
+        OpenOptions::new().append(true).open(staged)?
+    } else {
+        File::create(staged)?
+    };
     let mut buffer = vec![0u8; 1024 * 1024];
-    let mut written: u64 = 0;
-    let mut last_percent = 0u8;
-    progress(0);
+    let mut written = existing;
+    let session_start = written;
+    let mut last_percent = percent_of(model.byte_count, written);
+    progress(last_percent.min(99));
     loop {
         if cancellation.load(Ordering::Acquire) {
             return Err(ModelError::Cancelled);
@@ -900,17 +937,24 @@ fn stream_to_staged(
         hasher.update(&buffer[..read]);
         file.write_all(&buffer[..read])?;
         written += read as u64;
-        if model.byte_count > 0 {
-            // f64 ratio keeps this a plain proportion; byte_count is non-zero here.
-            let percent =
-                ((written.min(model.byte_count) as f64 / model.byte_count as f64) * 100.0) as u8;
-            if percent != last_percent {
-                last_percent = percent;
-                progress(percent.min(99));
-            }
+        let percent = percent_of(model.byte_count, written);
+        if percent != last_percent {
+            last_percent = percent;
+            progress(percent.min(99));
         }
     }
     file.flush()?;
+
+    // A connection that dies mid-body looks like a clean end of stream. When
+    // the server promised a length, falling short of it is a dropped transfer
+    // — not corrupt bytes — so the partial file is kept for the next attempt.
+    if let Some(expected) = expected_body
+        && written - session_start < expected
+    {
+        return Err(ModelError::Network(
+            "connection closed before the response completed".into(),
+        ));
+    }
 
     let digest = format!("{:x}", hasher.finalize());
     if written != model.byte_count || digest != model.sha256 {
@@ -923,6 +967,29 @@ fn stream_to_staged(
     // verified. fsync on a read-only descriptor is legal on macOS and Linux, which
     // is why this only ever failed on one of the three.
     file.sync_all()?;
+    Ok(())
+}
+
+/// The running percentage of a download, from bytes already on disk included.
+fn percent_of(byte_count: u64, written: u64) -> u8 {
+    if byte_count == 0 {
+        return 0;
+    }
+    // f64 ratio keeps this a plain proportion; byte_count is non-zero here.
+    ((written.min(byte_count) as f64 / byte_count as f64) * 100.0) as u8
+}
+
+/// Stream a file through a hasher without holding it in memory whole.
+fn hash_file_into(path: &Path, hasher: &mut Sha256) -> Result<(), ModelError> {
+    let mut file = File::open(path)?;
+    let mut buffer = vec![0u8; 1024 * 1024];
+    loop {
+        let read = file.read(&mut buffer)?;
+        if read == 0 {
+            break;
+        }
+        hasher.update(&buffer[..read]);
+    }
     Ok(())
 }
 
@@ -1130,16 +1197,11 @@ mod tests {
     }
 
     #[test]
-    fn staged_downloads_are_discarded_and_removal_takes_the_remnant() {
+    fn removal_takes_a_staged_remnant() {
         let temporary = tempdir().unwrap();
         let root = temporary.path();
         let directory = models_dir(root);
         fs::create_dir_all(&directory).unwrap();
-        fs::write(directory.join("ggml-base.bin.part"), b"abandoned").unwrap();
-        fs::write(directory.join("ggml-tiny.bin.part"), b"abandoned").unwrap();
-        discard_staged_downloads(root);
-        assert!(!directory.join("ggml-base.bin.part").exists());
-        assert!(!directory.join("ggml-tiny.bin.part").exists());
 
         // remove_model also clears a remnant left beside a real file.
         fs::write(directory.join("ggml-base.bin.part"), b"abandoned").unwrap();
@@ -1227,6 +1289,174 @@ mod network_tests {
         assert_eq!(fs::metadata(&path).unwrap().len(), 77_691_713);
         // No staged remnant may survive a successful install.
         assert!(!root.join("models/ggml-tiny.bin.part").exists());
+    }
+}
+
+#[cfg(test)]
+mod resume_tests {
+    use super::*;
+    use std::net::TcpListener;
+    use std::thread;
+    use tempfile::tempdir;
+
+    /// Answer exactly one request, recording the Range header it carried.
+    /// `body` is what the server sends; `promised` is the Content-Length it
+    /// claims, which may be larger than the body to simulate a dropped
+    /// connection.
+    fn serve_once(
+        status: u16,
+        body: Vec<u8>,
+        promised: u64,
+        offset: u64,
+        total: u64,
+    ) -> (String, thread::JoinHandle<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/model.gguf", listener.local_addr().unwrap());
+        let handle = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = Vec::new();
+            let mut byte = [0u8; 1];
+            while !request.ends_with(b"\r\n\r\n") {
+                if stream.read(&mut byte).unwrap() == 0 {
+                    break;
+                }
+                request.push(byte[0]);
+            }
+            let request = String::from_utf8_lossy(&request).to_string();
+            let range = request
+                .lines()
+                .find(|line| line.to_ascii_lowercase().starts_with("range:"))
+                .map(|line| line.trim().to_string())
+                .unwrap_or_default();
+            let head = if status == 206 {
+                format!(
+                    "HTTP/1.1 206 Partial Content\r\nContent-Length: {promised}\r\nContent-Range: bytes {offset}-{}/{total}\r\nConnection: close\r\n\r\n",
+                    offset + body.len() as u64 - 1
+                )
+            } else {
+                format!(
+                    "HTTP/1.1 {status} OK\r\nContent-Length: {promised}\r\nConnection: close\r\n\r\n"
+                )
+            };
+            stream.write_all(head.as_bytes()).unwrap();
+            stream.write_all(&body).unwrap();
+            range
+        });
+        (url, handle)
+    }
+
+    fn synthetic_model(url: &str, content: &[u8]) -> ModelSpec {
+        // The catalog holds only 'static strings; a test model lives as long
+        // as the test process, which is what Box::leak gives it.
+        ModelSpec {
+            id: Box::leak("synthetic".to_string().into_boxed_str()),
+            file_name: Box::leak("synthetic.gguf".to_string().into_boxed_str()),
+            url: Box::leak(url.to_string().into_boxed_str()),
+            sha256: Box::leak(format!("{:x}", Sha256::digest(content)).into_boxed_str()),
+            byte_count: content.len() as u64,
+            kind: ModelKind::Generation,
+            licence: "apache2",
+            licence_url: "",
+            acceptance_required: false,
+        }
+    }
+
+    #[test]
+    fn resumes_from_the_kept_bytes() {
+        let temporary = tempdir().unwrap();
+        let staged = temporary.path().join("model.gguf.part");
+        let content = b"the quick brown fox jumps over the lazy dog, again and again";
+        let split = 20usize;
+        fs::write(&staged, &content[..split]).unwrap();
+
+        let (url, server) = serve_once(
+            206,
+            content[split..].to_vec(),
+            (content.len() - split) as u64,
+            split as u64,
+            content.len() as u64,
+        );
+        let model = synthetic_model(&url, content);
+        stream_to_staged(&model, &staged, &AtomicBool::new(false), &mut |_| {}).unwrap();
+
+        assert_eq!(
+            server.join().unwrap().to_ascii_lowercase(),
+            format!("range: bytes={split}-")
+        );
+        assert_eq!(fs::read(&staged).unwrap(), content);
+    }
+
+    #[test]
+    fn restarts_when_the_server_ignores_the_range() {
+        let temporary = tempdir().unwrap();
+        let staged = temporary.path().join("model.gguf.part");
+        let content = b"the quick brown fox jumps over the lazy dog, again and again";
+        fs::write(&staged, &content[..20]).unwrap();
+
+        // 200 with the whole body: appending it would double the file.
+        let (url, server) = serve_once(
+            200,
+            content.to_vec(),
+            content.len() as u64,
+            0,
+            content.len() as u64,
+        );
+        let model = synthetic_model(&url, content);
+        stream_to_staged(&model, &staged, &AtomicBool::new(false), &mut |_| {}).unwrap();
+
+        server.join().unwrap();
+        assert_eq!(fs::read(&staged).unwrap(), content);
+    }
+
+    #[test]
+    fn a_dropped_connection_keeps_the_part_and_the_next_attempt_finishes() {
+        let temporary = tempdir().unwrap();
+        let staged = temporary.path().join("model.gguf.part");
+        let content = b"the quick brown fox jumps over the lazy dog, again and again";
+        let split = 20usize;
+
+        // First attempt: the server promises the whole file but sends only part.
+        let (url, server) = serve_once(
+            200,
+            content[..split].to_vec(),
+            content.len() as u64,
+            0,
+            content.len() as u64,
+        );
+        let model = synthetic_model(&url, content);
+        let result = stream_to_staged(&model, &staged, &AtomicBool::new(false), &mut |_| {});
+        assert!(matches!(result, Err(ModelError::Network(_))), "{result:?}");
+        server.join().unwrap();
+        assert_eq!(fs::read(&staged).unwrap(), content[..split]);
+
+        // Second attempt: the kept bytes are resumed and the file completes.
+        let (url, server) = serve_once(
+            206,
+            content[split..].to_vec(),
+            (content.len() - split) as u64,
+            split as u64,
+            content.len() as u64,
+        );
+        let model = synthetic_model(&url, content);
+        stream_to_staged(&model, &staged, &AtomicBool::new(false), &mut |_| {}).unwrap();
+        assert_eq!(
+            server.join().unwrap().to_ascii_lowercase(),
+            format!("range: bytes={split}-")
+        );
+        assert_eq!(fs::read(&staged).unwrap(), content);
+    }
+
+    #[test]
+    fn a_complete_part_is_verified_without_fetching() {
+        let temporary = tempdir().unwrap();
+        let staged = temporary.path().join("model.gguf.part");
+        let content = b"the quick brown fox jumps over the lazy dog, again and again";
+        fs::write(&staged, content).unwrap();
+
+        // Port 1 refuses connections: any fetch attempt would fail the test.
+        let model = synthetic_model("http://127.0.0.1:1/model.gguf", content);
+        stream_to_staged(&model, &staged, &AtomicBool::new(false), &mut |_| {}).unwrap();
+        assert_eq!(fs::read(&staged).unwrap(), content);
     }
 }
 

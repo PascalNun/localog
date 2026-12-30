@@ -14,7 +14,7 @@ impl WorkspaceRecovery {
             .lock()
             .map_err(|_| StorageError::InvalidData("workspaceNotOpened"))?;
         if !*recovered {
-            crate::models::discard_staged_downloads(root);
+            // Staged downloads are deliberately kept: they are resumable.
             crate::imports::reconcile_imports(root)?;
             let snapshot = crate::processing::reconcile(root)?;
             *recovered = true;
