@@ -2,6 +2,13 @@
 
 The documentation is organised around a simple question: what does a reader need to understand before the next question becomes useful?
 
+## If you are using LocaLog
+
+Read the [user guide](USER_GUIDE.md): first setup, the workflow, speaker
+differentiation, using your own server, and storage, task by task. It names
+the interface as it is written on screen and links here when a topic needs
+more depth.
+
 ## If you are new to LocaLog
 
 Read these in order:

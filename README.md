@@ -64,7 +64,9 @@ The main unresolved product question is protocol quality: whether the generated 
 
 ## Documentation
 
-Start with the [documentation guide](docs/README.md). It explains which document to read for a particular question and distinguishes product goals, accepted decisions, current implementation status, and experimental evidence.
+If you are using the application, start with the [user guide](docs/USER_GUIDE.md): first setup, the workflow, speaker differentiation, own servers, and storage, task by task.
+
+If you are working on the project, start with the [documentation guide](docs/README.md). It explains which document to read for a particular question and distinguishes product goals, accepted decisions, current implementation status, and experimental evidence.
 
 - [Product](docs/PRODUCT.md) — what LocaLog is for, who it serves, and what belongs in the first version
 - [Experience and UX](docs/UX.md) — how the application should behave and feel

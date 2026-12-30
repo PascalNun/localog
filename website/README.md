@@ -11,6 +11,9 @@ All meetings, people, and projects shown are fictional, seeded by
 - `copy/workflow.md` — the six workflow steps, each naming its screenshot.
 - `copy/styles.md` — the three protocol styles and custom styles.
 - `copy/settings.md` — the five settings sections, one screenshot each.
+- `copy/manual.md` — the reference page: first setup, speaker differentiation,
+  own servers, names & terms, storage. Complements workflow.md and
+  settings.md rather than repeating them.
 - `screenshots/` — 15 PNGs, dark theme, captured from the running app.
 - `screenshots/light/` — the same views in light theme (a subset: start,
   projects, transcript, protocol editor), for a website theme switch.
