@@ -1,0 +1,61 @@
+# Website material
+
+Everything here is for the public website: page copy in `copy/`, screenshots
+in `screenshots/`, and the tooling that produces the screenshots in `demo/`.
+All meetings, people, and projects shown are fictional, seeded by
+`demo/seed.py`. No real workspace data may ever appear in a screenshot.
+
+## Structure
+
+- `copy/intro.md` — introduction page: headline, body, honest status line.
+- `copy/workflow.md` — the six workflow steps, each naming its screenshot.
+- `copy/styles.md` — the three protocol styles and custom styles.
+- `copy/settings.md` — the five settings sections, one screenshot each.
+- `screenshots/` — 16 PNGs, dark theme, captured from the running app.
+- `demo/seed.py` — builds the fictional demo workspace (projects, meetings,
+  recordings, transcripts, protocols, vocabulary) inside a data directory.
+- `demo/capture.sh` — relaunches the app per view and captures its window.
+- `demo/windows.py` — lists windows with their process ids (used by
+  capture.sh to find the window it just launched).
+
+## The demo workspace
+
+The app reads `LOCALOG_DATA_DIR` at launch and uses that directory instead of
+its real workspace; `LOCALOG_START_VIEW` names the view to open (for example
+`recording-review:<meeting-id>` or `settings:Models`). Both are read by the
+app itself, so the webview never needs environment access.
+
+The data directory must live inside the app's own application-data folder
+(`~/Library/Application Support/app.localog.desktop/` on macOS): the audio
+player can only serve files from there. One exception is the storage
+screenshot, which prints the workspace path — see below.
+
+## Re-seeding
+
+1. Launch the app once with `LOCALOG_DATA_DIR=<dir>` so it creates the
+   database schema, then quit it.
+2. Run `python3 website/demo/seed.py <dir> --models-dir <models-dir>`. The
+   models directory is symlinked into the demo workspace so the Models page
+   shows real installed states.
+3. Seed.py is not idempotent: use a fresh directory, or delete the previous
+   projects and database rows, before running it again.
+
+The seeded audio is synthesized speech-like noise of the right length, so
+waveforms and players look alive without containing real voices.
+
+## Re-capturing
+
+`website/demo/capture.sh [output-dir] [name-filter]` captures all 16 views,
+or only those whose name contains the filter. It needs the debug binary at
+`src-tauri/target/debug/localog` and a running frontend dev server.
+
+The storage screenshot (`15-settings-storage`) shows the workspace path, so
+it runs against a copy of the demo directory at a neutral path
+(`/Users/Shared/localog-demo` by default, override with
+`LOCALOG_NEUTRAL_DATA_DIR`). Copy the seeded directory there before
+capturing: `cp -R <demo-dir> /Users/Shared/localog-demo`. A path containing
+the capturing person's home directory must never be committed.
+
+The theme follows the system appearance; the current set was captured in dark
+mode. Capturing a light set means switching the system appearance first —
+the choice is stored per webview origin and shared between app instances.

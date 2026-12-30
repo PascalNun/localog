@@ -13,7 +13,7 @@ Usage:
     python3 website/demo/seed.py <data-dir> [--models-dir <path>]
 
 --models-dir symlinks the given model directory into the demo workspace so
-model cards show as installed. Recordings are silent WAV files synthesized
+model cards show as installed. Recordings are synthesized WAV files with speech-like babble,
 here, so no external tools are needed.
 """
 
@@ -69,8 +69,31 @@ def write(path: Path, data: bytes) -> tuple[str, int]:
     return sha256_file(path), len(data)
 
 
-def silent_wav(path: Path, seconds: int, rate: int = 16000) -> None:
-    """A mono 16-bit PCM WAV of pure silence, written straight to disk."""
+def synthetic_audio(path: Path, seconds: int, rate: int = 16000) -> None:
+    """A mono 16-bit PCM WAV of speech-like babble: noise syllables with
+    envelopes and pauses, tiled in blocks of varying loudness, so waveforms
+    and players look like a real conversation. Deterministic (seeded)."""
+    import array
+    import math
+    import random
+
+    rng = random.Random(20261230)
+
+    def babble_block(gain: float, block_seconds: int = 10) -> bytes:
+        samples = array.array("h")
+        produced = 0
+        target = block_seconds * rate
+        while produced < target:
+            syllable = int(rate * rng.uniform(0.06, 0.16))
+            pause = int(rate * rng.uniform(0.04, 0.25))
+            for i in range(syllable):
+                envelope = math.sin(math.pi * i / syllable) ** 2
+                samples.append(int(rng.uniform(-1, 1) * 32767 * gain * envelope))
+            samples.extend([0] * pause)
+            produced += syllable + pause
+        return samples.tobytes()
+
+    blocks = [babble_block(gain) for gain in (0.55, 0.85, 0.4, 0.7, 0.5, 0.9)]
     data_bytes = seconds * rate * 2
     header = struct.pack(
         "<4sI4s4sIHHIIHH4sI",
@@ -80,12 +103,14 @@ def silent_wav(path: Path, seconds: int, rate: int = 16000) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "wb") as handle:
         handle.write(header)
-        chunk = b"\0" * (1 << 20)
         remaining = data_bytes
+        index = 0
         while remaining > 0:
-            step = min(remaining, len(chunk))
-            handle.write(chunk[:step])
+            block = blocks[index % len(blocks)]
+            step = min(remaining, len(block))
+            handle.write(block[:step])
             remaining -= step
+            index += 1
 
 
 class Seed:
@@ -135,8 +160,8 @@ class Seed:
         normalized = (
             meeting / "working" / "normalized" / f"{recording_id}-demo0000demo.wav"
         )
-        silent_wav(original, seconds)
-        silent_wav(normalized, seconds)
+        synthetic_audio(original, seconds)
+        synthetic_audio(normalized, seconds)
         checksum, byte_count = sha256_file(original), original.stat().st_size
         norm_checksum, norm_bytes = sha256_file(normalized), normalized.stat().st_size
         self.db.execute(
@@ -480,7 +505,7 @@ def main() -> None:
     now = int(time.time() * 1000)
     seed.db.execute(
         "INSERT OR REPLACE INTO app_settings (key, value, updated_at_ms) VALUES (?, ?, ?)",
-        ("generation.model", "qwen3.5-0.8b", now),
+        ("generation.model", "gemma4-12b", now),
     )
     seed.db.execute(
         "INSERT OR REPLACE INTO app_settings (key, value, updated_at_ms) VALUES (?, ?, ?)",
